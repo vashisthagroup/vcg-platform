@@ -1,0 +1,39 @@
+# ─────────────────────────────────────────────────────────────
+# VCG Platform — self-hosted stack (app + Ollama for local AI)
+# Run:  docker compose up --build
+# ─────────────────────────────────────────────────────────────
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # AI — point at the Ollama container for free, local inference
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: mistral
+      # OR use a cloud provider instead (uncomment one):
+      # GEMINI_API_KEY: your-key
+      # OPENAI_API_KEY: sk-...
+      # ANTHROPIC_API_KEY: sk-ant-...
+      #
+      # Database — Supabase (recommended for multi-user):
+      # SUPABASE_URL: https://xxxx.supabase.co
+      # SUPABASE_SERVICE_ROLE_KEY: sb_secret_...
+      #
+      # Without Supabase, the app uses its built-in store with JSON-file
+      # persistence — good for a single-server demo:
+      PERSIST: "true"
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    # Pull a model on first start:
+    command: sh -c "ollama serve & sleep 5 && ollama pull mistral && wait"
+
+volumes:
+  ollama_data:

@@ -1,0 +1,127 @@
+// ─────────────────────────────────────────────────────────────
+// VCG Platform — shared domain types
+// ─────────────────────────────────────────────────────────────
+
+export type Role = 'recruiter' | 'candidate' | 'admin' | 'client' | 'employee';
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  role: Role;
+  avatarUrl?: string;
+  password?: string; // demo-only; never returned by the API (see safeUser)
+}
+
+export interface Job {
+  id: string;
+  title: string;
+  company: string;
+  department: string;
+  location: string;
+  remote?: boolean;
+  employmentType: 'Full-time' | 'Contract' | 'Part-time' | 'Internship';
+  salaryMin?: number;
+  salaryMax?: number;
+  currency?: string;
+  description: string;
+  requirements: string[];
+  skills: string[];
+  status: 'draft' | 'pending_approval' | 'active' | 'paused' | 'closed';
+  postedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Candidate {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  location?: string;
+  title?: string;
+  skills: string[];
+  resumeSummary?: string;
+  linkedinUrl?: string;
+  yearsExperience?: number;
+  createdAt: string;
+}
+
+export type ApplicationStatus =
+  | 'applied'
+  | 'screening'
+  | 'screened'
+  | 'interview_scheduled'
+  | 'interview_completed'
+  | 'offer_pending'
+  | 'offer_extended'
+  | 'hired'
+  | 'rejected';
+
+export interface Application {
+  id: string;
+  candidateId: string;
+  jobId: string;
+  status: ApplicationStatus;
+  matchScore: number; // 0-100 from Matching Agent
+  screening?: ScreeningResult;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScreeningResult {
+  score: number;
+  strengths: string[];
+  weaknesses: string[];
+  recommendation: 'HIRE' | 'MAYBE' | 'REJECT';
+  reasoning: string;
+  evaluatedAt: string;
+  model: string;
+}
+
+export interface MatchResult {
+  score: number;
+  matchedSkills: string[];
+  missingSkills: string[];
+  reasoning: string;
+  model: string;
+}
+
+export type ApprovalType = 'job_posting' | 'offer' | 'outreach' | 'candidate' | 'integration';
+
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'escalated';
+
+export interface Approval {
+  id: string;
+  type: ApprovalType;
+  title: string;
+  description: string;
+  entityId: string;
+  submittedBy: string;
+  status: ApprovalStatus;
+  agentRecommendation?: 'approve' | 'reject' | 'review';
+  agentReasoning?: string;
+  riskScore?: number; // 0-100, higher = riskier
+  decidedBy?: string;
+  decidedAt?: string;
+  createdAt: string;
+}
+
+export interface AgentRun {
+  id: string;
+  agent: string;
+  input: string;
+  result: string;
+  model: string;
+  latencyMs: number;
+  timestamp: string;
+}
+
+export interface AuditEvent {
+  id: string;
+  actor: string;
+  action: string;
+  target: string;
+  timestamp: string;
+}
