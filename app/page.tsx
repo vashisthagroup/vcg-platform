@@ -123,13 +123,6 @@ export default function Home() {
             </div>
           )}
         </div>
-        <p className="mt-4 text-xs text-[#63637e]">
-          Agents run through a provider-agnostic core. Set <code className="mono-block inline text-[11px]">OLLAMA_URL</code>{" "}
-          (self-hosted), or <code className="mono-block inline text-[11px]">OPENAI_API_KEY</code> /{" "}
-          <code className="mono-block inline text-[11px]">ANTHROPIC_API_KEY</code> /{" "}
-          <code className="mono-block inline text-[11px]">GEMINI_API_KEY</code> for live inference. Without them, a
-          deterministic rule engine keeps the whole platform working.
-        </p>
       </section>
     </AppShell>
   );

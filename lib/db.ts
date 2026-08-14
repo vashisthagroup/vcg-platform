@@ -294,7 +294,7 @@ const seedApprovals: Approval[] = [
 ];
 
 const seedUsers: User[] = [
-  { id: 'u-admin', email: 'admin@vcg.com', name: 'VCG Admin', role: 'admin', password: 'demo123' },
+  { id: 'u-admin', email: 'admin@vcg.com', name: 'VCG Admin', role: 'admin', password: 'Vcg@Admin2026' },
   { id: 'u-rec', email: 'recruiter@vcg.com', name: 'Aarav Sharma', role: 'recruiter', password: 'demo123' },
   { id: 'u-cand', email: 'candidate@vcg.com', name: 'Priya Verma', role: 'candidate', password: 'demo123' },
 ];

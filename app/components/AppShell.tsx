@@ -6,9 +6,9 @@ import { useState } from "react";
 import { useApp } from "../providers";
 
 const MODULES = [
-  { href: "/vitae", label: "Vitae", sub: "Agentic ATS", color: "#38bdf8" },
-  { href: "/emploi", label: "Emploi", sub: "Job Search", color: "#34d399" },
-  { href: "/admin", label: "Admin", sub: "Approvals", color: "#fbbf24" },
+  { href: "/vitae", label: "Vitae", sub: "Agentic ATS", color: "#38bdf8", adminOnly: false },
+  { href: "/emploi", label: "Emploi", sub: "Job Search", color: "#34d399", adminOnly: false },
+  { href: "/admin", label: "Admin", sub: "Approvals", color: "#fbbf24", adminOnly: true },
 ];
 
 const ROLE_LABEL: Record<string, string> = {
@@ -39,7 +39,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const { user, logout, live, model } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const moduleLinks = MODULES.map((m) => {
+  const visibleModules = MODULES.filter((m) => !m.adminOnly || user?.role === "admin");
+  const moduleLinks = visibleModules.map((m) => {
     const active = pathname.startsWith(m.href);
     return (
       <Link
@@ -161,7 +162,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <span className="flex items-center gap-4">
             <Link className="hover:text-[#9a9ab2]" href="/vitae">Vitae</Link>
             <Link className="hover:text-[#9a9ab2]" href="/emploi">Emploi</Link>
-            <Link className="hover:text-[#9a9ab2]" href="/admin">Admin</Link>
+            {user?.role === "admin" && (
+              <Link className="hover:text-[#9a9ab2]" href="/admin">Admin</Link>
+            )}
             <Link className="hover:text-[#9a9ab2]" href="/setup">Go live</Link>
             <Link className="hover:text-[#9a9ab2]" href="https://www.vashisthagroup.net" target="_blank" rel="noopener">
               VCG ↗

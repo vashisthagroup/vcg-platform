@@ -14,6 +14,7 @@ type AuthResult = { ok: true; user: User } | { ok: false; error: string };
 interface AppState {
   user: User | null;
   role: Role;
+  hydrated: boolean;
   login: (email: string, password: string) => Promise<AuthResult>;
   signup: (name: string, email: string, password: string, role: Role) => Promise<AuthResult>;
   logout: () => void;
@@ -27,6 +28,7 @@ interface AppState {
 const Ctx = createContext<AppState>({
   user: null,
   role: "candidate",
+  hydrated: false,
   login: async () => ({ ok: false, error: "not ready" }),
   signup: async () => ({ ok: false, error: "not ready" }),
   logout: () => {},
@@ -99,15 +101,8 @@ export function Providers({ children }: { children: ReactNode }) {
   const [live, setLive] = useState(false);
   const [agents, setAgents] = useState<{ name: string; description: string }[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [hydrated, setHydrated] = useState(false);
   const toastId = useRef(0);
-
-  // Load any saved session from localStorage once on the client.
-  useEffect(() => {
-    // Reads external storage and updates React state after mount — not a
-    // synchronous render-phase setState, so this is safe.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUser(loadUser());
-  }, []);
 
   const persistUser = useCallback((u: User | null) => {
     setUser(u);
@@ -116,6 +111,34 @@ export function Providers({ children }: { children: ReactNode }) {
       else window.localStorage.removeItem("vcg_user");
     }
   }, []);
+
+  // Reconcile the session with the server once on the client. The server
+  // session cookie is the source of truth — if it's gone (or the user isn't
+  // really signed in), clear any stale localStorage copy.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const r = await fetch("/api/session");
+        const d = await r.json();
+        if (cancelled) return;
+        if (d.user) persistUser(d.user);
+        else {
+          const local = loadUser();
+          if (local) persistUser(null); // stale/forged localStorage → clear
+        }
+      } catch {
+        if (cancelled) return;
+        const local = loadUser(); // server unreachable → dev fallback
+        persistUser(local);
+      } finally {
+        if (!cancelled) setHydrated(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [persistUser]);
 
   const login = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     try {
@@ -151,6 +174,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     persistUser(null);
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   }, [persistUser]);
 
   const toast = useCallback((message: string, type: Toast["type"] = "success") => {
@@ -175,7 +199,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const role: Role = user?.role ?? "candidate";
 
   return (
-    <Ctx.Provider value={{ user, role, login, signup, logout, provider, model, live, agents, toast }}>
+    <Ctx.Provider value={{ user, role, hydrated, login, signup, logout, provider, model, live, agents, toast }}>
       {children}
       <Toaster toasts={toasts} />
     </Ctx.Provider>

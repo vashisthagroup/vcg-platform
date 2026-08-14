@@ -1,13 +1,29 @@
 import { registerAllAgents, runAgent } from '@/lib/agents';
 import { data } from '@/lib/db';
+import { getSessionUser } from '@/lib/auth';
 
-export async function GET() {
+// Every approval route requires an ADMIN session. Approvals are internal
+// governance — candidates/recruiters/clients must never read or act on them.
+
+async function requireAdmin(request: Request) {
+  const user = await getSessionUser(request);
+  if (!user) return { ok: false as const, res: Response.json({ error: 'Sign in required.' }, { status: 401 }) };
+  if (user.role !== 'admin') return { ok: false as const, res: Response.json({ error: 'Admin access required.' }, { status: 403 }) };
+  return { ok: true as const, user };
+}
+
+export async function GET(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.res;
   return Response.json({ approvals: await data.approvals.list() });
 }
 
 // Admin decides an approval. On approval, the linked entity is activated.
 export async function POST(request: Request) {
   registerAllAgents();
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.res;
+
   const body = await request.json().catch(() => null);
   if (!body?.id || !['approved', 'rejected', 'escalated'].includes(body.status)) {
     return Response.json({ error: 'Need id + status (approved|rejected|escalated)' }, { status: 400 });
@@ -16,7 +32,7 @@ export async function POST(request: Request) {
   const approval = await data.approvals.get(body.id);
   if (!approval) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const actor = body.actor || 'admin@vcg.com';
+  const actor = auth.user.email;
   await data.approvals.decide(body.id, body.status, actor);
 
   // Activate the linked entity on approval
@@ -48,6 +64,9 @@ export async function POST(request: Request) {
 // Re-run the Approval Agent over a pending request (refresh recommendation).
 export async function PUT(request: Request) {
   registerAllAgents();
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.res;
+
   const body = await request.json().catch(() => null);
   const approval = body?.id ? await data.approvals.get(body.id) : undefined;
   if (!approval) return Response.json({ error: 'Not found' }, { status: 404 });

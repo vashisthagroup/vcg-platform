@@ -1,5 +1,11 @@
 import { data } from '@/lib/db';
-import { safeUser, hashPassword, normalizeEmail } from '@/lib/auth';
+import {
+  safeUser,
+  hashPassword,
+  normalizeEmail,
+  createSessionToken,
+  sessionCookieHeader,
+} from '@/lib/auth';
 import { isEmail } from '@/lib/validate';
 import { Role } from '@/types';
 
@@ -31,5 +37,9 @@ export async function POST(request: Request) {
   await data.users.add(user);
 
   await data.audit.log(email, 'signup', name);
-  return Response.json({ user: safeUser(user) }, { status: 201 });
+
+  const token = await createSessionToken(user);
+  const res = Response.json({ user: safeUser(user) }, { status: 201 });
+  res.headers.set('Set-Cookie', sessionCookieHeader(token));
+  return res;
 }

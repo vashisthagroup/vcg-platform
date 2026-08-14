@@ -1,6 +1,10 @@
 import { data } from '@/lib/db';
+import { getSessionUser } from '@/lib/auth';
 
-export async function GET() {
+export async function GET(request: Request) {
+  const user = await getSessionUser(request);
+  const isAdmin = user?.role === 'admin';
+
   const [jobs, applications, approvals, runs, candidates, audit] = await Promise.all([
     data.jobs.list(),
     data.applications.list(),
@@ -25,8 +29,9 @@ export async function GET() {
       agentRuns: runs.length,
     },
     jobs,
-    approvals: approvals.filter((a) => a.status === 'pending'),
+    // Governance data is admin-only.
+    approvals: isAdmin ? approvals.filter((a) => a.status === 'pending') : [],
+    audit: isAdmin ? audit.slice(0, 20) : [],
     recentAgentRuns: runs.slice(0, 8),
-    audit: audit.slice(0, 20),
   });
 }

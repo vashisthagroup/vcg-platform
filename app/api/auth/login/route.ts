@@ -1,5 +1,11 @@
 import { data } from '@/lib/db';
-import { safeUser, verifyPassword, normalizeEmail } from '@/lib/auth';
+import {
+  safeUser,
+  verifyPassword,
+  normalizeEmail,
+  createSessionToken,
+  sessionCookieHeader,
+} from '@/lib/auth';
 import { isEmail } from '@/lib/validate';
 
 export async function POST(request: Request) {
@@ -19,5 +25,9 @@ export async function POST(request: Request) {
   if (!ok) return Response.json({ error: 'Incorrect password. Try again.' }, { status: 401 });
 
   await data.audit.log(email, 'login', user.name);
-  return Response.json({ user: safeUser(user) });
+
+  const token = await createSessionToken(user);
+  const res = Response.json({ user: safeUser(user) });
+  res.headers.set('Set-Cookie', sessionCookieHeader(token));
+  return res;
 }

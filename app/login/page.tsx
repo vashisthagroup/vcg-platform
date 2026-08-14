@@ -104,14 +104,13 @@ export default function Login() {
           </p>
         </div>
 
-        {/* Demo accounts */}
+        {/* Demo accounts (non-admin only — admin is private) */}
         <div className="mt-5 rounded-xl border border-[#23233a] bg-[#0d0d16] p-4">
           <p className="text-center text-xs font-semibold uppercase tracking-wider text-[#63637e]">Try a demo account</p>
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {[
               { label: "Recruiter", email: "recruiter@vcg.com" },
               { label: "Candidate", email: "candidate@vcg.com" },
-              { label: "Admin", email: "admin@vcg.com" },
             ].map((d) => (
               <button
                 key={d.email}
@@ -122,7 +121,6 @@ export default function Login() {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-center text-[11px] text-[#63637e]">All demo accounts use password <span className="text-[#9a9ab2]">demo123</span></p>
         </div>
       </div>
     </div>

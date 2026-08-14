@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import AppShell from "../components/AppShell";
 import { useFetch } from "@/lib/use-fetch";
 import { useApp } from "../providers";
@@ -40,13 +42,22 @@ const TYPE_ICON: Record<string, string> = {
 };
 
 export default function Admin() {
-  const { role, toast } = useApp();
-  const { data, loading, refresh } = useFetch<{ approvals: Approval[] }>("/api/approvals");
-  const ov = useFetch<Overview>("/api/overview");
+  const { user, hydrated, toast } = useApp();
+  const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const isAdmin = user?.role === "admin";
 
-  const isAdmin = role === "admin";
+  const { data, loading, refresh } = useFetch<{ approvals: Approval[] }>("/api/approvals", {
+    skip: !isAdmin,
+  });
+  const ov = useFetch<Overview>("/api/overview");
+
+  // Lock the panel to signed-in admins. The server independently enforces
+  // this on every /api/approvals call — this is just the UX guard.
+  useEffect(() => {
+    if (hydrated && user && user.role !== "admin") router.replace("/login");
+  }, [hydrated, user, router]);
 
   async function decide(id: string, status: "approved" | "rejected" | "escalated") {
     setBusyId(id);
@@ -55,7 +66,7 @@ export default function Admin() {
       const res = await fetch("/api/approvals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, status, actor: `${role}@vcg.com` }),
+        body: JSON.stringify({ id, status }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "failed");
@@ -71,6 +82,31 @@ export default function Admin() {
     }
   }
 
+  // While the session hydrates, don't flash the panel.
+  if (!hydrated) {
+    return (
+      <AppShell>
+        <div className="py-20 text-center text-[#9a9ab2]">Checking access…</div>
+      </AppShell>
+    );
+  }
+
+  // Not signed in → a friendly gate instead of the admin UI.
+  if (!user || !isAdmin) {
+    return (
+      <AppShell>
+        <div className="panel mx-auto max-w-md p-8 text-center">
+          <div className="text-4xl">🔒</div>
+          <h1 className="mt-3 text-xl font-bold">Admin access only</h1>
+          <p className="mt-2 text-sm text-[#9a9ab2]">
+            This area is private. Sign in with an admin account to manage approvals.
+          </p>
+          <Link href="/login" className="btn btn-primary mt-6">Log in as Admin</Link>
+        </div>
+      </AppShell>
+    );
+  }
+
   const approvals = data?.approvals || [];
   const pending = approvals.filter((a) => a.status === "pending");
   const decided = approvals.filter((a) => a.status !== "pending");
@@ -84,11 +120,6 @@ export default function Admin() {
             Every job posting, offer, outreach and referral is triaged by the Approval Agent before an admin decides.
           </p>
         </div>
-        {!isAdmin && (
-          <span className="chip" style={{ color: "#fbbf24" }}>
-            Read-only — log in as Admin to approve
-          </span>
-        )}
       </div>
 
       {/* Metrics */}
@@ -144,13 +175,13 @@ export default function Admin() {
                   </div>
 
                   <div className="mt-3 flex gap-2">
-                    <button className="btn btn-primary !py-2 text-sm" disabled={!isAdmin || busyId === a.id} onClick={() => decide(a.id, "approved")}>
+                    <button className="btn btn-primary !py-2 text-sm" disabled={busyId === a.id} onClick={() => decide(a.id, "approved")}>
                       Approve
                     </button>
-                    <button className="btn btn-danger !py-2 text-sm" disabled={!isAdmin || busyId === a.id} onClick={() => decide(a.id, "rejected")}>
+                    <button className="btn btn-danger !py-2 text-sm" disabled={busyId === a.id} onClick={() => decide(a.id, "rejected")}>
                       Reject
                     </button>
-                    <button className="btn btn-ghost !py-2 text-sm" disabled={!isAdmin || busyId === a.id} onClick={() => decide(a.id, "escalated")}>
+                    <button className="btn btn-ghost !py-2 text-sm" disabled={busyId === a.id} onClick={() => decide(a.id, "escalated")}>
                       Escalate
                     </button>
                   </div>
