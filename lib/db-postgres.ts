@@ -1,0 +1,394 @@
+// ─────────────────────────────────────────────────────────────
+// PostgresBackend — generic Postgres via a single DATABASE_URL.
+// Works with Neon (free), Supabase (direct connection string), and any
+// hosted Postgres. Uses raw SQL (no PostgREST), so it needs only a
+// connection string — no Supabase-specific client.
+//
+// Enable with: DATABASE_URL=postgresql://user:pass@host:5432/db
+// Tables are created automatically on first run (see ensureSchema).
+// ─────────────────────────────────────────────────────────────
+
+import { Pool } from 'pg';
+import { DataBackend } from './db';
+import { Job, Candidate, Application, Approval, AuditEvent, AgentRun, User } from '@/types';
+import { seedJobs, seedCandidates, seedApplications, seedApprovals, seedUsers } from './seed';
+
+export const isPostgresConfigured = () => Boolean(process.env.DATABASE_URL);
+
+let pool: Pool | null = null;
+
+function getPool(): Pool {
+  if (!pool) {
+    pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.DATABASE_SSL !== 'false' ? { rejectUnauthorized: false } : undefined,
+      max: 5,
+    });
+  }
+  return pool;
+}
+
+// ── Schema (idempotent) ───────────────────────────────────────
+const SCHEMA = `
+create table if not exists jobs (
+  id text primary key,
+  title text not null,
+  company text not null default 'VCG',
+  department text,
+  location text,
+  remote boolean not null default true,
+  employment_type text not null default 'Full-time',
+  salary_min numeric,
+  salary_max numeric,
+  currency text not null default 'LPA',
+  description text,
+  requirements text[] not null default '{}',
+  skills text[] not null default '{}',
+  status text not null default 'active',
+  posted_by text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists candidates (
+  id text primary key,
+  name text not null,
+  email text,
+  phone text,
+  location text,
+  title text,
+  skills text[] not null default '{}',
+  resume_summary text,
+  linkedin_url text,
+  years_experience integer,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists applications (
+  id text primary key,
+  candidate_id text not null,
+  job_id text not null,
+  status text not null default 'applied',
+  match_score integer not null default 0,
+  screening jsonb,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists approvals (
+  id text primary key,
+  type text not null,
+  title text not null,
+  description text,
+  entity_id text,
+  submitted_by text,
+  status text not null default 'pending',
+  agent_recommendation text,
+  agent_reasoning text,
+  risk_score integer,
+  decided_by text,
+  decided_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create table if not exists audit (
+  id text primary key,
+  actor text,
+  action text not null,
+  target text,
+  timestamp timestamptz not null default now()
+);
+create table if not exists agent_runs (
+  id text primary key,
+  agent text not null,
+  input text,
+  result text,
+  model text,
+  latency_ms integer,
+  timestamp timestamptz not null default now()
+);
+create table if not exists users (
+  id text primary key,
+  email text unique not null,
+  name text not null default '',
+  role text not null default 'candidate',
+  password text,
+  avatar_url text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+`;
+
+async function ensureSchema(): Promise<void> {
+  const client = await getPool().connect();
+  try {
+    await client.query(SCHEMA);
+
+    // Seed demo data on first run (when tables are empty).
+    const { rows } = await client.query('select count(*)::int as n from users');
+    if (rows[0].n === 0) {
+      for (const u of seedUsers) {
+        await client.query(
+          `insert into users (id, email, name, role, password) values ($1,$2,$3,$4,$5) on conflict (email) do nothing`,
+          [u.id, u.email, u.name, u.role, u.password || null],
+        );
+      }
+      for (const j of seedJobs) {
+        await client.query(
+          `insert into jobs (id, title, company, department, location, remote, employment_type, salary_min, salary_max, currency, description, requirements, skills, status, posted_by)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) on conflict (id) do nothing`,
+          [j.id, j.title, j.company, j.department, j.location, j.remote, j.employmentType, j.salaryMin, j.salaryMax, j.currency, j.description, j.requirements, j.skills, j.status, j.postedBy],
+        );
+      }
+      for (const c of seedCandidates) {
+        await client.query(
+          `insert into candidates (id, name, email, location, title, skills, resume_summary, years_experience)
+           values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict (id) do nothing`,
+          [c.id, c.name, c.email, c.location, c.title, c.skills, c.resumeSummary, c.yearsExperience],
+        );
+      }
+      for (const a of seedApplications) {
+        await client.query(
+          `insert into applications (id, candidate_id, job_id, status, match_score, screening)
+           values ($1,$2,$3,$4,$5,$6) on conflict (id) do nothing`,
+          [a.id, a.candidateId, a.jobId, a.status, a.matchScore, a.screening || null],
+        );
+      }
+      for (const ap of seedApprovals) {
+        await client.query(
+          `insert into approvals (id, type, title, description, entity_id, submitted_by, status, agent_recommendation, agent_reasoning, risk_score)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict (id) do nothing`,
+          [ap.id, ap.type, ap.title, ap.description, ap.entityId, ap.submittedBy, ap.status, ap.agentRecommendation, ap.agentReasoning, ap.riskScore],
+        );
+      }
+    }
+  } finally {
+    client.release();
+  }
+}
+
+// ── Row mappers ───────────────────────────────────────────────
+/* eslint-disable @typescript-eslint/no-explicit-any */
+function mapJob(r: any): Job {
+  return {
+    id: r.id,
+    title: r.title,
+    company: r.company ?? 'VCG',
+    department: r.department ?? '',
+    location: r.location ?? '',
+    remote: !!r.remote,
+    employmentType: r.employment_type ?? 'Full-time',
+    salaryMin: r.salary_min != null ? Number(r.salary_min) : undefined,
+    salaryMax: r.salary_max != null ? Number(r.salary_max) : undefined,
+    currency: r.currency ?? 'LPA',
+    description: r.description ?? '',
+    requirements: r.requirements ?? [],
+    skills: r.skills ?? [],
+    status: r.status,
+    postedBy: r.posted_by ?? '',
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+function mapCandidate(r: any): Candidate {
+  return {
+    id: r.id, name: r.name, email: r.email ?? '', phone: r.phone ?? undefined,
+    location: r.location ?? undefined, title: r.title ?? undefined,
+    skills: r.skills ?? [], resumeSummary: r.resume_summary ?? undefined,
+    linkedinUrl: r.linkedin_url ?? undefined, yearsExperience: r.years_experience ?? undefined,
+    createdAt: r.created_at,
+  };
+}
+function mapApplication(r: any): Application {
+  return {
+    id: r.id, candidateId: r.candidate_id, jobId: r.job_id, status: r.status,
+    matchScore: r.match_score ?? 0, screening: r.screening ?? undefined,
+    notes: r.notes ?? undefined, createdAt: r.created_at, updatedAt: r.updated_at,
+  };
+}
+function mapApproval(r: any): Approval {
+  return {
+    id: r.id, type: r.type, title: r.title, description: r.description ?? '',
+    entityId: r.entity_id ?? undefined, submittedBy: r.submitted_by ?? '', status: r.status,
+    agentRecommendation: r.agent_recommendation ?? undefined,
+    agentReasoning: r.agent_reasoning ?? undefined, riskScore: r.risk_score ?? undefined,
+    decidedBy: r.decided_by ?? undefined, decidedAt: r.decided_at ?? undefined,
+    createdAt: r.created_at,
+  };
+}
+function mapUser(r: any): User {
+  return { id: r.id, email: r.email, name: r.name, role: r.role, avatarUrl: r.avatar_url ?? undefined, password: r.password ?? undefined };
+}
+
+class PostgresBackend implements DataBackend {
+  private async ready() {
+    await ensureSchema();
+  }
+
+  jobs = {
+    list: async (): Promise<Job[]> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from jobs order by created_at desc');
+      return rows.map(mapJob);
+    },
+    get: async (id: string): Promise<Job | undefined> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from jobs where id = $1', [id]);
+      return rows[0] ? mapJob(rows[0]) : undefined;
+    },
+    add: async (j: Job): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(
+        `insert into jobs (id, title, company, department, location, remote, employment_type, salary_min, salary_max, currency, description, requirements, skills, status, posted_by)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+        [j.id, j.title, j.company, j.department, j.location, j.remote, j.employmentType, j.salaryMin, j.salaryMax, j.currency, j.description, j.requirements, j.skills, j.status, j.postedBy],
+      );
+    },
+    update: async (id: string, patch: Partial<Job>): Promise<void> => {
+      await ensureSchema();
+      const cur = await this.jobs.get(id);
+      if (!cur) return;
+      const m = { ...cur, ...patch };
+      await getPool().query(
+        `update jobs set title=$2, status=$3, updated_at=now() where id=$1`,
+        [id, m.title, m.status],
+      );
+    },
+  };
+
+  candidates = {
+    list: async (): Promise<Candidate[]> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from candidates order by created_at desc');
+      return rows.map(mapCandidate);
+    },
+    get: async (id: string): Promise<Candidate | undefined> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from candidates where id = $1', [id]);
+      return rows[0] ? mapCandidate(rows[0]) : undefined;
+    },
+    add: async (c: Candidate): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(
+        `insert into candidates (id, name, email, phone, location, title, skills, resume_summary, linkedin_url, years_experience)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        [c.id, c.name, c.email, c.phone, c.location, c.title, c.skills, c.resumeSummary, c.linkedinUrl, c.yearsExperience],
+      );
+    },
+  };
+
+  applications = {
+    list: async (): Promise<Application[]> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from applications order by created_at desc');
+      return rows.map(mapApplication);
+    },
+    get: async (id: string): Promise<Application | undefined> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from applications where id = $1', [id]);
+      return rows[0] ? mapApplication(rows[0]) : undefined;
+    },
+    add: async (a: Application): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(
+        `insert into applications (id, candidate_id, job_id, status, match_score, screening, notes)
+         values ($1,$2,$3,$4,$5,$6,$7)`,
+        [a.id, a.candidateId, a.jobId, a.status, a.matchScore, a.screening || null, a.notes],
+      );
+    },
+    update: async (id: string, patch: Partial<Application>): Promise<void> => {
+      await ensureSchema();
+      const cur = await this.applications.get(id);
+      if (!cur) return;
+      const m = { ...cur, ...patch };
+      await getPool().query(
+        `update applications set status=$2, match_score=$3, updated_at=now() where id=$1`,
+        [id, m.status, m.matchScore],
+      );
+    },
+    byJob: async (jobId: string): Promise<Application[]> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from applications where job_id = $1', [jobId]);
+      return rows.map(mapApplication);
+    },
+  };
+
+  approvals = {
+    list: async (): Promise<Approval[]> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from approvals order by created_at desc');
+      return rows.map(mapApproval);
+    },
+    get: async (id: string): Promise<Approval | undefined> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from approvals where id = $1', [id]);
+      return rows[0] ? mapApproval(rows[0]) : undefined;
+    },
+    add: async (a: Approval): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(
+        `insert into approvals (id, type, title, description, entity_id, submitted_by, status, agent_recommendation, agent_reasoning, risk_score)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        [a.id, a.type, a.title, a.description, a.entityId, a.submittedBy, a.status, a.agentRecommendation, a.agentReasoning, a.riskScore],
+      );
+    },
+    decide: async (id: string, status: Approval['status'], actor: string): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(
+        `update approvals set status=$2, decided_by=$3, decided_at=now() where id=$1`,
+        [id, status, actor],
+      );
+      await this.audit.log(actor, `approval_${status}`, id);
+    },
+  };
+
+  users = {
+    list: async (): Promise<User[]> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from users');
+      return rows.map(mapUser);
+    },
+    byEmail: async (email: string): Promise<User | undefined> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from users where email = $1', [email]);
+      return rows[0] ? mapUser(rows[0]) : undefined;
+    },
+    add: async (user: User): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(
+        `insert into users (id, email, name, role, password) values ($1,$2,$3,$4,$5) on conflict (email) do nothing`,
+        [user.id, user.email, user.name, user.role, user.password || null],
+      );
+    },
+  };
+
+  audit = {
+    list: async (): Promise<AuditEvent[]> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from audit order by timestamp desc limit 200');
+      return rows.map((r: any) => ({ id: r.id, actor: r.actor, action: r.action, target: r.target, timestamp: r.timestamp }));
+    },
+    log: async (actor: string, action: string, target: string): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(
+        `insert into audit (id, actor, action, target) values ($1,$2,$3,$4)`,
+        [crypto.randomUUID(), actor, action, target],
+      );
+    },
+  };
+
+  agentRuns = {
+    list: async (): Promise<AgentRun[]> => {
+      await ensureSchema();
+      const { rows } = await getPool().query('select * from agent_runs order by timestamp desc limit 200');
+      return rows.map((r: any) => ({ id: r.id, agent: r.agent, input: r.input, result: r.result, model: r.model, latencyMs: r.latency_ms, timestamp: r.timestamp }));
+    },
+    record: async (run: AgentRun): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(
+        `insert into agent_runs (id, agent, input, result, model, latency_ms) values ($1,$2,$3,$4,$5,$6)`,
+        [run.id, run.agent, run.input, run.result, run.model, run.latencyMs],
+      );
+    },
+  };
+}
+
+export const postgresBackend = new PostgresBackend();

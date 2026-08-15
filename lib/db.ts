@@ -24,6 +24,7 @@ import {
 import { isSupabaseConfigured } from './supabase';
 import { supabaseBackend } from './db-supabase';
 import { githubBackend, isGithubConfigured } from './db-github';
+import { postgresBackend, isPostgresConfigured } from './db-postgres';
 import { seedJobs, seedCandidates, seedApplications, seedApprovals, seedUsers } from './seed';
 
 // ── Public async data interface ──────────────────────────────
@@ -241,9 +242,11 @@ class MemoryBackend implements DataBackend {
 export const memoryBackend = new MemoryBackend();
 
 // ── Facade: pick the backend once ─────────────────────────────
-// Precedence: Supabase (hosted Postgres) → GitHub (private repo JSON) → memory.
-export const data: DataBackend = isSupabaseConfigured()
-  ? supabaseBackend
-  : isGithubConfigured()
-    ? githubBackend
-    : memoryBackend;
+// Precedence: Postgres (DATABASE_URL) → Supabase → GitHub → memory.
+export const data: DataBackend = isPostgresConfigured()
+  ? postgresBackend
+  : isSupabaseConfigured()
+    ? supabaseBackend
+    : isGithubConfigured()
+      ? githubBackend
+      : memoryBackend;
