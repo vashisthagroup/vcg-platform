@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VCG Vitae — Applicant Tracking (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#141a35;--navy-2:#1e2748;--navy-ink:#0f1430;
+  --orange:#f5923e;--orange-2:#e8812b;--orange-soft:#fef3e7;
+  --blue:#2f5bea;--blue-soft:#eef2fe;
+  --bg:#f6f7fb;--panel:#ffffff;--bg-soft:#f7f8fb;--bg-soft-2:#f1f3f9;
+  --ink:#121735;--body:#5a6176;--faint:#8b92a7;
+  --border:#e9ebf2;--border-2:#dfe2ec;
+  --green-bg:#e9f8ef;--green-tx:#1c8a4e;--green-dot:#28b463;
+  --amber-bg:#fef5e7;--amber-tx:#b4791c;
+  --red-bg:#fdecec;--red-tx:#c0392b;
+  --violet-bg:#eef0fe;--violet-tx:#4a56c7;
+  --radius:16px;--radius-sm:11px;
+  --shadow-sm:0 1px 2px rgba(18,23,53,.05),0 1px 3px rgba(18,23,53,.04);
+  --shadow:0 12px 34px -14px rgba(18,23,53,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+
+/* Sidebar */
+.sidebar{background:var(--navy);color:#fff;padding:20px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:11px;padding:6px 8px 18px}
+.logo .badge{height:38px;width:38px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:.8rem}
+.logo .t{font-weight:800;font-size:1.12rem}
+.logo .t .o{color:var(--orange)}
+.logo .t small{display:block;font-size:.62rem;font-weight:600;letter-spacing:.14em;color:rgba(255,255,255,.5);text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.72);font-weight:600;font-size:.92rem;border:none;background:none;width:100%;text-align:left;transition:.15s}
+.nav-item svg{width:18px;height:18px;flex:none}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.12);color:#fff}
+.nav-item .count{margin-left:auto;font-size:.72rem;background:rgba(255,255,255,.14);padding:2px 8px;border-radius:999px}
+.ws{margin-top:auto;padding:12px 8px 6px}
+.ws-lbl{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin:0 4px 6px}
+.ws-sel{width:100%;font-family:inherit;font-weight:700;font-size:.84rem;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;cursor:pointer}
+.ws-sel option{color:#141a35}
+.side-foot{padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);font-size:.78rem}
+.src{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+.src.agency{background:var(--violet-bg);color:var(--violet-tx)}
+
+/* Topbar */
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{height:66px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:20}
+.topbar .crumb{font-weight:700;font-size:1.05rem}
+.topbar .crumb span{color:var(--faint);font-weight:500}
+.search{display:flex;align-items:center;gap:8px;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:8px 12px;width:260px;color:var(--faint)}
+.search input{border:none;background:none;outline:none;font-family:inherit;font-size:.9rem;width:100%;color:var(--ink)}
+.top-right{display:flex;align-items:center;gap:14px}
+.avatar{height:36px;width:36px;border-radius:999px;background:var(--violet-bg);color:var(--violet-tx);display:grid;place-items:center;font-weight:700;font-size:.82rem}
+.content{padding:28px;max-width:1280px;width:100%}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:.9rem;border:1px solid transparent;border-radius:10px;padding:10px 16px;transition:.16s}
+.btn svg{width:16px;height:16px}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy-2)}
+.btn-orange{background:var(--orange);color:#2a1705}.btn-orange:hover{background:var(--orange-2)}
+.btn-outline{background:#fff;color:var(--navy);border-color:var(--border-2)}.btn-outline:hover{background:var(--bg-soft)}
+.btn-ghost{background:var(--bg-soft);color:var(--body)}.btn-ghost:hover{background:var(--bg-soft-2)}
+.btn-danger{background:var(--red-bg);color:var(--red-tx)}.btn-danger:hover{background:#fbe0e0}
+.btn-sm{padding:7px 12px;font-size:.84rem;border-radius:8px}
+
+/* Cards / tiles */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h1{font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
+.page-head p{color:var(--body);font-size:.95rem;margin-top:3px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow-sm)}
+.tile .k{font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);display:flex;align-items:center;gap:7px}
+.tile .k svg{width:15px;height:15px;color:var(--orange)}
+.tile .v{font-size:2rem;font-weight:800;margin-top:8px;letter-spacing:-.02em}
+.tile .d{font-size:.8rem;color:var(--body);margin-top:2px}
+
+/* Stage badges */
+.stage{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.stage::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor}
+.st-applied{background:var(--bg-soft-2);color:#5a6176}
+.st-screening{background:var(--violet-bg);color:var(--violet-tx)}
+.st-tr1,.st-tr2{background:var(--amber-bg);color:var(--amber-tx)}
+.st-offer{background:var(--orange-soft);color:var(--orange-2)}
+.st-hired{background:var(--green-bg);color:var(--green-tx)}
+.st-rejected{background:var(--red-bg);color:var(--red-tx)}
+
+/* Table / list */
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:.83rem;font-weight:600;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--border-2);color:var(--body);transition:.15s}
+.chip:hover{border-color:#cdd3e2;color:var(--ink)}
+.chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:2.4fr 1.6fr 1fr 1fr 1fr auto;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:.12s}
+.row:last-child{border-bottom:none}
+.row:hover{background:var(--bg-soft)}
+.cand{display:flex;align-items:center;gap:12px;min-width:0}
+.ava{height:40px;width:40px;border-radius:999px;display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none}
+.cand .nm{font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cand .em{font-size:.8rem;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{color:var(--body);font-size:.88rem}
+.colhdr{display:grid;grid-template-columns:2.4fr 1.6fr 1fr 1fr 1fr auto;gap:14px;padding:12px 20px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);border-bottom:1px solid var(--border)}
+.match{font-weight:800}
+.match.hi{color:var(--green-tx)}.match.mid{color:var(--amber-tx)}.match.lo{color:var(--red-tx)}
+.stars{display:inline-flex;gap:2px;color:#d7dae4}
+.stars .on{color:var(--orange)}
+.stars svg{width:15px;height:15px}
+
+/* Jobs */
+.jobs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.job{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm)}
+.job h3{font-size:1.12rem;font-weight:800}
+.job .meta{color:var(--body);font-size:.86rem;margin-top:5px;display:flex;gap:10px;flex-wrap:wrap}
+.job .foot{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.job .applied{font-size:.85rem;font-weight:700;color:var(--navy)}
+.job-actions{display:flex;gap:8px}
+.badge{display:inline-flex;align-items:center;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.b-active{background:var(--green-bg);color:var(--green-tx)}
+.b-draft{background:var(--bg-soft-2);color:#5a6176}
+.b-paused{background:var(--amber-bg);color:var(--amber-tx)}
+
+/* Candidate detail */
+.back{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--body);font-size:.9rem;margin-bottom:16px;background:none;border:none}
+.back:hover{color:var(--ink)}
+.cand-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:24px;flex-wrap:wrap}
+.cand-id{display:flex;gap:16px;align-items:center}
+.cand-id .ava{height:60px;width:60px;font-size:1.1rem}
+.cand-id h2{font-size:1.45rem;font-weight:800}
+.cand-id .sub{color:var(--body);font-size:.9rem;margin-top:4px;display:flex;gap:12px;flex-wrap:wrap}
+.cand-id .sub b{color:var(--ink)}
+.cand-ctrl{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.cand-ctrl .rowc{display:flex;align-items:center;gap:10px}
+select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px solid var(--border-2);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);cursor:pointer}
+
+/* Pipeline */
+.pipeline{display:flex;align-items:center;gap:0;padding:18px 24px;border-top:1px solid var(--border);overflow-x:auto}
+.pstep{display:flex;align-items:center;gap:10px;flex:none}
+.pstep .dot{height:30px;width:30px;border-radius:999px;display:grid;place-items:center;font-size:.72rem;font-weight:800;background:var(--bg-soft-2);color:var(--faint);border:2px solid var(--border-2)}
+.pstep .lbl{font-size:.82rem;font-weight:600;color:var(--faint)}
+.pstep.done .dot{background:var(--green-bg);color:var(--green-tx);border-color:transparent}
+.pstep.current .dot{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pstep.current .lbl{color:var(--ink);font-weight:700}
+.pline{width:36px;height:2px;background:var(--border-2);flex:none}
+.pline.done{background:var(--green-dot)}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;padding:0 24px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:14px 14px;font-weight:600;font-size:.9rem;color:var(--body);border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--navy);border-bottom-color:var(--orange)}
+.tabpane{padding:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.kv{display:grid;gap:12px}
+.kv .r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border)}
+.kv .r .k{color:var(--faint);font-size:.85rem;font-weight:600}
+.kv .r .v{font-weight:600;font-size:.9rem;text-align:right}
+.sub-h{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin-bottom:12px}
+.skill{display:inline-block;font-size:.8rem;font-weight:600;padding:6px 11px;border-radius:8px;background:var(--orange-soft);color:var(--orange-2);margin:0 6px 6px 0}
+
+/* Feedback */
+.fb{border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px;background:#fff}
+.fb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fb-round{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.fb-who{font-weight:700;margin-top:3px}
+.fb-verdict{font-size:.8rem;font-weight:700}
+.v-yes{color:var(--green-tx)}.v-no{color:var(--red-tx)}.v-neutral{color:var(--amber-tx)}
+.scores{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:16px 0}
+.scores>div{background:var(--bg-soft);padding:12px;text-align:center}
+.scores .n{font-size:1.1rem;font-weight:800}
+.scores .n small{color:var(--faint);font-weight:600;font-size:.7rem}
+.scores .t{font-size:.72rem;color:var(--faint);margin-top:2px}
+.fb-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fb-cols h5{font-size:.82rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fb-cols .pos{color:var(--green-tx)}.fb-cols .neg{color:var(--orange-2)}
+.fb-cols ul{list-style:none;display:grid;gap:7px}
+.fb-cols li{font-size:.86rem;color:var(--body);padding-left:16px;position:relative}
+.fb-cols li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:999px;background:currentColor;opacity:.4}
+
+/* Timeline */
+.tl{position:relative;padding-left:28px}
+.tl::before{content:"";position:absolute;left:9px;top:4px;bottom:4px;width:2px;background:var(--border-2)}
+.tl .ev{position:relative;padding:0 0 22px}
+.tl .ev::before{content:"";position:absolute;left:-23px;top:3px;width:12px;height:12px;border-radius:999px;background:#fff;border:2px solid var(--orange)}
+.tl .ev .tt{font-weight:700;font-size:.92rem}
+.tl .ev .dt{font-size:.8rem;color:var(--faint)}
+.tl .ev .ds{font-size:.88rem;color:var(--body);margin-top:3px}
+
+/* Empty / interview rows */
+.iv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid var(--border);border-radius:12px;margin-bottom:12px}
+.iv .l .r1{font-weight:700}
+.iv .l .r2{font-size:.82rem;color:var(--body);margin-top:3px}
+
+/* Offer */
+.offer-box{text-align:center;padding:30px}
+.offer-box .ic{height:56px;width:56px;border-radius:15px;background:var(--orange-soft);color:var(--orange-2);display:grid;place-items:center;margin:0 auto 14px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(15,20,48,.5);backdrop-filter:blur(4px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;box-shadow:var(--shadow);width:100%;max-width:560px;overflow:hidden}
+.modal.modal-lg{max-width:680px}
+.form-sec{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--orange-2);margin:4px 0 12px;padding-top:6px}
+.form-sec:not(:first-child){border-top:1px solid var(--border);margin-top:20px;padding-top:18px}
+.field label .rq{color:var(--orange-2)}
+.field label .hint{color:var(--faint);font-weight:500}
+.modal-h{padding:22px 26px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-h h3{font-size:1.2rem;font-weight:800}
+.x{height:36px;width:36px;border-radius:9px;border:1px solid var(--border);background:var(--bg-soft);display:grid;place-items:center;color:var(--body)}
+.modal form{padding:22px 26px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;font-family:inherit;font-size:.92rem;padding:11px 13px;border:1px solid var(--border-2);border-radius:10px;background:var(--bg-soft);color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--orange);background:#fff}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+
+.note{background:var(--amber-bg);color:var(--amber-tx);font-size:.82rem;font-weight:600;padding:10px 16px;text-align:center}
+
+/* Agency partner workspace */
+.ag-banner{display:flex;align-items:center;gap:10px;background:var(--violet-bg);color:var(--violet-tx);border:1px solid #d9ddfb;border-radius:12px;padding:11px 16px;font-size:.86rem;font-weight:600;margin-bottom:20px}
+.ag-banner svg{width:17px;height:17px;flex:none}
+.ag-hero{background:linear-gradient(120deg,#2f3bd6 0%,#4a56c7 55%,#3b45b8 100%);color:#fff;border-radius:20px;padding:30px 30px 26px;position:relative;overflow:hidden;margin-bottom:24px}
+.ag-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 100% 0%,rgba(255,255,255,.14),transparent 60%);pointer-events:none}
+.ag-hero .ey{font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.ag-hero h1{font-size:2rem;font-weight:800;margin-top:4px}
+.ag-hero p{color:rgba(255,255,255,.82);font-size:.95rem;margin-top:8px;max-width:62ch}
+.ag-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px;position:relative}
+.ag-stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:15px 16px}
+.ag-stat .k{font-size:.76rem;font-weight:700;color:rgba(255,255,255,.78);display:flex;align-items:center;gap:7px}
+.ag-stat .k svg{width:14px;height:14px}
+.ag-stat .v{font-size:1.9rem;font-weight:800;margin-top:6px}
+.ag-roles-h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;margin-bottom:14px}
+.ag-roles-h .c{font-size:.74rem;font-weight:700;background:var(--bg-soft-2);color:var(--body);padding:2px 9px;border-radius:999px}
+.ag-roles-h .s{font-weight:500;font-size:.86rem;color:var(--faint)}
+.ag-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ag-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm)}
+.ag-card .top{display:flex;justify-content:space-between;align-items:flex-start}
+.ag-card .ic{height:40px;width:40px;border-radius:11px;background:var(--violet-bg);color:var(--violet-tx);display:grid;place-items:center}
+.ag-card .ic svg{width:19px;height:19px}
+.ag-card h3{font-size:1.1rem;font-weight:800;margin-top:14px}
+.ag-tag{font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:4px 9px;border-radius:999px}
+.ag-open{background:var(--green-bg);color:var(--green-tx)}.ag-ended{background:var(--red-bg);color:var(--red-tx)}
+.q-head{display:flex;justify-content:space-between;font-size:.82rem;margin-top:16px;color:var(--body)}
+.q-head b{color:var(--ink)}
+.q-left{color:var(--faint)}
+.bar-track{height:8px;background:var(--bg-soft-2);border-radius:999px;overflow:hidden;margin-top:7px}
+.bar-fill{height:100%;background:var(--orange);border-radius:999px}
+.oc-h{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin:18px 0 7px}
+.oc-track{height:8px;border-radius:999px;overflow:hidden;display:flex;background:var(--bg-soft-2)}
+.oc-prog{background:#e8a93e}.oc-hire{background:var(--green-dot)}.oc-rej{background:#e57373}
+.oc-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:.8rem;color:var(--body)}
+.oc-legend .d{display:inline-flex;align-items:center;gap:6px}
+.oc-legend .dot{width:8px;height:8px;border-radius:999px}
+.ag-card .acts{display:flex;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:-260px;transition:.25s;z-index:60}
+  .sidebar.open{left:0}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .jobs-grid{grid-template-columns:1fr}
+  .grid2,.fb-cols{grid-template-columns:1fr}
+  .row,.colhdr{grid-template-columns:2fr 1fr 1fr auto}
+  .row .hide-m,.colhdr .hide-m{display:none}
+  .menu-btn{display:grid!important}
+}
+.menu-btn{display:none;height:38px;width:38px;border-radius:9px;border:1px solid var(--border);background:#fff;place-items:center}
+
+/* Login gate */
+.login{position:fixed;inset:0;z-index:200;background:linear-gradient(130deg,#0f1430 0%,#1b2347 55%,#141a35 100%);display:grid;place-items:center;padding:24px}
+.login::before{content:"";position:absolute;inset:0;opacity:.6;background:radial-gradient(50% 90% at 15% 0%,rgba(245,146,62,.22),transparent 55%),radial-gradient(50% 90% at 100% 100%,rgba(47,91,234,.42),transparent 55%)}
+.login-card{position:relative;background:#fff;border-radius:22px;box-shadow:0 30px 70px -25px rgba(0,0,0,.55);width:100%;max-width:420px;overflow:hidden}
+.login-top{padding:26px 28px 0;text-align:center}
+.login-top .badge{height:46px;width:46px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;margin:0 auto 12px}
+.login-top h2{font-size:1.4rem;font-weight:800}
+.login-top .t .o{color:var(--orange)}
+.login-top p{color:var(--body);font-size:.88rem;margin-top:4px}
+.login-tabs{display:flex;gap:6px;padding:18px 28px 0}
+.login-tab{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border-2);background:var(--bg-soft);font-weight:700;font-size:.85rem;color:var(--body)}
+.login-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.login form{padding:20px 28px 26px}
+.login .field{margin-bottom:13px}
+.login .hintrow{font-size:.78rem;color:var(--faint);text-align:center;margin-top:12px;line-height:1.5}
+.login .btn{width:100%}
+.login .otp-in{letter-spacing:.42em;text-align:center;font-size:1.2rem;font-weight:700}
+.login .otp-demo{font-size:.78rem;color:var(--navy);background:var(--bg-soft);border:1px dashed var(--border-2);border-radius:10px;padding:9px 12px;margin:-2px 0 12px;text-align:center}
+.login .otp-err{font-size:.8rem;color:#b42318;background:#fef3f2;border:1px solid #fecdca;border-radius:10px;padding:9px 12px;margin-bottom:12px}
+.login .switchrow{text-align:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-2)}
+.login .switchrow a{color:var(--navy);font-weight:700;font-size:.82rem;text-decoration:none}
+.login .switchrow a:hover{color:var(--orange-2)}
+.who{font-size:.82rem;color:var(--body);font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:720px){.who{display:none}}
+</style>
+</head>
+<body>
+<!-- Login gate (first step) -->
+<div class="login" id="login">
+  <div class="login-card">
+    <div class="login-top"><div class="badge">VCG</div><h2 class="t">Vitae<span class="o">.</span></h2><p id="loginSub">Applicant Tracking — VCG internal sign-in</p></div>
+
+    <!-- Internal team login: domain email + password + OTP -->
+    <form id="teamForm" class="lform" autocomplete="on">
+      <div class="field"><label>Work email (user ID)</label><input name="email" type="email" required placeholder="you@vashisthagroup.net" autocomplete="username" /></div>
+      <div class="field"><label>Password</label><input name="password" type="password" required placeholder="••••••••" autocomplete="current-password" /></div>
+      <div class="otp-err" id="teamErr" style="display:none"></div>
+      <div id="teamOtp" style="display:none">
+        <div class="field"><label>One-time code</label><input name="code" inputmode="numeric" maxlength="6" placeholder="••••••" class="otp-in" /></div>
+        <div class="otp-demo" id="teamDemo"></div>
+      </div>
+      <button class="btn btn-navy" type="submit" id="teamBtn">Continue →</button>
+      <div class="hintrow">VCG-internal. Sign in with your <b>@vashisthagroup.net</b> email &amp; password — we'll send a one-time code to verify it's you.</div>
+      <div class="switchrow"><a href="#" id="toAgency">Agency partner? Sign in here →</a></div>
+    </form>
+
+    <!-- Agency login: agency user ID + password + OTP (no agency names shown) -->
+    <form id="agencyForm" class="lform" style="display:none" autocomplete="on">
+      <div class="field"><label>Agency user ID</label><input name="uid" required placeholder="your-agency-id" autocomplete="username" /></div>
+      <div class="field"><label>Password</label><input name="password" type="password" required placeholder="••••••••" autocomplete="current-password" /></div>
+      <div class="otp-err" id="agErr" style="display:none"></div>
+      <div id="agOtp" style="display:none">
+        <div class="field"><label>One-time code</label><input name="code" inputmode="numeric" maxlength="6" placeholder="••••••" class="otp-in" /></div>
+        <div class="otp-demo" id="agDemo"></div>
+      </div>
+      <button class="btn btn-navy" type="submit" id="agBtn">Continue →</button>
+      <div class="hintrow">Partner access. Use the <b>agency user ID</b> issued to you — you'll only ever see your own candidates, never VCG internal data or other agencies.</div>
+      <div class="switchrow"><a href="#" id="toTeam">← VCG internal sign-in</a></div>
+    </form>
+  </div>
+</div>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <span class="badge">VCG</span>
+      <span class="t">Vitae<span class="o">.</span><small>Applicant Tracking</small></span>
+    </div>
+    <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Dashboard</button>
+    <button class="nav-item" data-view="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Jobs<span class="count" id="jobsCount">0</span></button>
+    <button class="nav-item" data-view="applicants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>Applicants<span class="count" id="appCount">0</span></button>
+    <button class="nav-item" data-view="interviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Interviews</button>
+    <button class="nav-item" data-view="offers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>Offers</button>
+    <button class="nav-item" data-view="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Reports</button>
+    <div class="ws" id="wsBox">
+      <div class="ws-lbl">Workspace</div>
+      <select id="wsSel" class="ws-sel"></select>
+    </div>
+    <div class="side-foot">Candidate data handled confidentially.</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-btn" id="menuBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div class="crumb" id="crumb">Dashboard</div>
+      </div>
+      <div class="top-right">
+        <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="search" placeholder="Search candidates…" /></div>
+        <span class="who" id="vitaeUser" title="Signed in"></span>
+        <button class="btn btn-ghost btn-sm" id="vLogout" onclick="vitaeLogout()" title="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log out</button>
+        <div class="avatar">PS</div>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- Add Job modal -->
+<div class="overlay" id="jobOverlay">
+  <div class="modal modal-lg">
+    <div class="modal-h"><h3>Add a job</h3><button class="x" id="jobClose"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <form id="jobForm">
+      <div class="form-sec">Basics</div>
+      <div class="field"><label>Job title <span class="rq">*</span></label><input name="title" required placeholder="AI Engineer" /></div>
+      <div class="gg">
+        <div class="field"><label>Department</label><input name="department" placeholder="AI / ML" /></div>
+        <div class="field"><label>Location</label><input name="location" placeholder="Remote · Global" /></div>
+      </div>
+      <div class="gg">
+        <div class="field"><label>Employment type</label><select name="type"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select></div>
+        <div class="field"><label>Work mode</label><select name="workmode"><option>Remote</option><option>Hybrid</option><option>On-site</option></select></div>
+      </div>
+      <div class="gg">
+        <div class="field"><label>Experience level</label><select name="level"><option>Intern</option><option>Entry (0–2 yrs)</option><option selected>Mid (2–5 yrs)</option><option>Senior (5–8 yrs)</option><option>Lead / Staff</option><option>Director+</option></select></div>
+        <div class="field"><label>Openings</label><input name="openings" type="text" placeholder="e.g. 2 or Ongoing" /></div>
+      </div>
+      <div class="gg">
+        <div class="field"><label>Salary / CTC range</label><input name="salary" placeholder="₹18–28 LPA + ESOPs" /></div>
+        <div class="field"><label>Priority</label><select name="priority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+      </div>
+      <div class="gg">
+        <div class="field"><label>Status</label><select name="status"><option value="active">Active</option><option value="draft">Draft</option><option value="paused">Paused</option></select></div>
+        <div class="field"><label>Hiring manager</label><input name="owner" placeholder="e.g. Priya Sharma" /></div>
+      </div>
+      <div class="form-sec">Description</div>
+      <div class="field"><label>Short description</label><textarea name="desc" rows="2" placeholder="What the role is about…"></textarea></div>
+      <div class="field"><label>Skills <span class="hint">(comma-separated)</span></label><input name="skills" placeholder="Python, LLMs, RAG, Agents" /></div>
+      <div class="field"><label>What you'll do <span class="hint">(one per line)</span></label><textarea name="responsibilities" rows="3" placeholder="Design agent workflows&#10;Ship production code&#10;Own evals"></textarea></div>
+      <div class="field"><label>What we're looking for <span class="hint">(one per line)</span></label><textarea name="requirements" rows="3" placeholder="Hands-on LLM experience&#10;Strong Python"></textarea></div>
+      <div class="modal-foot"><button type="button" class="btn btn-outline" id="jobCancel">Cancel</button><button type="submit" class="btn btn-navy">Add job</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Import candidates modal -->
+<div class="overlay" id="impOverlay">
+  <div class="modal">
+    <div class="modal-h"><h3>Import candidates</h3><button class="x" id="impClose"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div style="padding:22px 26px">
+      <p style="color:var(--body);font-size:.9rem;margin-bottom:14px">Upload a <b>CSV</b> of your existing database (even ~1 lakh rows). First row = headers. Recognised columns: <code style="font-size:.82rem;color:var(--blue)">name, email, phone, role, location, experience, stage, skills</code>.</p>
+      <div class="field"><label>CSV file</label><input type="file" id="csvFile" accept=".csv,text/csv" /></div>
+      <div style="text-align:center;color:var(--faint);font-size:.82rem;margin:10px 0">— or —</div>
+      <div class="field"><label>Paste rows</label><textarea id="csvPaste" rows="4" placeholder="name,email,phone,role&#10;Asha Rao,asha@x.com,+91 90000 00000,AI Engineer"></textarea></div>
+      <div style="text-align:center;color:var(--faint);font-size:.82rem;margin:4px 0 12px">— or parse a single resume —</div>
+      <div class="field"><label>Resume (PDF / DOC / TXT)</label><input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.rtf,.txt" /><div style="font-size:.78rem;color:var(--faint);margin-top:6px">We auto-extract name, email, phone & skills and create the candidate.</div></div>
+      <div id="impMsg" style="font-size:.85rem;color:var(--green-tx);font-weight:600;min-height:18px"></div>
+      <div class="modal-foot"><button type="button" class="btn btn-outline" id="impCancel">Cancel</button><button type="button" class="btn btn-navy" id="impDo">Import</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Email candidate modal (draft templates) -->
+<div class="overlay" id="emailOverlay">
+  <div class="modal modal-lg">
+    <div class="modal-h"><h3>Email candidate</h3><button class="x" id="emailClose"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div style="padding:20px 26px">
+      <div id="emailTo" style="font-size:.85rem;color:var(--body);margin-bottom:14px"></div>
+      <div class="field"><label>Template</label>
+        <select id="emailTpl"></select>
+        <div style="font-size:.76rem;color:var(--faint);margin-top:6px">Pick a template, then edit freely. Merge fields like <code style="color:var(--blue)">{name}</code> and <code style="color:var(--blue)">{role}</code> are already filled in.</div>
+      </div>
+      <div class="field"><label>Subject</label><input id="emailSubj" /></div>
+      <div class="field"><label>Message</label><textarea id="emailBody" rows="11" style="resize:vertical"></textarea></div>
+      <div id="emailMsg" style="font-size:.82rem;color:var(--green-tx);font-weight:600;min-height:16px"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="emailCopy">Copy</button>
+        <button type="button" class="btn btn-navy" id="emailSend">Open in email app</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>window.VCG_JOBS=[{"title":"Independent Consultant/Entrepreneur, Sales, Marketing & Business Strategy (Domain Expert)","company":"VCG","openings":100,"payLo":40,"payHi":120,"high":false,"skills":["Sales strategy","Marketing strategy","Business strategy"],"moreSkills":12,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Independent Professional & Solopreneur (Domain Expert)","company":"VCG","openings":100,"payLo":40,"payHi":120,"high":false,"skills":["Domain-expertise","Client-relationship-management","Written-communication"],"moreSkills":2,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Teacher (US/CAN based)","company":"VCG","openings":30,"payLo":20,"payHi":80,"high":false,"skills":["Lesson plan evaluation","Curriculum design","Assessment writing"],"moreSkills":2,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Creative Professional (Domain Expert)","company":"VCG","openings":50,"payLo":20,"payHi":80,"high":false,"skills":["Creative judgment","Portfolio development","Written and verbal communication"],"moreSkills":2,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Social Work & Community Services Professional (Domain Expert)","company":"VCG","openings":50,"payLo":20,"payHi":80,"high":true,"skills":["Case management","Confidentiality","Critical thinking"],"moreSkills":2,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"IT Operations Engineer","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":false,"skills":["Google workspace administration","Okta administration","Saml/oidc sso integration"],"moreSkills":27,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Gravador(a) de Vídeos com Smartphone","company":"VCG","openings":1000,"payLo":6,"payHi":6,"high":true,"skills":["Captura de vídeo","Atenção a detalhes","Taréfas domésticas"],"moreSkills":1,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Architect","company":"VCG","openings":30,"payLo":30,"payHi":50,"high":true,"skills":["Autodesk revit","Building information modeling (bim)","Construction documentation"],"moreSkills":3,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert – Mandarin Chinese Speaking","company":"VCG","openings":50,"payLo":90,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine analysis"],"moreSkills":8,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence & Surveillance Expert - Russian Speaking","company":"VCG","openings":50,"payLo":90,"payHi":170,"high":true,"skills":["Intelligence analysis","Surveillance","Analytical reasoning"],"moreSkills":11,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence Expert - Portuguese Speaking","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military intelligence analysis","Surveillance expertise","Portuguese (professional proficiency)"],"moreSkills":20,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence Expert - Polish Speaking","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Intelligence analysis","Surveillance expertise","Polish language proficiency"],"moreSkills":19,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence Expert - Japanese Speaking","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military intelligence analysis","Japanese-english bilingual proficiency","Surveillance expertise"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence Expert - Spanish Speaking","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military intelligence analysis","Surveillance expertise","Intelligence reporting"],"moreSkills":17,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"CAM Programmer (Autodesk Fusion)","company":"VCG","openings":10,"payLo":80,"payHi":120,"high":true,"skills":["Fusion 360 cam proficiency","Multi-axis programming","Toolpath strategy & simulation"],"moreSkills":1,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"5-Axis & Mill-Turn CAM Expert (Autodesk Fusion)","company":"VCG","openings":1,"payLo":60,"payHi":120,"high":true,"skills":["Autodesk fusion","Fusion 360","Cam programming"],"moreSkills":1,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Autodesk Fusion CAM Expert","company":"VCG","openings":20,"payLo":60,"payHi":120,"high":true,"skills":["Autodesk fusion","Fusion360","Cam"],"moreSkills":2,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert - Portuguese Speaking","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military operational planning","Portuguese language fluency","Military doctrine analysis"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert - Polish Speaking","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine analysis"],"moreSkills":11,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert - Japanese Speaking","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military operations expertise","Japanese language fluency","English language proficiency"],"moreSkills":12,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert - Spanish Speaking","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military operations expertise","Military doctrine analysis","Operational planning"],"moreSkills":12,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert – Russian Speaking","company":"VCG","openings":50,"payLo":90,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine analysis"],"moreSkills":4,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert – French Speaking","company":"VCG","openings":50,"payLo":90,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine analysis"],"moreSkills":8,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence & Surveillance Expert – French Speaking","company":"VCG","openings":50,"payLo":90,"payHi":170,"high":true,"skills":["Intelligence analysis","Surveillance","Analytical reasoning"],"moreSkills":12,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Webflow Developer","company":"VCG","openings":1,"payLo":35,"payHi":50,"high":true,"skills":["Webflow","Css","Javascript"],"moreSkills":1,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Software Engineer, Web & Marketing","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":true,"skills":["Ai-native development tools","3d","Visual"],"moreSkills":3,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Geriatric Medicine Physician (Geriatrician)","company":"VCG","openings":100,"payLo":80,"payHi":100,"high":false,"skills":["Geriatric medicine","Comprehensive geriatric assessment","Medication management"],"moreSkills":2,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Rheumatologist","company":"VCG","openings":100,"payLo":80,"payHi":120,"high":false,"skills":["Clinical reasoning","Rheumatology clinical expertise","Autoimmune and inflammatory disease management"],"moreSkills":12,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Otolaryngologist (ENT Physician)","company":"VCG","openings":100,"payLo":null,"payHi":null,"high":true,"skills":["Otolaryngology clinical expertise","Surgical technique assessment","Clinical guideline interpretation"],"moreSkills":9,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"AI Video Evaluator","company":"VCG","openings":100,"payLo":12,"payHi":15,"high":true,"skills":["Data annotation","Video annotation","Rubric-based evaluation"],"moreSkills":2,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert","company":"VCG","openings":50,"payLo":90,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine development"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence & Surveillance Expert","company":"VCG","openings":50,"payLo":90,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine development"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Lawyer","company":"VCG","openings":100,"payLo":90,"payHi":130,"high":true,"skills":["Contract drafting","Contract redlining","Contract negotiation"],"moreSkills":3,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Derivatives Counsel","company":"VCG","openings":50,"payLo":90,"payHi":130,"high":false,"skills":["Isda's","Derivatives","Contract negotiation"],"moreSkills":2,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Technical Recruiter / Talent Acquisition Specialist","company":"VCG","openings":2,"payLo":25,"payHi":45,"high":false,"skills":["Technical recruiting","Talent acquisition","Software engineering domain knowledge"],"moreSkills":7,"category":"Talent & HR","location":"Remote · Global","exp":"Flexible"},{"title":"Orthopedic Surgery","company":"VCG","openings":100,"payLo":80,"payHi":120,"high":true,"skills":["Orthopedic surgery","Clinical reasoning","Musculoskeletal imaging interpretation"],"moreSkills":12,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Federal Civil Litigation Attorney","company":"VCG","openings":30,"payLo":150,"payHi":250,"high":false,"skills":["Federal civil litigation","Motion drafting","Legal research"],"moreSkills":8,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Godot Game Developer","company":"VCG","openings":50,"payLo":20,"payHi":60,"high":true,"skills":["Godot engine","Gdscript","C#"],"moreSkills":12,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Software Engineer","company":"VCG","openings":10,"payLo":80,"payHi":120,"high":false,"skills":["Python3","Java","Rust"],"moreSkills":7,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Remote Licensed Therapist","company":"VCG","openings":1,"payLo":50,"payHi":70,"high":false,"skills":["Mental health expertise","Content review","Empathy"],"moreSkills":7,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Protective Coatings Inspector","company":"VCG","openings":1,"payLo":40,"payHi":60,"high":false,"skills":["Surface preparation and profile inspection","Dry film thickness and environmental measurements","Holiday and adhesion testing"],"moreSkills":2,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Freight Damage Claims Examiner","company":"VCG","openings":1,"payLo":40,"payHi":60,"high":false,"skills":["Freight damage claim adjudication (carmack - os&d)","Bill of lading and freight bill review","Palletized load photo evidence"],"moreSkills":2,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Elevator and Escalator Adjuster","company":"VCG","openings":1,"payLo":40,"payHi":60,"high":true,"skills":["Elevator controller schematics and relay logic","Hoistway door and safety circuits","Hydraulic elevator circuits"],"moreSkills":2,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Civilian Intelligence Agency Expert – U.S. & Allied Government","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Intelligence analysis","Program management","Organizational decision-making"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"GRC Engineer","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":true,"skills":["Grc platforms (drata","Compliance automation","Network security"],"moreSkills":3,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Book Editor","company":"VCG","openings":20,"payLo":80,"payHi":120,"high":true,"skills":["Manuscript editing","Line editing","Copyediting"],"moreSkills":12,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Computational Neuroscientist (AI Training)","company":"VCG","openings":100,"payLo":60,"payHi":120,"high":true,"skills":["Phd","Neuroscience","Neural coding"],"moreSkills":5,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Workflows and Integrations (SWE)","company":"VCG","openings":100,"payLo":60,"payHi":120,"high":true,"skills":["Claims","Billing","Invoicing"],"moreSkills":10,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Large Codebases and Frameworks (SWE)","company":"VCG","openings":100,"payLo":60,"payHi":120,"high":true,"skills":["Large codebase","Frameworks","Codebases"],"moreSkills":11,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Materials Science Expert","company":"VCG","openings":100,"payLo":60,"payHi":120,"high":true,"skills":["Python","Materials science"],"moreSkills":0,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"AI Trainer (SWE)","company":"VCG","openings":100,"payLo":60,"payHi":120,"high":true,"skills":["Software engineering","Ai training"],"moreSkills":0,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Member of Technical Staff, Model Training (post-training research)","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":true,"skills":["Reinforcement learning & optimization","Post-training algorithms","Training data strategy & curriculum learning"],"moreSkills":1,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Member of Technical Staff, Model Training (applied research)","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":true,"skills":["Model training & adaptation","Multimodal ai","Robotics & agent learning"],"moreSkills":2,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Member of Technical Staff, Model Training (infra & platform)","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":false,"skills":["Distributed ml training infrastructure","Gpu performance & inference optimization","Distributed systems & platform architecture"],"moreSkills":1,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Greenhouse ATS Specialist","company":"VCG","openings":10,"payLo":90,"payHi":170,"high":false,"skills":["Greenhouse","Applicant tracking systems","Recruitment"],"moreSkills":3,"category":"Talent & HR","location":"Remote · Global","exp":"Flexible"},{"title":"Inpatient Medical Coder","company":"VCG","openings":10,"payLo":20,"payHi":70,"high":true,"skills":["Icd-10-cm coding","Icd-10-pcs coding","Drg assignment"],"moreSkills":7,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Advisor - South Korea","company":"VCG","openings":20,"payLo":50,"payHi":170,"high":false,"skills":["Military operations expertise","Operational planning","Military doctrine development"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Clinical / Health Domain Expert","company":"VCG","openings":100,"payLo":null,"payHi":null,"high":false,"skills":["Clinical expertise","Medical content review","Evidence-based practice"],"moreSkills":14,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"General Surgeon","company":"VCG","openings":100,"payLo":100,"payHi":150,"high":false,"skills":["General surgery","Clinical reasoning","Surgical decision-making"],"moreSkills":12,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Critical Care Physician (Intensivist)","company":"VCG","openings":100,"payLo":80,"payHi":100,"high":true,"skills":["Critical care medicine","Mechanical ventilation management","Hemodynamic monitoring"],"moreSkills":7,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Communications/Marketing & Design Expert","company":"VCG","openings":80,"payLo":240,"payHi":280,"high":true,"skills":["Professional written english","Corporate communications","Graphic design"],"moreSkills":10,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Software Engineer","company":"VCG","openings":80,"payLo":240,"payHi":280,"high":true,"skills":["System design","Api development","Software architecture"],"moreSkills":5,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Data Scientist","company":"VCG","openings":80,"payLo":240,"payHi":280,"high":true,"skills":["Statistical analysis","A/b testing","Machine learning model evaluation"],"moreSkills":6,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert – Ukraine","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine analysis"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence & Surveillance Expert – Ukraine","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Intelligence analysis","Surveillance","Analytical reasoning"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"군사작전 전문가 – 대한민국 | Military Operations Expert – South Korea","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine development"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"군사정보 및 국가안보 정보 전문가 – 대한민국 | Military & National Security Intelligence Expert – South Korea","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Intelligence analysis","Surveillance","Analytical reasoning"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert – EU","company":"VCG","openings":50,"payLo":90,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine development"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence & Surveillance Expert – EU","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Intelligence analysis","Surveillance","Threat assessment"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Intelligence Agency Officer","company":"VCG","openings":20,"payLo":90,"payHi":170,"high":true,"skills":["Intelligence analysis","Threat analysis","Operational planning"],"moreSkills":12,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Intelligence Operations & Collection Expert","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Intelligence operations","Intelligence collection","Humint"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Humanitarian Aid Representative","company":"VCG","openings":10,"payLo":50,"payHi":170,"high":true,"skills":["Humanitarian aid expertise","Written communication","Verbal communication"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Defense Analyst","company":"VCG","openings":50,"payLo":90,"payHi":170,"high":true,"skills":["Military operations analysis","Defense research","Conflict analysis"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations Expert – UK","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Military operations expertise","Operational planning","Military doctrine knowledge"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Irregular Warfare Expert","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Special operations doctrine","Operational planning","Tactical and operational judgment"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"NSA / Signals Intelligence (SIGINT) Expert","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":true,"skills":["Signals intelligence (sigint) analysis","Intelligence scenario development","Analytical reasoning"],"moreSkills":11,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Legal Advisor","company":"VCG","openings":50,"payLo":50,"payHi":100,"high":true,"skills":["Law of armed conflict (loac)","International humanitarian law","Rules of engagement (roe)"],"moreSkills":10,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Geopolitical Risk Advisor","company":"VCG","openings":50,"payLo":70,"payHi":170,"high":true,"skills":["Geopolitical risk analysis","International relations","Strategic risk assessment"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Training and Readiness Advisor","company":"VCG","openings":10,"payLo":90,"payHi":170,"high":true,"skills":["Military training assessment","Operational readiness evaluation","Doctrine development"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Intelligence & Surveillance Expert – UK","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":false,"skills":["Intelligence analysis","Surveillance operations","Threat assessment"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Procurement Clerk","company":"VCG","openings":10,"payLo":16,"payHi":44,"high":true,"skills":["Communication","Purchasing & procurement","Product research"],"moreSkills":3,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Insurance Claims Expert, Liability and Property","company":"VCG","openings":20,"payLo":20,"payHi":60,"high":true,"skills":["Auto liability","Comparative fault determination","Property & catastrophe damage assessment"],"moreSkills":1,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Property Claims and Disaster Inspector","company":"VCG","openings":10,"payLo":20,"payHi":60,"high":true,"skills":["Housing inspector","Disaster housing","Fema inspector"],"moreSkills":8,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Surveillance Specialist - South Korea","company":"VCG","openings":20,"payLo":80,"payHi":170,"high":true,"skills":["Intelligence analysis","Threat assessment","Human surveillance"],"moreSkills":4,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Vehicle and Equipment Auction Inspector","company":"VCG","openings":20,"payLo":20,"payHi":60,"high":true,"skills":["Auction inspector","Condition inspector","Condition report"],"moreSkills":8,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Loading Supervisor and Cargo Inspector","company":"VCG","openings":20,"payLo":20,"payHi":60,"high":true,"skills":["Container loading","Container stuffing","Dunnage"],"moreSkills":5,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Industrial Parts and Quoting Specialist","company":"VCG","openings":20,"payLo":20,"payHi":60,"high":false,"skills":["Parts counter","Counter sales","Inside sales"],"moreSkills":6,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Marketing Director","company":"VCG","openings":50,"payLo":30,"payHi":60,"high":false,"skills":["Marketing strategy","Brand management","Campaign planning"],"moreSkills":2,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Marketing Analytics Lead","company":"VCG","openings":20,"payLo":20,"payHi":50,"high":false,"skills":["Marketing analytics","Google analytics","Google search console"],"moreSkills":10,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Growth Marketing Manager","company":"VCG","openings":30,"payLo":20,"payHi":40,"high":false,"skills":["Growth marketing","Lifecycle marketing","Crm"],"moreSkills":16,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Social and Community Lead","company":"VCG","openings":20,"payLo":20,"payHi":35,"high":false,"skills":["Social media management","Community management","Influencer marketing"],"moreSkills":11,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Product and Commercial Marketing Lead","company":"VCG","openings":20,"payLo":20,"payHi":50,"high":false,"skills":["Product marketing","Commercial marketing","Go-to-market strategy"],"moreSkills":12,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Fire Officer and Pre-Incident Plan Reviewer","company":"VCG","openings":15,"payLo":30,"payHi":60,"high":false,"skills":["Pre-incident planning","Fire code and nfpa","Building plan review"],"moreSkills":3,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Construction Trades Foreman and Estimator","company":"VCG","openings":25,"payLo":30,"payHi":60,"high":false,"skills":["Plan sheet reading","Construction takeoff","Estimating"],"moreSkills":4,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Generalist","company":"VCG","openings":300,"payLo":20,"payHi":35,"high":false,"skills":["Content creation","Critical thinking","Written communication"],"moreSkills":7,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Fleet Safety / Dashcam Event Reviewer","company":"VCG","openings":10,"payLo":30,"payHi":60,"high":true,"skills":["Fleet safety management","Dashcam footage analysis","Telematics platforms"],"moreSkills":3,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Field Service Technician","company":"VCG","openings":80,"payLo":40,"payHi":60,"high":true,"skills":["Electrical schematic reading","Hydraulic & pneumatic diagrams","Plc & industrial controls troubleshooting"],"moreSkills":2,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"National Security Technology Expert","company":"VCG","openings":50,"payLo":80,"payHi":170,"high":false,"skills":["National security systems","Defense technology assessment","Technical program management"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Travel Agent","company":"VCG","openings":10,"payLo":16,"payHi":44,"high":false,"skills":["Communication","Customer service","Travel planning"],"moreSkills":3,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Parking Compliance and Citation Review Specialist","company":"VCG","openings":10,"payLo":40,"payHi":60,"high":false,"skills":["Parking citation adjudication","Curb marking and signage interpretation","Meter and permit rules"],"moreSkills":2,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Parcel Delivery Claims Specialist","company":"VCG","openings":1,"payLo":40,"payHi":60,"high":true,"skills":["Delivery scan and gps analysis","Written claim determinations","Delivery drop staging"],"moreSkills":2,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Sr. Full-Stack Software Engineer","company":"VCG","openings":300,"payLo":50,"payHi":100,"high":true,"skills":["Python","React","Javascript"],"moreSkills":5,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Head of Communications","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":true,"skills":["Pr","Vendor management","Partnerships"],"moreSkills":1,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Electronics Quality Engineer","company":"VCG","openings":30,"payLo":60,"payHi":60,"high":true,"skills":["Ipc 610 & ipc 620 inspection","Pcb cam & gerber review","Smt/aoi defect analysis"],"moreSkills":2,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Metallurgist / Welding Inspector","company":"VCG","openings":20,"payLo":40,"payHi":60,"high":true,"skills":["Metallographic microstructure evaluation","Heat treatment acceptance (ams 2750","Astm e112)"],"moreSkills":4,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Aviation Maintenance Inspector","company":"VCG","openings":20,"payLo":40,"payHi":60,"high":true,"skills":["Faa a&p maintenance & inspection","Borescope engine inspection","Aircraft maintenance manual & ipc reading"],"moreSkills":2,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Machinist / Construction & Field Ops Lead","company":"VCG","openings":20,"payLo":40,"payHi":60,"high":true,"skills":["Machining drawing & gd&t reading","Cnc setup & programming","Construction plan sheet reading"],"moreSkills":2,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"QA & Source Inspection","company":"VCG","openings":10,"payLo":40,"payHi":60,"high":false,"skills":["First article inspection (as9102)","Cosmetic defect acceptance","Web/line inspection disposition"],"moreSkills":2,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Insurance Claims Expert (Liability, Property, Contents)","company":"VCG","openings":20,"payLo":20,"payHi":60,"high":false,"skills":["Auto liability","Comparative fault determination","Property & catastrophe damage assessment"],"moreSkills":1,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Marine Cargo and Draft Surveyor","company":"VCG","openings":20,"payLo":20,"payHi":60,"high":false,"skills":["Container & cargo condition survey","Draft survey & cargo quantity determination","Marine survey reporting & standards"],"moreSkills":0,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Vehicle Damage and Condition Expert","company":"VCG","openings":10,"payLo":20,"payHi":60,"high":false,"skills":["Auto damage estimating","Vehicle condition and damage inspection","Accident quality auditing"],"moreSkills":0,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Claims Investigation and Evidence Review Expert","company":"VCG","openings":10,"payLo":20,"payHi":60,"high":false,"skills":["Special investigations and staged-loss","Fraud detection from claim evidence"],"moreSkills":0,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Advanced NDT and Imaging Specialist","company":"VCG","openings":10,"payLo":20,"payHi":60,"high":false,"skills":["Industrial ct interpretation","X-ray image interpretation","Ultrasonic data analysis"],"moreSkills":3,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Industrial Trades and Maintenance Expert","company":"VCG","openings":10,"payLo":20,"payHi":60,"high":false,"skills":["Millwright and mechanical installation drawing interpretation","Field diagram and inspection sketch interpretation","Pest control and site layouts"],"moreSkills":3,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Flight Operations Expert","company":"VCG","openings":10,"payLo":20,"payHi":60,"high":false,"skills":["Instrument approach plate and procedure briefing","Flight planning and operational documentation review","Regulatory operations compliance (part 121 - 135 - icao)"],"moreSkills":0,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Grocery Store Associate","company":"VCG","openings":10,"payLo":16,"payHi":44,"high":false,"skills":["Communication","Customer service","Product recommendations"],"moreSkills":2,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Electronics Sales Associate","company":"VCG","openings":10,"payLo":16,"payHi":44,"high":true,"skills":["Communication","Customer service","Product recommendations"],"moreSkills":2,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Combat Arms & Targeting SME","company":"VCG","openings":10,"payLo":70,"payHi":130,"high":true,"skills":["Targeting & fires judgment","Boundary discrimination","Utility assessment"],"moreSkills":0,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Government Expert, Federal & State (Remote, U.S.)","company":"VCG","openings":100,"payLo":60,"payHi":100,"high":true,"skills":["Government","Public sector","Public administration"],"moreSkills":16,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"State Disability & Benefits Claims Specialist– Remote","company":"VCG","openings":10,"payLo":60,"payHi":85,"high":true,"skills":["Social security disability","Ssdi","Ssi"],"moreSkills":5,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"State HR & Equal Employment Opportunity (EEO) Specialist","company":"VCG","openings":50,"payLo":50,"payHi":90,"high":true,"skills":["Conflict resolution","Discrimination complaints","Position classification"],"moreSkills":3,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"State Procurement Specialist — Remote (U.S.)","company":"VCG","openings":50,"payLo":50,"payHi":90,"high":true,"skills":["Contract negotiation","Proposal evaluation","Public procurement"],"moreSkills":4,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Domain Researcher, Finance","company":"VCG","openings":1,"payLo":6,"payHi":8,"high":true,"skills":["Financial research","Enterprise ai","Benchmarking"],"moreSkills":1,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Member of Technical Staff, Data Engineering","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":true,"skills":["Data platform architecture & engineering","Etl/elt pipelines & data orchestration","Ai agents & agent-ready data systems"],"moreSkills":1,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Forward Deployed Engineer, U.S. Government","company":"VCG","openings":1,"payLo":40,"payHi":60,"high":true,"skills":["Agentic ai & llm systems engineering","Python & production software engineering","Ml infrastructure & model evaluation"],"moreSkills":1,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Member of Technical Staff, Infrastructure","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":false,"skills":["Cloud infrastructure & devops engineering","Sre & observability","Ai agents & agent-ready data systems"],"moreSkills":1,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Technical 3D Artist, Simulation-Ready Assets & Digital Twins","company":"VCG","openings":10,"payLo":30,"payHi":100,"high":true,"skills":["3d modeling","Pbr materials","Uv mapping"],"moreSkills":31,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"M&A Attorney","company":"VCG","openings":50,"payLo":90,"payHi":130,"high":true,"skills":["Contract negotiations","Contract drafting","Contract redlining"],"moreSkills":1,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Legal Counsel","company":"VCG","openings":50,"payLo":90,"payHi":130,"high":true,"skills":["Contract drafting","Contract redlining","Contract negotiation"],"moreSkills":3,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Junior Transactional Attorney","company":"VCG","openings":100,"payLo":70,"payHi":90,"high":true,"skills":["Contract redlining","Contract negotiation","Contract drafting"],"moreSkills":4,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Oncologist","company":"VCG","openings":100,"payLo":50,"payHi":90,"high":true,"skills":["Oncology","Cancer treatment planning","Clinical decision-making"],"moreSkills":4,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Investment Funds Attorney","company":"VCG","openings":50,"payLo":90,"payHi":130,"high":true,"skills":["Fund management","Fund formation","Contract redlining"],"moreSkills":1,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Internal Medicine Physician","company":"VCG","openings":100,"payLo":40,"payHi":90,"high":true,"skills":["Internal medicine","Clinical diagnosis","Differential diagnosis"],"moreSkills":4,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Product Manager, Enterprise AI","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":true,"skills":["Product management (0-to-1)","Enterprise ai agents","Ai evaluation & optimization"],"moreSkills":1,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Inpatient Coder","company":"VCG","openings":50,"payLo":50,"payHi":70,"high":true,"skills":["Icd-10-cm","Drg","Emr"],"moreSkills":1,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Certified Inpatient Medical Coder","company":"VCG","openings":50,"payLo":50,"payHi":70,"high":false,"skills":["Inpatient coding","Inpatient records","Icd-10"],"moreSkills":4,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Infectious Disease Physician","company":"VCG","openings":100,"payLo":100,"payHi":150,"high":true,"skills":["Infectious disease clinical expertise","Clinical guideline knowledge","Medical data review"],"moreSkills":6,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Obstetrics and Gynecology (OB/GYN) Physician","company":"VCG","openings":100,"payLo":50,"payHi":90,"high":true,"skills":["Obstetrics and gynecology clinical expertise","Clinical guideline knowledge","Medical content review"],"moreSkills":7,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Marketing Operations Lead","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":false,"skills":["Marketing operations & project management","Marketing campaign execution & performance","Brand messaging & creative quality"],"moreSkills":1,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Simulation Engineer, Physics Calibration & Sim-to-Real Validation","company":"VCG","openings":10,"payLo":30,"payHi":100,"high":true,"skills":["Python","C++","Isaac sim"],"moreSkills":28,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Tax Practitioner, Federal Individual Income Tax (CPA/EA/Tax Attorney)","company":"VCG","openings":1,"payLo":30,"payHi":70,"high":false,"skills":["Federal individual income tax law interpretation","Internal revenue code analysis","Tax research and compliance"],"moreSkills":8,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Member of Legal Staff, Senior Corporate Counsel","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":false,"skills":["Corporate law","M&a","Cap tables & equity plans"],"moreSkills":1,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Physician Expert Panel","company":"VCG","openings":100,"payLo":80,"payHi":120,"high":false,"skills":["Clinical medicine","Clinical data review","Evidence-based medicine"],"moreSkills":2,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Endocrinologist","company":"VCG","openings":100,"payLo":100,"payHi":150,"high":false,"skills":["Endocrinology","Clinical data review","Evidence-based medicine"],"moreSkills":2,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Ophthalmologist","company":"VCG","openings":100,"payLo":100,"payHi":150,"high":false,"skills":["Ophthalmology","Clinical data review","Evidence-based medicine"],"moreSkills":2,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Nephrologist","company":"VCG","openings":100,"payLo":100,"payHi":150,"high":true,"skills":["Nephrology","Clinical data review","Evidence-based medicine"],"moreSkills":2,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Forward Deployed Engineer","company":"VCG","openings":1,"payLo":80,"payHi":110,"high":false,"skills":["Python","Docker","Kubernetes"],"moreSkills":4,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Dermatologist","company":"VCG","openings":100,"payLo":100,"payHi":150,"high":false,"skills":["Dermatology","Clinical data review","Evidence-based medicine"],"moreSkills":2,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"US Macroeconomist","company":"VCG","openings":10,"payLo":50,"payHi":100,"high":true,"skills":["Macroeconomic analysis","Economic data interpretation","Monetary policy analysis"],"moreSkills":7,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Special Forces Operator","company":"VCG","openings":10,"payLo":80,"payHi":170,"high":true,"skills":["Tactical operations expertise","Mission planning","Military tactics and procedures"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Weapons Systems Operator","company":"VCG","openings":10,"payLo":80,"payHi":170,"high":true,"skills":["Weapons systems operation","Air defense systems","Missile systems"],"moreSkills":11,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Army Combat Operations Expert","company":"VCG","openings":10,"payLo":90,"payHi":170,"high":true,"skills":["Army tactics","Tactical operations","Mission planning"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Intelligence Analyst – National Security","company":"VCG","openings":20,"payLo":80,"payHi":170,"high":true,"skills":["Intelligence analysis","Threat assessment","Analytical reasoning"],"moreSkills":2,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Military Operations & IHL Expert","company":"VCG","openings":25,"payLo":50,"payHi":90,"high":true,"skills":["War fighting","Weapons targeting","Defense operations"],"moreSkills":1,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"General Counsel","company":"VCG","openings":100,"payLo":75,"payHi":90,"high":true,"skills":["Contract drafting","Contract redlining","Contract negotiation"],"moreSkills":3,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Transactional Attorney","company":"VCG","openings":100,"payLo":75,"payHi":90,"high":true,"skills":["Contract drafting","Contract redlining","Contract negotiation"],"moreSkills":3,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Image Evaluation (US only)","company":"VCG","openings":4987,"payLo":21,"payHi":45,"high":false,"skills":["Image evaluation","Attention to visual detail","Image editing software"],"moreSkills":1,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Fighter Pilot","company":"VCG","openings":10,"payLo":80,"payHi":170,"high":true,"skills":["Military aviation tactics","Mission planning","Weapons systems expertise"],"moreSkills":7,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Rust Architect / Backend Developer","company":"VCG","openings":10,"payLo":null,"payHi":null,"high":true,"skills":["Rust","Devops"],"moreSkills":0,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Human Data Manager","company":"VCG","openings":1,"payLo":40,"payHi":55,"high":true,"skills":["Project management","Data operations","Quality analysis"],"moreSkills":1,"category":"Talent & HR","location":"Remote · Global","exp":"Flexible"},{"title":"Image Annotator","company":"VCG","openings":1000,"payLo":21,"payHi":45,"high":false,"skills":["Image annotation","Image evaluation","Visual content"],"moreSkills":1,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Tax Reviewer","company":"VCG","openings":15,"payLo":30,"payHi":70,"high":true,"skills":["Tax return","Form 1040","Internal revenue service"],"moreSkills":1,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Hospitality Worker (Toast POS User)","company":"VCG","openings":40,"payLo":28,"payHi":92,"high":false,"skills":["Toast pos","Restaurant operations","Point of sale (pos) systems"],"moreSkills":1,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Scientist (Natural Sweetener Discovery)","company":"VCG","openings":10,"payLo":80,"payHi":120,"high":false,"skills":["Natural product discovery","Computational chemistry","Cheminformatics"],"moreSkills":7,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Polymer Scientist (Plastics & Additives Formulation)","company":"VCG","openings":10,"payLo":60,"payHi":100,"high":false,"skills":["Polymer chemistry","Plastics formulation","Additives formulation"],"moreSkills":7,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Formulation Scientist (Consumer & Household Products)","company":"VCG","openings":10,"payLo":50,"payHi":90,"high":true,"skills":["Formulation development","Chemical engineering","Technical writing"],"moreSkills":7,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"AI Trainer (Life Sciences)","company":"VCG","openings":100,"payLo":60,"payHi":120,"high":true,"skills":["Biology","Mathematics","Ecology"],"moreSkills":6,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Radiation Oncologist","company":"VCG","openings":100,"payLo":100,"payHi":150,"high":true,"skills":["Radiation oncology","Clinical data review","Evidence-based medicine"],"moreSkills":2,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Engineering Education Practitioner – Learning & Assessment Specialist","company":"VCG","openings":15,"payLo":90,"payHi":130,"high":true,"skills":["Instructional designers","Educators","Engineer"],"moreSkills":0,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Imagery Analyst (Drone & Maritime)","company":"VCG","openings":40,"payLo":35,"payHi":85,"high":false,"skills":["Data labeling","Data annotation","Labeling accuracy"],"moreSkills":3,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Law Student","company":"VCG","openings":10,"payLo":50,"payHi":80,"high":false,"skills":["Legal research","Legal writing","Bluebook citation formatting"],"moreSkills":7,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Junior Lawyer","company":"VCG","openings":10,"payLo":50,"payHi":80,"high":true,"skills":["Legal document review","Bluebook citation","Legal writing and editing"],"moreSkills":7,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Mechanical Design Engineer — Robotics CNC Parts (Remote)","company":"VCG","openings":10,"payLo":90,"payHi":155,"high":true,"skills":["Gd&t","Tolerance analysis","Robotics"],"moreSkills":2,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Optomechanical Design Engineer — Precision CNC Parts (Remote)","company":"VCG","openings":10,"payLo":90,"payHi":155,"high":true,"skills":["Optomechanical design","Mechanical design","Cnc part design"],"moreSkills":4,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Mechanical Design Engineer — Semiconductor & Vacuum Hardware","company":"VCG","openings":10,"payLo":90,"payHi":155,"high":true,"skills":["Design for manufacturing","Vacuum systems","Semiconductor equipment"],"moreSkills":2,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Research Scientist - Computer Science & Computational Physics","company":"VCG","openings":4,"payLo":100,"payHi":400,"high":true,"skills":["Computational rigor","Complex problem solving - research","Problem framing"],"moreSkills":0,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Principal Research Scientist (Computer Science / Computational Physics)","company":"VCG","openings":4,"payLo":100,"payHi":400,"high":true,"skills":["Novelty judgment","Research direction","Computational rigor"],"moreSkills":1,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Domain Researcher, Medical","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":true,"skills":["Medical/health research","Enterprise ai","Benchmarking"],"moreSkills":1,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Domain Researcher, Finance (M&A)","company":"VCG","openings":1,"payLo":6,"payHi":8,"high":true,"skills":["Financial research","Enterprise ai","Benchmarking"],"moreSkills":1,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Domain Researcher, Legal","company":"VCG","openings":1,"payLo":7,"payHi":8,"high":true,"skills":["Legal research","Enterprise ai","Benchmarking"],"moreSkills":1,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Federal Budget Analyst","company":"VCG","openings":50,"payLo":50,"payHi":90,"high":true,"skills":["Budget administration","Budget execution","Financial management analysis"],"moreSkills":4,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Federal Grants Specialist","company":"VCG","openings":10,"payLo":60,"payHi":85,"high":true,"skills":["Customer service","Teamwork","Attention to detail"],"moreSkills":2,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Federal Special Agent","company":"VCG","openings":10,"payLo":70,"payHi":100,"high":true,"skills":["Criminal law","Criminal investigation","Stress tolerance"],"moreSkills":2,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Federal IT Specialist (Security & Systems)","company":"VCG","openings":50,"payLo":70,"payHi":90,"high":true,"skills":["Hardware repair","Gs-2210","Information security"],"moreSkills":2,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"VA Claims Specialist – Remote","company":"VCG","openings":10,"payLo":60,"payHi":85,"high":true,"skills":["Benefit determination","Quality assurance","Disability compensation"],"moreSkills":3,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Federal Regulatory Analyst","company":"VCG","openings":10,"payLo":50,"payHi":75,"high":true,"skills":["Federal rulemaking process","Regulatory analysis","Public comment analysis"],"moreSkills":8,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Federal Government Auditor","company":"VCG","openings":10,"payLo":65,"payHi":75,"high":true,"skills":["Government auditing standards","Performance audits","Financial audits"],"moreSkills":7,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Program Analyst, Federal Agency Experience","company":"VCG","openings":50,"payLo":60,"payHi":90,"high":true,"skills":["Federal program management","Policy analysis","Decision memo writing"],"moreSkills":12,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"AI Training Data Contributor (College Students)","company":"VCG","openings":1100,"payLo":10,"payHi":15,"high":true,"skills":["Smartphone video recording","Device compatibility testing","First-person video capture"],"moreSkills":2,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Gravador(a) de Vídeos em Casa","company":"VCG","openings":200,"payLo":6,"payHi":6,"high":true,"skills":["Captura de video","Atenção a detalhes","Taréficas domésticas"],"moreSkills":0,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Distinguished Researcher, Research Program","company":"VCG","openings":10,"payLo":200,"payHi":400,"high":true,"skills":["Research","Result verification","Problem framing"],"moreSkills":1,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Federal Labor & Employee Relations Specialist","company":"VCG","openings":10,"payLo":60,"payHi":90,"high":true,"skills":["Federal hr policy knowledge","Employee relations","Labor relations"],"moreSkills":7,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Social Security Claims Specialist – Remote","company":"VCG","openings":10,"payLo":60,"payHi":85,"high":true,"skills":["Fraud detection","System operations","Adjudicate claims"],"moreSkills":1,"category":"Marketing, Sales & Strategy","location":"Remote · Global","exp":"Flexible"},{"title":"Federal HR & Equal Employment Opportunity (EEO) Specialist","company":"VCG","openings":50,"payLo":50,"payHi":90,"high":true,"skills":["Eeo law","Conflict resolution","Discrimination complaints"],"moreSkills":2,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Federal Procurement Specialist","company":"VCG","openings":50,"payLo":50,"payHi":90,"high":true,"skills":["Federal contracting","Contract negotiation","Pre-award and post-award procedures"],"moreSkills":3,"category":"Government & Public Sector","location":"Remote · Global","exp":"Flexible"},{"title":"Contract Attorney","company":"VCG","openings":100,"payLo":80,"payHi":105,"high":true,"skills":["Contract redlining","Contract drafting","Contract negotiation"],"moreSkills":3,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Derivatives Counsel (ISDA Specialist)","company":"VCG","openings":50,"payLo":150,"payHi":200,"high":false,"skills":["Isdas","Derivatives","Contract negotiation"],"moreSkills":2,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Contracts Attorney","company":"VCG","openings":50,"payLo":90,"payHi":110,"high":false,"skills":["Contract drafting","Technology transactions","Contract negotiation"],"moreSkills":1,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Commercial Attorney","company":"VCG","openings":50,"payLo":90,"payHi":110,"high":true,"skills":["Contract drafting","Technology transactions","Contract negotiation"],"moreSkills":1,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"SaaS Contracts Counsel","company":"VCG","openings":50,"payLo":75,"payHi":90,"high":false,"skills":["Saas","Software as a service","Nda"],"moreSkills":3,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Mechanical Design Engineer — Aerospace CNC Parts","company":"VCG","openings":10,"payLo":90,"payHi":155,"high":false,"skills":["Mechanical design engineer","Design engineer","Aerospace"],"moreSkills":3,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"AI Product Tester (Consumer Safety & Security)","company":"VCG","openings":100,"payLo":21,"payHi":35,"high":true,"skills":["Personal cybersecurity awareness","Scam & phishing detection","Identity theft prevention & recovery"],"moreSkills":5,"category":"AI, Data & Research","location":"Remote · Global","exp":"Flexible"},{"title":"Human Intelligence Collector (HUMINT)","company":"VCG","openings":10,"payLo":80,"payHi":170,"high":true,"skills":["Elicitation strategy","Real-time cue reading","Reliability assessment"],"moreSkills":3,"category":"Intelligence, Defense & Military","location":"Remote · Global","exp":"Flexible"},{"title":"Senior Cargo and Parcel Claims Examiner","company":"VCG","openings":20,"payLo":20,"payHi":60,"high":true,"skills":["Air cargo claims","Custody determination","Parcel delivery disputes"],"moreSkills":3,"category":"Claims & Inspection","location":"Remote · Global","exp":"Flexible"},{"title":"Licensed Mental Health Clinician","company":"VCG","openings":100,"payLo":50,"payHi":70,"high":true,"skills":["Clinical documentation review","Mental health assessment","Clinical reasoning evaluation"],"moreSkills":7,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Clinical Psychologist","company":"VCG","openings":100,"payLo":50,"payHi":70,"high":true,"skills":["Psychological assessment","Clinical documentation review","Diagnosis and treatment planning"],"moreSkills":7,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Psychiatrist","company":"VCG","openings":100,"payLo":80,"payHi":100,"high":false,"skills":["Psychiatric assessment","Clinical documentation review","Attention to detail"],"moreSkills":2,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Registered Nurse","company":"VCG","openings":100,"payLo":60,"payHi":70,"high":true,"skills":["Inpatient clinical expertise","Clinical documentation review","Annotation of medical records"],"moreSkills":7,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Certified Inpatient Coder","company":"VCG","openings":50,"payLo":50,"payHi":70,"high":true,"skills":["Inpatient coding","Inpatient records","Icd-10"],"moreSkills":4,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Inpatient Coder (CCS)","company":"VCG","openings":50,"payLo":50,"payHi":70,"high":true,"skills":["Icd-10","Ccs","Inpatient records"],"moreSkills":1,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Medical Coder (CCS / CIC)","company":"VCG","openings":100,"payLo":50,"payHi":70,"high":true,"skills":["Icd-10-cm coding","Icd-10-pcs coding","Ms-drg assignment"],"moreSkills":7,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Medical Coder","company":"VCG","openings":50,"payLo":50,"payHi":70,"high":true,"skills":["Cpt","Icd-10","Aapc certification"],"moreSkills":2,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Inpatient Care Physician (MD/DO)","company":"VCG","openings":50,"payLo":100,"payHi":115,"high":true,"skills":["Patient assessment & diagnosis","Inpatient clinical care","Clinical decision-making"],"moreSkills":1,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Hospitalist Physician","company":"VCG","openings":50,"payLo":100,"payHi":120,"high":true,"skills":["Fhir records","History of present illness","Past medical history"],"moreSkills":3,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Family Medicine Physician (MD)","company":"VCG","openings":10,"payLo":100,"payHi":120,"high":false,"skills":["Clinical annotation","Medical record review","Evidence-based medicine"],"moreSkills":7,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Statistician","company":"VCG","openings":50,"payLo":60,"payHi":120,"high":false,"skills":["Data cleaning and preparation (dirty data)","Basic descriptive and inferential statistics","Programming in python or r for analysis"],"moreSkills":2,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Mechanical Engineer","company":"VCG","openings":50,"payLo":55,"payHi":100,"high":false,"skills":["3d cad modeling","Interpreting technical drawings","Conceptual understanding of stress analysis/fea"],"moreSkills":6,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Life Sciences Research Assistant","company":"VCG","openings":50,"payLo":30,"payHi":50,"high":false,"skills":["Methodological rigor","Source synthesis","Rubric fidelity"],"moreSkills":2,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Finance & Accounting Expert","company":"VCG","openings":20,"payLo":40,"payHi":90,"high":false,"skills":["Turning real finance work into a defined task","Objective grading criteria","Reconciliation and error diagnosis"],"moreSkills":3,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Tax Expert (EA/CPA)","company":"VCG","openings":30,"payLo":30,"payHi":60,"high":true,"skills":["Individual income tax preparation (form 1040)","Tax law expertise (ty2025 rules)","Complex return preparation (schedule c, k-1s, investments, credits)"],"moreSkills":2,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Math Programmer (Lean 4)","company":"VCG","openings":50,"payLo":60,"payHi":120,"high":true,"skills":["Lean 4","Mathematics","Theorem proving"],"moreSkills":0,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Lean 4 Developer","company":"VCG","openings":50,"payLo":60,"payHi":120,"high":true,"skills":["Lean 4","Mathematics","Theorem proving"],"moreSkills":0,"category":"Engineering, Field & Trades","location":"Remote · Global","exp":"Flexible"},{"title":"Mathlib Contributor","company":"VCG","openings":50,"payLo":60,"payHi":120,"high":true,"skills":["Lean 4","Mathematics","Theorem proving"],"moreSkills":0,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Mathematics Expert","company":"VCG","openings":100,"payLo":60,"payHi":120,"high":true,"skills":["Mathematics","Python","Programming languages"],"moreSkills":2,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Psychology PhD","company":"VCG","openings":20,"payLo":80,"payHi":90,"high":true,"skills":["Clinical psychology","Mental health assessment","Evidence-based practice"],"moreSkills":7,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Inpatient facility coder","company":"VCG","openings":20,"payLo":30,"payHi":70,"high":false,"skills":["Icd-10-cm coding","Icd-10-pcs coding","Ms-drg assignment"],"moreSkills":16,"category":"Medical & Healthcare","location":"Remote · Global","exp":"Flexible"},{"title":"Member of Legal Staff, Legal AI Product Lead","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":true,"skills":["Legal ai workflows","Legal","Ai agents"],"moreSkills":1,"category":"Legal & Tax","location":"Remote · Global","exp":"Flexible"},{"title":"Talent Support Specialist","company":"VCG","openings":1,"payLo":15,"payHi":20,"high":false,"skills":["Large scale onboarding","Talent ops","Talent operations"],"moreSkills":0,"category":"Talent & HR","location":"Remote · Global","exp":"Flexible"},{"title":"Robotics Data Collection Specialist (U.S Based)","company":"VCG","openings":10,"payLo":20,"payHi":40,"high":false,"skills":["Robotics hardware","Sensor platforms","Data annotation"],"moreSkills":12,"category":"Expert Network & Other","location":"Remote · Global","exp":"Flexible"},{"title":"Finance Manager/Lead","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":false,"skills":["Corporate finance","MIS reporting","Vendor management","Accounting"],"moreSkills":4,"category":"Expert Network & Other","location":"Bangalore, India","exp":"10–14 yrs"},{"title":"Impact Lead – India","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":false,"skills":["AI project management","Client engagement","Technical delivery","Team leadership"],"moreSkills":4,"category":"Expert Network & Other","location":"Bangalore, India","exp":"10–18 yrs"},{"title":"Client Partner","company":"VCG","openings":2,"payLo":null,"payHi":null,"high":false,"skills":["Executive relationships","Business development","Problem solving","Workshop facilitation"],"moreSkills":14,"category":"Expert Network & Other","location":"Bangalore, India","exp":"8–12 yrs"},{"title":"Principal – BFSI","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":false,"skills":["BFSI analytics","Risk management","Digital transformation","Credit risk"],"moreSkills":8,"category":"Expert Network & Other","location":"Bangalore, India","exp":"8–12 yrs"},{"title":"Senior Data Modeler","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":false,"skills":["Data modeling","Cloud integration","Data architecture","Data analysis"],"moreSkills":4,"category":"Expert Network & Other","location":"Bengaluru · Hybrid","exp":"12–18 yrs"},{"title":"Supply Chain Expert – India","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":false,"skills":["Supply chain consulting","Advanced planning systems","Agentic AI","Revenue target management"],"moreSkills":4,"category":"Expert Network & Other","location":"Anywhere in India","exp":"12+ yrs"},{"title":"AI Engineer II – Ahmedabad","company":"VCG","openings":4,"payLo":null,"payHi":null,"high":false,"skills":["Python","LLMs","ML systems","LangChain"],"moreSkills":16,"category":"Engineering, Field & Trades","location":"Ahmedabad, India","exp":"4–6 yrs"},{"title":"Data Engineer","company":"VCG","openings":2,"payLo":null,"payHi":null,"high":false,"skills":["Python","PySpark","SQL","Databricks"],"moreSkills":9,"category":"Engineering, Field & Trades","location":"Ahmedabad, India","exp":"4–5 yrs"},{"title":"DevOps Lead","company":"VCG","openings":1,"payLo":null,"payHi":null,"high":false,"skills":["DevOps","Kubernetes","AWS","CI/CD"],"moreSkills":4,"category":"Expert Network & Other","location":"Bengaluru","exp":"10–12 yrs"},{"title":"Intern – AI Engineering","company":"VCG","openings":5,"payLo":null,"payHi":null,"high":false,"skills":["Python","Machine Learning","NLP","LLMs"],"moreSkills":8,"category":"Engineering, Field & Trades","location":"Bangalore","exp":"0 yrs"},{"title":"AI Engineer II – Bangalore","company":"VCG","openings":5,"payLo":null,"payHi":null,"high":false,"skills":["AI","ML","Agentic systems","Architecture"],"moreSkills":14,"category":"Engineering, Field & Trades","location":"Bangalore","exp":"4–6 yrs"},{"title":"AI Engineer I – India","company":"VCG","openings":5,"payLo":null,"payHi":null,"high":false,"skills":["Python","LLMs","Multi-agent orchestration","RAG"],"moreSkills":8,"category":"Engineering, Field & Trades","location":"Anywhere in India","exp":"2–4 yrs"}];</script>
+<script>
+// ---------- Sample data (mirrors the repo's seed + Nablon-style tracking) ----------
+const STAGES = ['Applied','Screening','TR1','TR2','Offer','Hired'];
+const stageClass = s => ({Applied:'st-applied',Screening:'st-screening',TR1:'st-tr1',TR2:'st-tr2',Offer:'st-offer',Hired:'st-hired',Rejected:'st-rejected'}[s]||'st-applied');
+const avaColors=[['#eef0fe','#4a56c7'],['#e9f8ef','#1c8a4e'],['#fef3e7','#e8812b'],['#fdecec','#c0392b'],['#eef2fe','#2f5bea']];
+const initials=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const avaColor=n=>avaColors[n.charCodeAt(0)%avaColors.length];
+
+let state = {
+  view:'dashboard', filter:'All', q:'', openId:null, openJobId:null, tab:'overview',
+  workspace:'internal', agencies:['TalentBridge Partners','HireEdge Agency'],
+  jobs:[
+    {id:'j1',title:'AI Engineer',department:'AI / ML',location:'Remote · Global',type:'Full-time',status:'active',openings:'20–40 / mo',
+      desc:'Build production-grade agentic AI that runs complex enterprise workflows for Fortune 500 clients. Own a complete slice of an engagement — from agent design to eval harnesses to production.',
+      skills:['Python','LLMs','Agentic AI','RAG','Multi-agent','Evals'],
+      responsibilities:['Design agent topology, tool design and orchestration.','Ship reliable, tested agentic code to production.','Build eval harnesses and verification rubrics.','Lead technical sessions with client engineers.'],
+      requirements:['Hands-on AI/ML, LLMs, GenAI and RAG experience.','Real agents running in production (not POCs).','Strong Python and solid engineering practice.']},
+    {id:'j2',title:'Senior Recruiter (IC)',department:'Talent',location:'Bengaluru',type:'Full-time',status:'active',openings:'Ongoing',
+      desc:'Own hiring end-to-end and partner directly with Business Heads and the HRBP across IT and Non-IT roles.',
+      skills:['Full-cycle recruiting','Talent mapping','Comp benchmarking','Stakeholder mgmt'],
+      responsibilities:['Hire for Product, Strategy, Engineering and B2B Ops.','Build talent maps and comp benchmarks.','Present hiring strategy decks to leadership.'],
+      requirements:['In-house recruiting at a Series B+ startup.','Strong Product & Strategy hiring track record.','Confident working with senior leaders.']},
+    {id:'j3',title:'Senior HR Business Partner',department:'People',location:'Bengaluru',type:'Full-time',status:'active',openings:'1',
+      desc:'Partner with leadership and own the people agenda end-to-end — workforce planning, performance, talent, coaching, employee relations and culture.',
+      skills:['HRBP','Workforce planning','Performance','Manager coaching'],
+      responsibilities:['Own workforce planning, performance and talent.','Coach managers and partner leadership.','Lead employee relations and culture.'],
+      requirements:['5–8 years in HR with strong HRBP ownership.','MBA/PGDM in HR preferred.']},
+    {id:'j4',title:'Intelligence & Surveillance Expert',department:'Specialist',location:'UK · EU · South Korea',type:'Contract',status:'active',openings:'2',
+      desc:'Bring real-world intelligence and surveillance expertise to help train next-generation AI systems. Fully remote, flexible specialist contract.',
+      skills:['Intelligence analysis','Surveillance','OSINT','Threat assessment'],
+      responsibilities:['Review and label specialist domain data.','Evaluate AI outputs for real-world accuracy.','Write expert rationales that teach models judgment.'],
+      requirements:['Proven field experience in intelligence or surveillance.','Able to work independently and remotely.']},
+    {id:'j5',title:'Oncologist',department:'Medical',location:'Global',type:'Contract',status:'paused',openings:'1',
+      desc:'Lend clinical oncology expertise to train and evaluate medical AI. Remote, flexible specialist contract.',
+      skills:['Oncology','Clinical judgment','Medical records'],
+      responsibilities:['Review clinical data and AI outputs for correctness.','Apply guideline-grade medical judgment.'],
+      requirements:['Board-certified oncologist.','Active clinical experience.']},
+  ],
+  cands:[
+    {id:'c1',name:'Varun Sai Kanuri',email:'varunsaikanuri@gmail.com',phone:'+91 63052 48585',role:'AI Engineer',stage:'TR2',match:82,rating:4,exp:'2–4 years',location:'Bengaluru, India',applied:'15 days ago',
+      summary:'Strong Generative AI, Agentic RAG and LLM app development. Hands-on designing and deploying production-grade AI.',
+      skills:['Python','LLMs','RAG','Multi-agent','Tool-calling','Azure'],
+      interviews:[
+        {round:'Technical Round 1',date:'Thu 26 Nov 2026 · 12:00 PM IST',who:'Akshat Phadtare',status:'Completed',verdict:'Yes',scores:[4,4,4,4],
+         strengths:['Strong technical expertise in Generative AI, Agentic RAG and LLM apps.','Solid grasp of RAG architectures, reranking and caching.','Good at system design.'],
+         improve:["Couldn't find much room for improvisation — good to go to next round."]},
+      ],
+      timeline:[['Moved to TR2','2 days ago','Advanced after TR1 feedback (Yes).'],['TR1 completed','4 days ago','Akshat Phadtare · 4.0/5 · Yes.'],['Screening passed','9 days ago','Match 82% · recommended HIRE.'],['Applied','15 days ago','via Careers → AI Engineer.']]},
+    {id:'c2',name:'Rishabh Gupta',email:'rishabh.g@gmail.com',phone:'+91 98100 11223',role:'AI Engineer',stage:'TR1',match:93,rating:0,exp:'2–4 years',location:'Remote',applied:'18 days ago',
+      summary:'Production LLM systems with evals and reliability. Ready to book TR1.',
+      skills:['Python','Agents','Evals','AWS','Databricks'],
+      interviews:[], timeline:[['Ready to book TR1','4 days ago','Screening 93%.'],['Applied','18 days ago','via Careers → AI Engineer.']]},
+    {id:'c3',name:'Dheeraj Merugu',email:'merugudheeraj46@gmail.com',phone:'+91 63612 86936',role:'AI Engineer',stage:'TR2',match:88,rating:3,exp:'2–4 years',location:'Hyderabad, India',applied:'15 days ago',
+      summary:'Good practical multimodal RAG knowledge; image captioning, embeddings, Qdrant retrieval.',
+      skills:['Python','Multimodal RAG','Qdrant','YOLO','LLMs'],
+      interviews:[
+        {round:'Technical Discussion Round 2',date:'Tue 2 Dec 2026',who:'Dikshant Sachdeva',status:'Completed',verdict:'Yes',scores:[3,4,4,4],
+         strengths:['Good practical multimodal RAG knowledge.','Structured architecture for multi-camera safety monitoring.','Production-oriented debugging.'],
+         improve:['Could not provide specific baseline measurements.','ML fundamentals need deeper grounding.','More detail on scalability & failure recovery.']},
+        {round:'Technical Round 1',date:'Tue 25 Nov 2026',who:'Ibrahim Khan',status:'Completed',verdict:'Yes',scores:[3,3,4,4],
+         strengths:['Retrieval depth: image→embedding→Qdrant pipeline.','Production-minded diagnosis.','Practical coding — sorted chunks by score.'],
+         improve:['Architecture clarity: diagram hard to follow.','Incomplete-request handling.']},
+      ],
+      timeline:[['TR2 completed','2 days ago','Dikshant Sachdeva · Yes.'],['TR1 completed','11 days ago','Ibrahim Khan · Yes.'],['Applied','15 days ago','via Careers → AI Engineer.']]},
+    {id:'c4',name:'Pratik Singh',email:'proff.pratiksingh@gmail.com',phone:'+91 93569 01030',role:'AI Engineer',stage:'Rejected',match:51,rating:2,exp:'0–2 years',location:'Pune, India',applied:'13 days ago',
+      summary:'Transformer-based models across modalities; high-level understanding, inconsistent depth.',
+      skills:['Python','Transformers','Voice models'],
+      interviews:[{round:'Technical Round 1',date:'Mon 24 Nov 2026',who:'Amey Patil',status:'Completed',verdict:'No',scores:[2,2,3,3],
+        strengths:['Worked on transformer models across modalities.','Comfortable discussing alternatives & trade-offs.'],
+        improve:['Lacked depth on internals & engineering rigor.','Inconsistent reasoning on the Python problem.']}],
+      timeline:[['Not proceeding','4 days ago','Rejected at TR1.'],['TR1 completed','4 days ago','Amey Patil · No.'],['Applied','13 days ago','via Careers → AI Engineer.']]},
+    {id:'c5',name:'Anshul Pundhir',email:'anshul.p@gmail.com',phone:'+91 99887 65432',role:'AI Engineer',stage:'Screening',match:74,rating:0,exp:'2–4 years',location:'Delhi, India',applied:'2 days ago',
+      summary:'Under review by hiring team.',skills:['Python','LLMs','RAG'],interviews:[],
+      timeline:[['Under review','2 days ago','Screening in progress.'],['Applied','2 days ago','via Careers → AI Engineer.']]},
+    {id:'c6',name:'Ravindra Patil',email:'ravindra.p@gmail.com',phone:'+91 90000 12345',role:'AI Engineer',stage:'Offer',match:90,rating:4,exp:'4–7 years',location:'Mumbai, India',applied:'20 days ago',
+      summary:'Hungry for growth and tech. Currently 8L, competing offer 13.5 — can close at 14 + ESOPs.',
+      skills:['Python','Agents','System design','LLMs'],
+      interviews:[{round:'Final Technical Round',date:'Fri 28 Nov 2026',who:'Ravindra Patil (panel)',status:'Completed',verdict:'Yes',scores:[4,4,4,4],
+        strengths:['Hungry for growth and tech.','Strong across rounds.'],improve:['Negotiate comp carefully.']}],
+      offer:{ctc:'₹14 LPA + ESOPs',status:'Extended',sent:'1 day ago'},
+      timeline:[['Offer extended','1 day ago','₹14 LPA + ESOPs.'],['Final round cleared','3 days ago','Panel · Yes.'],['Applied','20 days ago','via Careers → AI Engineer.']]},
+    {id:'c7',name:'Srujan Tallabhattu',email:'srujan.t@gmail.com',phone:'+91 91234 56780',role:'Senior Recruiter (IC)',stage:'Hired',match:87,rating:5,exp:'4–7 years',location:'Bengaluru, India',applied:'2 months ago',
+      summary:'Joined the team. Strong product & startup hiring track record.',skills:['Sourcing','Talent mapping','Stakeholder mgmt'],
+      interviews:[],offer:{ctc:'₹22 LPA',status:'Accepted',sent:'3 weeks ago'},
+      timeline:[['Hired','11 days ago','Joined the team.'],['Offer accepted','3 weeks ago','₹22 LPA.'],['Applied','2 months ago','via Careers → Senior Recruiter.']]},
+    {id:'c8',name:'Garv Gupta',email:'garv.g@gmail.com',phone:'+91 95555 44433',role:'Intelligence & Surveillance Expert',stage:'Applied',match:0,rating:0,exp:'7–10 years',location:'London, UK',applied:'1 day ago',
+      summary:'New application — awaiting screening.',skills:['Intelligence','Surveillance','Analysis'],interviews:[],
+      timeline:[['Applied','1 day ago','via Careers → Intelligence & Military.']]},
+  ],
+};
+
+// Candidate source (Direct vs partner agency) — powers the Agency workspace
+state.cands.forEach(c=>{if(!c.source)c.source='Direct';});
+({c2:'TalentBridge Partners',c5:'HireEdge Agency',c8:'TalentBridge Partners'}) && (()=>{const m={c2:'TalentBridge Partners',c5:'HireEdge Agency',c8:'TalentBridge Partners'};Object.keys(m).forEach(id=>{const c=appById0(id);if(c)c.source=m[id];});})();
+function appById0(id){return state.cands.find(c=>c.id===id);}
+function wsCands(){return state.workspace==='internal'?state.cands:state.cands.filter(c=>c.source===state.workspace);}
+
+// Per-agency role allocations (quotas + outcomes) — each agency sees ONLY its own
+const AGENCY_DATA={
+  'TalentBridge Partners':{sub:'Submit candidates, book them straight into interview times, and follow exactly where each one stands — no chasing anyone for an update.',
+    roles:[
+      {title:'AI Engineer',status:'OPEN',used:118,quota:150,inprog:20,hired:1,rejected:97},
+      {title:'Senior Recruiter (IC)',status:'OPEN',used:42,quota:80,inprog:9,hired:1,rejected:32},
+      {title:'Intelligence & Surveillance Expert',status:'OPEN',used:11,quota:60,inprog:3,hired:0,rejected:8},
+    ]},
+  'HireEdge Agency':{sub:'Submit candidates, book them straight into interview times, and follow exactly where each one stands — no chasing anyone for an update.',
+    roles:[
+      {title:'AI Engineer',status:'OPEN',used:293,quota:350,inprog:31,hired:2,rejected:260},
+      {title:'Senior HR Business Partner',status:'OPEN',used:14,quota:40,inprog:4,hired:0,rejected:10},
+      {title:'Oncologist',status:'ENDED',used:11,quota:80,inprog:0,hired:0,rejected:11},
+    ]},
+};
+function agencyBanner(){return isAgency()?`<div class="ag-banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Agency view — you see only <b style="margin:0 4px">${state.workspace}</b>'s own candidates. VCG internal data and other agencies are hidden.</div>`:'';}
+
+function viewAgencyHome(){
+  const base=wsCands();
+  const d=AGENCY_DATA[state.workspace]||{sub:'',roles:[]};
+  const rolesOpen=d.roles.filter(r=>r.status==='OPEN').length;
+  const submitted=d.roles.reduce((a,r)=>a+r.used,0);
+  const inprog=d.roles.reduce((a,r)=>a+r.inprog,0);
+  const hired=d.roles.reduce((a,r)=>a+r.hired,0);
+  const briefcase='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>';
+  const card=r=>{const tot=Math.max(1,r.inprog+r.hired+r.rejected);const pct=Math.round(r.used/r.quota*100);
+    return `<div class="ag-card">
+      <div class="top"><div class="ic">${briefcase}</div><span class="ag-tag ${r.status==='OPEN'?'ag-open':'ag-ended'}">${r.status}</span></div>
+      <h3>${r.title}</h3>
+      <div class="q-head"><span><b>${r.used}</b> of ${r.quota} <span style="color:var(--faint)">submissions used</span></span><span class="q-left">${r.quota-r.used} left</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="oc-h">Outcomes</div>
+      <div class="oc-track"><div class="oc-prog" style="width:${r.inprog/tot*100}%"></div><div class="oc-hire" style="width:${r.hired/tot*100}%"></div><div class="oc-rej" style="width:${r.rejected/tot*100}%"></div></div>
+      <div class="oc-legend">${r.inprog?`<span class="d"><span class="dot" style="background:#e8a93e"></span>${r.inprog} in progress</span>`:''}${r.hired?`<span class="d"><span class="dot" style="background:var(--green-dot)"></span>${r.hired} hired</span>`:''}${r.rejected?`<span class="d"><span class="dot" style="background:#e57373"></span>${r.rejected} not proceeding</span>`:''}</div>
+      <div class="acts"><button class="btn btn-navy btn-sm" onclick="viewJobApplicants('${r.title.replace(/'/g,"\\'")}')">Open role →</button>${r.status==='OPEN'?`<button class="btn btn-outline btn-sm" onclick="openImport()">Submit candidate</button>`:''}</div>
+    </div>`;};
+  return `
+  <div class="ag-hero">
+    <div class="ey">Partner workspace</div>
+    <h1>${state.workspace}</h1>
+    <p>${d.sub}</p>
+    <div class="ag-stats">
+      <div class="ag-stat"><div class="k">${briefcase}Roles open to you</div><div class="v">${rolesOpen}</div></div>
+      <div class="ag-stat"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Submitted</div><div class="v">${submitted}</div></div>
+      <div class="ag-stat"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>In progress</div><div class="v">${inprog}</div></div>
+      <div class="ag-stat"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>Hired</div><div class="v">${hired}</div></div>
+    </div>
+  </div>
+  <div class="ag-roles-h">Your roles <span class="c">${d.roles.length}</span><span class="s">· pick one to submit candidates or track outcomes</span></div>
+  <div class="ag-grid">${d.roles.map(card).join('')}</div>`;
+}
+
+// ---------- Helpers ----------
+const el = id => document.getElementById(id);
+const content = el('content');
+function matchCls(m){return m>=85?'hi':m>=65?'mid':'lo';}
+function starsHTML(n){let s='<span class="stars">';for(let i=1;i<=5;i++)s+=`<svg class="${i<=n?'on':''}" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.3 6.9.9-5 4.8 1.2 6.8L12 17.8 5.9 20.8 7.1 14l-5-4.8 6.9-.9z"/></svg>`;return s+'</span>';}
+function appById(id){return state.cands.find(c=>c.id===id);}
+
+function counts(){
+  el('jobsCount').textContent=state.jobs.length;
+  el('appCount').textContent=state.cands.length;
+}
+
+// ---------- Views ----------
+function viewDashboard(){
+  const base=wsCands();
+  const inInt=base.filter(c=>['TR1','TR2'].includes(c.stage)).length;
+  const offers=base.filter(c=>c.stage==='Offer').length;
+  const hired=base.filter(c=>c.stage==='Hired').length;
+  const pipe=STAGES.map(s=>({s,n:base.filter(c=>c.stage===s).length}));
+  const maxN=Math.max(1,...pipe.map(p=>p.n));
+  return `
+  ${agencyBanner()}
+  <div class="page-head"><div><h1>Dashboard</h1><p>${isAgency()?`Your submissions to VCG — <b>${state.workspace}</b>.`:'Hiring overview across all open roles.'}</p></div>
+    ${isAgency()?'':`<button class="btn btn-orange" onclick="go('jobs')">+ Post a job</button>`}</div>
+  <div class="tiles">
+    <div class="tile"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/></svg>Open jobs</div><div class="v">${state.jobs.filter(j=>j.status==='active').length}</div><div class="d">${isAgency()?'you can submit to':state.jobs.length+' total'}</div></div>
+    <div class="tile"><div class="k">${isAgency()?'Your candidates':'Applicants'}</div><div class="v">${base.length}</div><div class="d">${isAgency()?'submitted by you':'across all roles'}</div></div>
+    <div class="tile"><div class="k">In interview</div><div class="v">${inInt}</div><div class="d">TR1 + TR2</div></div>
+    <div class="tile"><div class="k">Offers</div><div class="v">${offers}</div><div class="d">extended</div></div>
+    <div class="tile"><div class="k">Hired</div><div class="v">${hired}</div><div class="d">this cycle</div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel" style="padding:22px">
+      <div class="sub-h">Pipeline</div>
+      ${pipe.map(p=>`<div style="display:flex;align-items:center;gap:12px;margin:10px 0">
+        <span class="stage ${stageClass(p.s)}" style="width:92px;justify-content:center">${p.s}</span>
+        <div style="flex:1;height:10px;background:var(--bg-soft-2);border-radius:999px;overflow:hidden"><div style="height:100%;width:${p.n/maxN*100}%;background:var(--navy);border-radius:999px"></div></div>
+        <b style="width:24px;text-align:right">${p.n}</b></div>`).join('')}
+    </div>
+    <div class="panel" style="padding:22px">
+      <div class="sub-h">Recent applicants</div>
+      ${state.cands.slice(0,5).map(c=>{const col=avaColor(c.name);return `<div onclick="openCand('${c.id}')" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border);cursor:pointer">
+        <span class="ava" style="height:34px;width:34px;background:${col[0]};color:${col[1]}">${initials(c.name)}</span>
+        <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.9rem">${c.name}</div><div style="font-size:.8rem;color:var(--faint)">${c.role}</div></div>
+        <span class="stage ${stageClass(c.stage)}">${c.stage}</span></div>`}).join('')}
+    </div>
+  </div>`;
+}
+
+function viewJobs(){
+  const ag=isAgency();
+  const jobs=ag?state.jobs.filter(j=>j.status==='active'):state.jobs;
+  return `
+  ${agencyBanner()}
+  <div class="page-head"><div><h1>${ag?'Roles open to you':'Jobs'}</h1><p>${ag?'Roles VCG has shared with your agency. Open one to submit or track your candidates.':'Create, pause and remove openings. Each appears on the Emploi careers site.'}</p></div>
+    ${ag?'':`<button class="btn btn-orange" id="addJobBtn">＋ Add job</button>`}</div>
+  <div class="jobs-grid">
+    ${jobs.map(j=>{const n=wsCands().filter(c=>c.role===j.title).length;return `
+      <div class="job">
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+          <div><h3 style="cursor:pointer" onclick="openJob('${j.id}')">${j.title}</h3><div class="meta"><span>${j.department}</span><span>· ${j.location}</span><span>· ${j.type}</span><span>· ${j.openings||'—'} open</span></div></div>
+          <span class="badge b-${j.status}">${j.status}</span>
+        </div>
+        ${j.desc?`<p style="color:var(--body);font-size:.88rem;margin-top:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${j.desc}</p>`:''}
+        ${(j.skills&&j.skills.length)?`<div style="margin-top:12px">${j.skills.slice(0,5).map(s=>`<span class="skill">${s}</span>`).join('')}</div>`:''}
+        <div class="foot"><span class="applied">${n} applicant${n===1?'':'s'}</span>
+          <div class="job-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openJob('${j.id}')">Details</button>
+            <button class="btn btn-ghost btn-sm" onclick="viewJobApplicants('${j.title.replace(/'/g,"\\'")}')">Applicants</button>
+            <button class="btn btn-danger btn-sm" onclick="delJob('${j.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+          </div></div>
+      </div>`}).join('')}
+  </div>`;
+}
+
+function viewJob(){
+  const j=state.jobs.find(x=>x.id===state.openJobId); if(!j)return viewJobs();
+  const n=state.cands.filter(c=>c.role===j.title).length;
+  const block=(title,items)=>(items&&items.length)?`<div style="margin-top:22px"><div class="sub-h">${title}</div><ul style="list-style:none;display:grid;gap:9px">${items.map(x=>`<li style="position:relative;padding-left:20px;color:var(--body);font-size:.92rem"><span style="position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:999px;background:var(--orange)"></span>${x}</li>`).join('')}</ul></div>`:'';
+  return `
+  <button class="back" onclick="go('jobs')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>All jobs</button>
+  <div class="panel" style="padding:28px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+      <div><h1 style="font-size:1.5rem;font-weight:800">${j.title}</h1>
+        <div class="meta" style="color:var(--body);font-size:.9rem;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap"><span>${j.department}</span><span>· ${j.location}</span><span>· ${j.type}</span>${j.workmode?`<span>· ${j.workmode}</span>`:''}${j.level?`<span>· ${j.level}</span>`:''}<span>· ${j.openings||'—'} open</span></div>
+        ${(j.salary||j.priority||j.owner)?`<div class="meta" style="color:var(--body);font-size:.9rem;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap">${j.salary?`<span>💰 ${j.salary}</span>`:''}${j.priority?`<span>· Priority: <b>${j.priority}</b></span>`:''}${j.owner?`<span>· Hiring manager: <b>${j.owner}</b></span>`:''}</div>`:''}</div>
+      <div style="display:flex;gap:8px;align-items:center"><span class="badge b-${j.status}">${j.status}</span>
+        <button class="btn btn-outline btn-sm" onclick="viewJobApplicants('${j.title.replace(/'/g,"\\'")}')">${n} applicant${n===1?'':'s'}</button>
+        <button class="btn btn-danger btn-sm" onclick="delJob('${j.id}')">Delete</button></div>
+    </div>
+    ${j.desc?`<p style="color:var(--body);font-size:.96rem;margin-top:16px;max-width:70ch">${j.desc}</p>`:''}
+    ${(j.skills&&j.skills.length)?`<div style="margin-top:20px"><div class="sub-h">Skills</div><div>${j.skills.map(s=>`<span class="skill">${s}</span>`).join('')}</div></div>`:''}
+    ${block("What you'll do",j.responsibilities)}
+    ${block("What we're looking for",j.requirements)}
+  </div>`;
+}
+
+function viewApplicants(){
+  const filters=['All',...STAGES,'Rejected'];
+  const base=wsCands();
+  let list=base.filter(c=>state.filter==='All'||c.stage===state.filter);
+  if(state.q)list=list.filter(c=>(c.name+c.email+c.role).toLowerCase().includes(state.q.toLowerCase()));
+  const total=list.length;const CAP=200;const capped=list.length>CAP;list=list.slice(0,CAP);
+  const wsNote=state.workspace==='internal'?`${base.length.toLocaleString()} in the database.`:`Agency view — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'} submitted by <b>${state.workspace}</b>.`;
+  return `
+  ${agencyBanner()}
+  <div class="page-head"><div><h1>Applicants</h1><p>Track every candidate stage by stage. ${wsNote}</p></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" onclick="openImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Import CSV</button>
+      <button class="btn btn-orange" onclick="openImport()">+ Add candidates</button>
+    </div></div>
+  <div class="list-head"><div class="filters">
+    ${filters.map(f=>{const n=f==='All'?base.length:base.filter(c=>c.stage===f).length;return `<button class="chip ${state.filter===f?'active':''}" onclick="setFilter('${f}')">${f}${n?` · ${n}`:''}</button>`}).join('')}
+  </div></div>
+  <div class="panel">
+    <div class="colhdr"><span>Candidate</span><span>Role</span><span class="hide-m">Stage</span><span class="hide-m">Match</span><span class="hide-m">Updated</span><span>Rating</span></div>
+    <div class="rows">
+    ${list.length?list.map(c=>{const col=avaColor(c.name);return `
+      <div class="row" onclick="openCand('${c.id}')">
+        <div class="cand"><span class="ava" style="background:${col[0]};color:${col[1]}">${initials(c.name)}</span>
+          <div style="min-width:0"><div class="nm">${c.name}</div><div class="em">${c.email}</div></div></div>
+        <div class="muted">${c.role}${c.source&&c.source!=='Direct'?`<br><span class="src agency" style="margin-top:4px">${c.source}</span>`:''}</div>
+        <div class="hide-m"><span class="stage ${stageClass(c.stage)}">${c.stage}</span></div>
+        <div class="hide-m match ${matchCls(c.match)}">${c.match?c.match+'%':'—'}</div>
+        <div class="hide-m muted">${c.applied}</div>
+        <div>${starsHTML(c.rating)}</div>
+      </div>`}).join(''):'<div style="padding:40px;text-align:center;color:var(--faint)">No candidates in this stage.</div>'}
+    </div>
+    ${capped?`<div style="padding:14px 20px;text-align:center;color:var(--faint);font-size:.85rem;border-top:1px solid var(--border)">Showing first ${CAP} of ${total.toLocaleString()} — use search or a stage filter to narrow down.</div>`:''}
+  </div>`;
+}
+
+function viewCandidate(){
+  const c=appById(state.openId); if(!c)return viewApplicants();
+  const col=avaColor(c.name);
+  const idx=STAGES.indexOf(c.stage);
+  const rej=c.stage==='Rejected';
+  const pipe=STAGES.map((s,i)=>{const cls=rej?'':(i<idx?'done':i===idx?'current':'');return `<div class="pstep ${cls}"><span class="dot">${i<idx&&!rej?'✓':i+1}</span><span class="lbl">${s}</span></div>${i<STAGES.length-1?`<span class="pline ${i<idx&&!rej?'done':''}"></span>`:''}`}).join('');
+  const tabs=['overview','resume','interviews','feedback','timeline','offer'];
+  const tabNames={overview:'Overview',resume:'Resume',interviews:`Interviews (${c.interviews.length})`,feedback:'Feedback',timeline:'Timeline',offer:'Offer'};
+  return `
+  <button class="back" onclick="go('applicants')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>All applicants</button>
+  <div class="panel">
+    <div class="cand-head">
+      <div class="cand-id"><span class="ava" style="background:${col[0]};color:${col[1]}">${initials(c.name)}</span>
+        <div><h2>${c.name}</h2><div class="sub"><span>${c.email}</span><span>·&nbsp;${c.phone}</span><span>· Applied for <b>${c.role}</b></span></div>
+          <div style="margin-top:8px">${starsHTML(c.rating)}</div></div></div>
+      <div class="cand-ctrl">
+        <div class="rowc">
+          <button class="btn btn-ghost btn-sm" onclick="emailCand('${c.id}')" title="Email candidate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Email</button>
+          <button class="btn btn-ghost btn-sm" onclick="waCand('${c.id}')" title="Message on WhatsApp" style="color:#1c8a4e"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.15-1.7-.84-2-.94s-.46-.15-.65.15-.74.93-.9 1.12-.33.22-.62.08a8.2 8.2 0 0 1-2.4-1.48 9 9 0 0 1-1.67-2.07c-.17-.3 0-.46.13-.6l.44-.52a2 2 0 0 0 .3-.49.55.55 0 0 0 0-.52c-.08-.15-.65-1.56-.9-2.14s-.47-.48-.65-.49h-.55a1.07 1.07 0 0 0-.77.36 3.23 3.23 0 0 0-1 2.4 5.6 5.6 0 0 0 1.17 2.98c.15.2 2.03 3.1 4.92 4.35a16.6 16.6 0 0 0 1.64.6 3.95 3.95 0 0 0 1.82.12c.55-.09 1.7-.7 1.94-1.36s.24-1.25.17-1.37-.27-.2-.56-.34zM12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.1.98.98-3.02-.2-.31A8.2 8.2 0 1 1 12 20.2z"/></svg>WhatsApp</button>
+        </div>
+        <div class="rowc"><span style="font-size:.82rem;color:var(--faint);font-weight:600">Stage</span>
+          <select class="stage-sel" onchange="setStage('${c.id}',this.value)">
+            ${[...STAGES,'Rejected'].map(s=>`<option ${c.stage===s?'selected':''}>${s}</option>`).join('')}
+          </select></div>
+        <div class="rowc"><button class="btn btn-outline btn-sm" onclick="scheduleInterview('${c.id}')">Schedule interview</button>
+          <button class="btn btn-navy btn-sm" onclick="advance('${c.id}')">Move to next stage →</button></div>
+      </div>
+    </div>
+    <div class="pipeline">${pipe}</div>
+    <div class="tabs">${tabs.map(t=>`<button class="tab ${state.tab===t?'active':''}" onclick="setTab('${t}')">${tabNames[t]}</button>`).join('')}</div>
+    <div class="tabpane">${renderTab(c)}</div>
+  </div>`;
+}
+
+function renderTab(c){
+  if(state.tab==='overview')return `
+    <div class="grid2">
+      <div><div class="sub-h">Summary</div><p style="color:var(--body);font-size:.95rem">${c.summary}</p>
+        <div class="sub-h" style="margin-top:22px">Skills</div><div>${c.skills.map(s=>`<span class="skill">${s}</span>`).join('')}</div></div>
+      <div><div class="sub-h">Details</div><div class="kv">
+        <div class="r"><span class="k">Match score</span><span class="v match ${matchCls(c.match)}">${c.match?c.match+'%':'—'}</span></div>
+        <div class="r"><span class="k">Stage</span><span class="v"><span class="stage ${stageClass(c.stage)}">${c.stage}</span></span></div>
+        <div class="r"><span class="k">Experience</span><span class="v">${c.exp}</span></div>
+        <div class="r"><span class="k">Location</span><span class="v">${c.location}</span></div>
+        <div class="r"><span class="k">Applied</span><span class="v">${c.applied}</span></div>
+      </div></div>
+    </div>`;
+  if(state.tab==='resume')return `
+    <div class="sub-h">Resume</div>
+    <p style="color:var(--body);font-size:.95rem;margin-bottom:18px">${c.summary}</p>
+    <a class="btn btn-outline" href="#" onclick="alert('Preview — opens the resume stored in Google Drive');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Open resume (Google Drive)</a>`;
+  if(state.tab==='interviews'){
+    if(!c.interviews.length)return `<div style="text-align:center;padding:30px;color:var(--faint)">No interviews yet. <br/><button class="btn btn-navy btn-sm" style="margin-top:12px" onclick="scheduleInterview('${c.id}')">Schedule interview</button></div>`;
+    return c.interviews.map(iv=>`<div class="iv"><div class="l"><div class="r1">${iv.round}</div><div class="r2">${iv.date} · ${iv.who} · <b>${iv.status}</b></div></div><span class="stage ${iv.verdict==='Yes'?'st-hired':iv.verdict==='No'?'st-rejected':'st-tr1'}">${iv.verdict}</span></div>`).join('');
+  }
+  if(state.tab==='feedback'){
+    if(!c.interviews.length)return `<div style="text-align:center;padding:30px;color:var(--faint)">No feedback recorded yet.</div>`;
+    const labels=['Technical','Communication','Culture Fit','Problem Solving'];
+    return c.interviews.map(iv=>`
+      <div class="fb">
+        <div class="fb-top"><div><div class="fb-round">${iv.round}</div><div class="fb-who">${iv.who}</div></div>
+          <div class="fb-verdict ${iv.verdict==='Yes'?'v-yes':iv.verdict==='No'?'v-no':'v-neutral'}">${starsHTML(Math.round(iv.scores.reduce((a,b)=>a+b)/iv.scores.length))} ${iv.verdict}</div></div>
+        <div class="scores">${iv.scores.map((s,i)=>`<div><div class="n">${s.toFixed(1)}<small>/5</small></div><div class="t">${labels[i]}</div></div>`).join('')}</div>
+        <div class="fb-cols">
+          <div><h5 class="pos">✓ Strengths</h5><ul>${iv.strengths.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+          <div><h5 class="neg">◎ Areas to improve</h5><ul>${iv.improve.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        </div>
+      </div>`).join('');
+  }
+  if(state.tab==='timeline')return `<div class="tl">${c.timeline.map(([t,d,s])=>`<div class="ev"><div class="tt">${t}</div><div class="dt">${d}</div><div class="ds">${s}</div></div>`).join('')}</div>`;
+  if(state.tab==='offer'){
+    if(c.offer)return `<div class="offer-box"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/></svg></div>
+      <h2 style="font-size:1.3rem">Offer ${c.offer.status.toLowerCase()}</h2>
+      <p style="color:var(--body);margin-top:8px">${c.offer.ctc} · sent ${c.offer.sent}</p>
+      <div style="margin-top:18px;display:flex;gap:10px;justify-content:center"><button class="btn btn-outline btn-sm" onclick="alert('Preview')">Download letter</button><button class="btn btn-navy btn-sm" onclick="alert('Preview')">Mark accepted</button></div></div>`;
+    return `<div class="offer-box"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/></svg></div>
+      <h2 style="font-size:1.2rem">No offer yet</h2><p style="color:var(--body);margin-top:8px">Extend an offer once the candidate clears the final round.</p>
+      <button class="btn btn-orange" style="margin-top:16px" onclick="extendOffer('${c.id}')">Extend offer</button></div>`;
+  }
+}
+
+function viewSimple(title,desc){return `<div class="page-head"><div><h1>${title}</h1><p>${desc}</p></div></div>
+  <div class="panel" style="padding:50px;text-align:center;color:var(--faint)">This section is part of the full ATS build — preview focuses on Jobs &amp; Applicants tracking.</div>`;}
+
+// ---------- Render + actions ----------
+const CRUMB={dashboard:'Dashboard',jobs:'Jobs',job:'Jobs <span>/ Detail</span>',applicants:'Applicants',interviews:'Interviews',offers:'Offers',reports:'Reports',candidate:'Applicants <span>/ Profile</span>'};
+function render(){
+  counts();
+  const navView=state.view==='candidate'?'applicants':state.view==='job'?'jobs':state.view;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===navView));
+  el('crumb').innerHTML=CRUMB[state.view]||'Dashboard';
+  let html='';
+  if(state.view==='dashboard')html=isAgency()?viewAgencyHome():viewDashboard();
+  else if(state.view==='jobs')html=viewJobs();
+  else if(state.view==='job')html=viewJob();
+  else if(state.view==='applicants')html=viewApplicants();
+  else if(state.view==='candidate')html=viewCandidate();
+  else if(state.view==='offers')html=viewOffers();
+  else if(state.view==='interviews')html=viewInterviews();
+  else html=viewSimple(CRUMB[state.view],'');
+  content.innerHTML=html;
+  if(state.view==='jobs'){const b=el('addJobBtn');if(b)b.onclick=openJobModal;}
+  window.scrollTo(0,0);
+}
+function viewOffers(){
+  const offs=wsCands().filter(c=>c.offer);
+  return `${agencyBanner()}<div class="page-head"><div><h1>Offers</h1><p>Extended and accepted offers.</p></div></div>
+  <div class="panel"><div class="rows">
+  ${offs.map(c=>{const col=avaColor(c.name);return `<div class="row" style="grid-template-columns:2.4fr 1.4fr 1fr 1fr" onclick="openCand('${c.id}')">
+    <div class="cand"><span class="ava" style="background:${col[0]};color:${col[1]}">${initials(c.name)}</span><div><div class="nm">${c.name}</div><div class="em">${c.role}</div></div></div>
+    <div class="muted">${c.offer.ctc}</div><div><span class="stage ${c.offer.status==='Accepted'?'st-hired':'st-offer'}">${c.offer.status}</span></div><div class="muted">${c.offer.sent}</div></div>`}).join('')||'<div style="padding:40px;text-align:center;color:var(--faint)">No offers yet.</div>'}
+  </div></div>`;
+}
+function viewInterviews(){
+  const rows=[];wsCands().forEach(c=>c.interviews.forEach(iv=>rows.push({c,iv})));
+  return `${agencyBanner()}<div class="page-head"><div><h1>Interviews</h1><p>All scheduled and completed rounds.</p></div></div>
+  <div class="panel"><div class="rows">
+  ${rows.map(({c,iv})=>{const col=avaColor(c.name);return `<div class="row" style="grid-template-columns:2fr 1.6fr 1.4fr auto" onclick="openCand('${c.id}')">
+    <div class="cand"><span class="ava" style="background:${col[0]};color:${col[1]}">${initials(c.name)}</span><div><div class="nm">${c.name}</div><div class="em">${iv.round}</div></div></div>
+    <div class="muted">${iv.date}</div><div class="muted">${iv.who}</div><div><span class="stage ${iv.verdict==='Yes'?'st-hired':iv.verdict==='No'?'st-rejected':'st-tr1'}">${iv.verdict}</span></div></div>`}).join('')}
+  </div></div>`;
+}
+
+function go(v){state.view=v;state.openId=null;state.openJobId=null;closeMobileNav();render();}
+function openCand(id){state.openId=id;state.view='candidate';state.tab='overview';render();}
+function openJob(id){state.openJobId=id;state.view='job';render();}
+function closeMobileNav(){const s=el('sidebar');if(s)s.classList.remove('open');}
+// Outreach — these open the user's real email / WhatsApp
+// ===== Email candidate — draft templates (Keka / RecruiterFlow style) =====
+const EMAIL_TEMPLATES=[
+  {k:'screening',name:'Screening invite',subj:'VCG — quick screening for the {role} role',
+   body:`Hi {first},\n\nThanks for applying to the {role} role at Vashistha Consulting Group. We'd love to move you to the next step.\n\nPlease complete a short screening form here: {link}\nIt takes about 5–7 minutes and helps us understand your experience.\n\nOnce submitted, our team will review and get back to you with next steps.\n\nWarm regards,\n{recruiter}\nTalent Team · Vashistha Consulting Group`},
+  {k:'assessment',name:'Assessment invite',subj:'Next step: {role} assessment',
+   body:`Hi {first},\n\nGreat news — you've cleared screening for the {role} role. The next step is a short assessment.\n\n• Format: take-home / timed exercise\n• Time needed: ~60–90 minutes\n• Link: {link}\n• Please complete it by: {date}\n\nIf you have any questions, just reply to this email.\n\nBest,\n{recruiter}\nVashistha Consulting Group`},
+  {k:'r1',name:'Interview — Round 1',subj:'Invitation: {role} — Interview (Round 1)',
+   body:`Hi {first},\n\nWe'd like to invite you to Round 1 of interviews for the {role} role.\n\n• Round: Technical / Introductory (R1)\n• Proposed time: {date}\n• Mode: Video call (link to follow)\n• Duration: ~45 minutes\n\nPlease confirm if this time works, or share a couple of alternatives.\n\nLooking forward to speaking,\n{recruiter}\nVashistha Consulting Group`},
+  {k:'r2',name:'Interview — Round 2',subj:'{role} — Interview (Round 2)',
+   body:`Hi {first},\n\nCongratulations on clearing Round 1 for the {role} role! We'd like to schedule Round 2.\n\n• Round: Deep-dive / Panel (R2)\n• Proposed time: {date}\n• Mode: Video call (link to follow)\n• Duration: ~60 minutes\n\nPlease confirm your availability.\n\nBest,\n{recruiter}\nVashistha Consulting Group`},
+  {k:'r3',name:'Interview — Round 3 (Final)',subj:'{role} — Final interview (Round 3)',
+   body:`Hi {first},\n\nYou're almost there! We'd like to invite you to the final round for the {role} role.\n\n• Round: Final / Leadership (R3)\n• Proposed time: {date}\n• Mode: Video call (link to follow)\n• Duration: ~45 minutes\n\nPlease confirm the slot and let us know if you have any questions.\n\nWarm regards,\n{recruiter}\nVashistha Consulting Group`},
+  {k:'offer',name:'Offer',subj:'Your offer for the {role} role at VCG 🎉',
+   body:`Hi {first},\n\nWe're delighted to offer you the {role} role at Vashistha Consulting Group!\n\nYour formal offer letter with full details (compensation, start date and terms) is attached / will follow shortly.\n\nPlease review and let us know if you have any questions. We're excited about the possibility of you joining the team.\n\nCongratulations once again,\n{recruiter}\nVashistha Consulting Group`},
+  {k:'reject',name:'Not moving forward (respectful)',subj:'Update on your {role} application',
+   body:`Hi {first},\n\nThank you for taking the time to interview for the {role} role at Vashistha Consulting Group, and for your interest in our team.\n\nAfter careful consideration, we've decided not to move forward at this time. This was a difficult decision — you have genuine strengths, and we'd be glad to stay in touch for future roles that fit your profile.\n\nWishing you all the very best,\n{recruiter}\nVashistha Consulting Group`},
+  {k:'followup',name:'Follow-up / nudge',subj:'Following up — {role} role at VCG',
+   body:`Hi {first},\n\nJust following up on my previous note about the {role} role at Vashistha Consulting Group. We're keen to move things forward and would love to hear from you.\n\nIs there a good time this week to connect?\n\nThanks,\n{recruiter}\nVashistha Consulting Group`},
+];
+let emailCtx=null;
+function fillTpl(str,c){return str
+  .replace(/{first}/g,(c.name||'there').split(' ')[0])
+  .replace(/{name}/g,c.name||'there')
+  .replace(/{role}/g,c.role||'the role')
+  .replace(/{recruiter}/g, state.workspace==='internal'?'VCG Talent Team':state.workspace)
+  .replace(/{link}/g,'https://emploi.vashisthagroup.net/screening')
+  .replace(/{date}/g,'[date & time]');}
+function emailCand(id){
+  const c=appById(id);if(!c)return;emailCtx=c;
+  el('emailTo').innerHTML=`To: <b>${c.name}</b> &lt;${c.email||'no email on file'}&gt; · ${c.role||''}`;
+  el('emailTpl').innerHTML=EMAIL_TEMPLATES.map((t,i)=>`<option value="${i}">${t.name}</option>`).join('');
+  applyEmailTpl(0);
+  el('emailMsg').textContent='';
+  el('emailOverlay').classList.add('open');document.body.style.overflow='hidden';
+}
+function applyEmailTpl(i){const t=EMAIL_TEMPLATES[i];if(!t||!emailCtx)return;el('emailSubj').value=fillTpl(t.subj,emailCtx);el('emailBody').value=fillTpl(t.body,emailCtx);}
+function closeEmail(){el('emailOverlay').classList.remove('open');document.body.style.overflow='';}
+el('emailTpl').addEventListener('change',e=>applyEmailTpl(+e.target.value));
+el('emailClose').onclick=closeEmail;
+el('emailOverlay').addEventListener('click',e=>{if(e.target===el('emailOverlay'))closeEmail();});
+el('emailSend').onclick=()=>{if(!emailCtx)return;const to=encodeURIComponent(emailCtx.email||'');const s=encodeURIComponent(el('emailSubj').value);const b=encodeURIComponent(el('emailBody').value);window.location.href=`mailto:${to}?subject=${s}&body=${b}`;};
+el('emailCopy').onclick=async()=>{const txt='Subject: '+el('emailSubj').value+'\n\n'+el('emailBody').value;try{await navigator.clipboard.writeText(txt);el('emailMsg').textContent='✓ Copied subject + message to clipboard.';}catch(_){el('emailMsg').textContent='Select the message text to copy.';}};
+function waCand(id){const c=appById(id);if(!c)return;const num=(c.phone||'').replace(/[^0-9]/g,'');if(!num){alert('No phone number on file for this candidate.');return;}const txt=encodeURIComponent(`Hi ${c.name.split(' ')[0]}, this is the VCG talent team regarding your ${c.role} application.`);window.open(`https://wa.me/${num}?text=${txt}`,'_blank');}
+function scheduleInterview(id){const c=appById(id);if(!c)return;const round=prompt('Interview round name:','Technical Round '+((c.interviews?.length||0)+1));if(!round)return;const date=prompt('Date & time:','Thu 11 Dec 2026 · 12:00 PM IST');if(!date)return;const who=prompt('Interviewer:','');c.interviews=c.interviews||[];c.interviews.unshift({round,date,who:who||'TBD',status:'Scheduled',verdict:'Pending',scores:[0,0,0,0],strengths:[],improve:[]});c.timeline.unshift([`${round} scheduled`,'just now',`${date}${who?' · '+who:''}.`]);render();}
+function setTab(t){state.tab=t;render();}
+function setFilter(f){state.filter=f;render();}
+function setStage(id,s){const c=appById(id);if(c){c.stage=s;c.timeline.unshift([`Moved to ${s}`,'just now','Stage updated by recruiter.']);}render();}
+function advance(id){const c=appById(id);if(!c)return;const i=STAGES.indexOf(c.stage);if(i>=0&&i<STAGES.length-1){c.stage=STAGES[i+1];c.timeline.unshift([`Moved to ${c.stage}`,'just now','Advanced to next stage.']);}render();}
+function extendOffer(id){const c=appById(id);if(c){c.offer={ctc:'₹— LPA + ESOPs',status:'Extended',sent:'just now'};c.stage='Offer';c.timeline.unshift(['Offer extended','just now','Draft offer created.']);}render();}
+function delJob(id){const j=state.jobs.find(x=>x.id===id);if(confirm(`Delete "${j.title}"? This removes the opening.`)){state.jobs=state.jobs.filter(x=>x.id!==id);render();}}
+function viewJobApplicants(title){state.view='applicants';state.filter='All';state.q=title;el('search').value=title;render();}
+
+// Nav
+document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=>go(n.dataset.view)));
+el('search').addEventListener('input',e=>{state.q=e.target.value;if(state.view!=='applicants'){state.view='applicants';}render();el('search').focus();});
+el('menuBtn').addEventListener('click',()=>el('sidebar').classList.toggle('open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeJobModal();closeImport();closeMobileNav();}});
+
+// Workspace switcher (Internal team vs isolated Agency views)
+function initWs(){const s=el('wsSel');s.innerHTML=`<option value="internal">VCG — Internal team</option>`+state.agencies.map(a=>`<option value="${a}">Agency · ${a}</option>`).join('');s.value=state.workspace;
+  s.onchange=()=>{state.workspace=s.value;state.view='applicants';state.filter='All';state.q='';state.openId=null;state.openJobId=null;if(el('search'))el('search').value='';render();};}
+initWs();
+function isAgency(){return state.workspace!=='internal';}
+
+// Job modal
+function openJobModal(){el('jobOverlay').classList.add('open');}
+function closeJobModal(){el('jobOverlay').classList.remove('open');el('jobForm').reset();}
+el('jobClose').onclick=closeJobModal;el('jobCancel').onclick=closeJobModal;
+el('jobOverlay').addEventListener('click',e=>{if(e.target===el('jobOverlay'))closeJobModal();});
+// Import modal
+function openImport(){el('impMsg').textContent='';el('csvPaste').value='';el('csvFile').value='';if(el('resumeFile'))el('resumeFile').value='';el('impOverlay').classList.add('open');}
+function closeImport(){el('impOverlay').classList.remove('open');}
+el('impClose').onclick=closeImport;el('impCancel').onclick=closeImport;
+el('impOverlay').addEventListener('click',e=>{if(e.target===el('impOverlay'))closeImport();});
+function parseCSV(text){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+    else{if(ch==='"')q=true;else if(ch===','){row.push(cur);cur='';}
+      else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur='';}
+      else cur+=ch;}}
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows.filter(r=>r.some(c=>c.trim()!==''));
+}
+function importRows(text){
+  const rows=parseCSV(text);if(!rows.length){el('impMsg').style.color='var(--red-tx)';el('impMsg').textContent='No rows found.';return;}
+  const hdr=rows[0].map(h=>h.trim().toLowerCase());
+  const col=n=>hdr.indexOf(n);
+  const ci={name:col('name'),email:col('email'),phone:col('phone'),role:col('role'),location:col('location'),exp:col('experience')>=0?col('experience'):col('exp'),stage:col('stage'),skills:col('skills')};
+  const valid=[...STAGES,'Rejected'];let added=0;
+  for(let i=1;i<rows.length;i++){const r=rows[i];const g=k=>ci[k]>=0?(r[ci[k]]||'').trim():'';
+    const name=g('name')||g('email');if(!name)continue;
+    let stage=g('stage');stage=valid.find(s=>s.toLowerCase()===stage.toLowerCase())||'Applied';
+    state.cands.push({id:'c'+Date.now()+'_'+i,name,email:g('email')||'—',phone:g('phone')||'',role:g('role')||'General',stage,match:0,rating:0,exp:g('exp')||'—',location:g('location')||'—',applied:'imported',
+      summary:'Imported from database.',skills:g('skills')?g('skills').split(/[;|]/).map(s=>s.trim()).filter(Boolean):[],interviews:[],timeline:[['Imported','just now','Added via CSV import.']]});
+    added++;}
+  el('impMsg').style.color='var(--green-tx)';el('impMsg').textContent=`✓ Imported ${added.toLocaleString()} candidate${added===1?'':'s'}.`;
+  state.view='applicants';setTimeout(()=>{closeImport();render();},700);
+}
+const SKILL_BANK=['Python','Java','JavaScript','TypeScript','React','Node','SQL','AWS','Azure','GCP','Docker','Kubernetes','LLMs','RAG','Agents','Machine Learning','NLP','PyTorch','TensorFlow','Rust','Go','C++','Django','Spring','Databricks','Spark','Oncology','Litigation','Surveillance','Intelligence','Procurement','Auditing','Welding','Machining','CAM','Fusion 360'];
+async function parseResume(file){
+  let text=''; try{text=await file.text();}catch(_){}
+  const email=(text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)||[])[0]||'';
+  const phone=(text.match(/(\+?\d[\d ()\-]{8,}\d)/)||[])[0]||'';
+  const skills=SKILL_BANK.filter(s=>new RegExp('\\b'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(text));
+  let name=file.name.replace(/\.[^.]+$/,'').replace(/[_\-]+/g,' ').replace(/\b(resume|cv|final|updated|new)\b/gi,'').trim();
+  if(!/^[A-Za-z ]{3,}$/.test(name)) name=(email?email.split('@')[0].replace(/[._]/g,' '):'New Candidate');
+  name=name.replace(/\b\w/g,c=>c.toUpperCase());
+  state.cands.push({id:'c'+Date.now(),name,email:email||'—',phone,role:'General',stage:'Applied',match:0,rating:0,exp:'—',location:'—',applied:'just now',
+    source:isAgency()?state.workspace:'Direct',summary:'Parsed from resume ('+file.name+').',skills:skills.length?skills:['—'],interviews:[],
+    timeline:[['Resume parsed','just now','Candidate created from '+file.name+'.']]});
+  el('impMsg').style.color='var(--green-tx)';el('impMsg').innerHTML=`✓ Parsed <b>${name}</b>${email?' · '+email:''}${skills.length?' · '+skills.length+' skills':''}.`;
+  state.view='applicants';setTimeout(()=>{closeImport();render();},800);
+}
+el('impDo').onclick=()=>{const paste=el('csvPaste').value.trim();const file=el('csvFile').files[0];const resume=el('resumeFile').files[0];
+  if(resume){parseResume(resume);}
+  else if(file){const rd=new FileReader();rd.onload=()=>importRows(String(rd.result));rd.readAsText(file);}
+  else if(paste){importRows(paste);}
+  else{el('impMsg').style.color='var(--red-tx)';el('impMsg').textContent='Choose a CSV, paste rows, or upload a resume first.';}};
+
+el('jobForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+  const lines=v=>(f.get(v)||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  state.jobs.unshift({id:'j'+Date.now(),title:f.get('title'),department:f.get('department')||'—',location:f.get('location')||'Remote',type:f.get('type'),status:f.get('status'),
+    workmode:f.get('workmode'),level:f.get('level'),salary:f.get('salary')||'',priority:f.get('priority'),owner:f.get('owner')||'',
+    openings:f.get('openings')||'—',desc:f.get('desc')||'',
+    skills:(f.get('skills')||'').split(',').map(s=>s.trim()).filter(Boolean),
+    responsibilities:lines('responsibilities'),requirements:lines('requirements')});
+  closeJobModal();render();});
+
+// Merge the full VCG catalog (Micro1 + Nablon) into Jobs
+if(window.VCG_JOBS&&window.VCG_JOBS.length){
+  const extra=window.VCG_JOBS.map((j,i)=>({id:'jc'+i,title:j.title,department:j.category,location:j.location||'Remote · Global',
+    type:/intern/i.test(j.title)?'Internship':(j.payLo!=null?'Contract':'Full-time'),status:'active',
+    openings:String(j.openings),salary:(j.payLo!=null?('$'+j.payLo+'–$'+j.payHi+'/hr'):''),priority:j.high?'High':'Medium',
+    workmode:/hybrid/i.test(j.location||'')?'Hybrid':(/remote|anywhere|global/i.test(j.location||'')?'Remote':'On-site'),
+    desc:'',skills:j.skills||[],responsibilities:[],requirements:[]}));
+  const have=new Set(state.jobs.map(j=>j.title));
+  state.jobs=state.jobs.concat(extra.filter(e=>!have.has(e.title)));
+}
+
+// ===== Login gate: user ID + password + OTP; internal vs agency are separate logins =====
+const AUTH_DOMAIN='@vashisthagroup.net';
+// Agency credentials map (never shown in the UI — agency names stay hidden)
+const AGENCY_CREDS={ 'talentbridge':'TalentBridge Partners', 'hireedge':'HireEdge Agency' };
+let pendCode=null, pendWs='internal';
+const genCode=()=>String(Math.floor(100000+Math.random()*900000));
+const showErr=(id,m)=>{const e=el(id);e.textContent=m;e.style.display='block';};
+const hideErr=id=>{const e=el(id);if(e)e.style.display='none';};
+
+function resetTeam(){pendCode=null;el('teamOtp').style.display='none';el('teamDemo').innerHTML='';hideErr('teamErr');el('teamBtn').textContent='Continue →';const c=el('teamForm').querySelector('[name=code]');if(c)c.value='';}
+function resetAgency(){el('agOtp').style.display='none';el('agDemo').innerHTML='';hideErr('agErr');el('agBtn').textContent='Continue →';const c=el('agencyForm').querySelector('[name=code]');if(c)c.value='';}
+function showLoginForm(which){
+  el('teamForm').style.display=which==='team'?'block':'none';
+  el('agencyForm').style.display=which==='agency'?'block':'none';
+  el('loginSub').textContent=which==='agency'?'Applicant Tracking — agency partner sign-in':'Applicant Tracking — VCG internal sign-in';
+  resetTeam();resetAgency();
+}
+el('toAgency').onclick=e=>{e.preventDefault();showLoginForm('agency');};
+el('toTeam').onclick=e=>{e.preventDefault();showLoginForm('team');};
+
+// Internal team: domain email + password, then OTP
+el('teamForm').addEventListener('submit',e=>{
+  e.preventDefault();hideErr('teamErr');const f=e.target;const email=(f.email.value||'').trim();
+  if(pendCode && el('teamOtp').style.display!=='none'){
+    if((f.code.value||'').trim()!==pendCode){showErr('teamErr','That code doesn’t match. Check it and try again.');return;}
+    enterVitae('internal',email);return;
+  }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showErr('teamErr','Enter a valid work email.');return;}
+  if(!email.toLowerCase().endsWith(AUTH_DOMAIN)){showErr('teamErr','This email isn’t authorized for Vitae. Vitae is VCG-internal — use your '+AUTH_DOMAIN+' address, or contact your admin.');return;}
+  if(!(f.password.value||'').trim()){showErr('teamErr','Enter your password.');return;}
+  pendCode=genCode();el('teamOtp').style.display='block';
+  el('teamDemo').innerHTML='Preview: your code is <b>'+pendCode+'</b>. In production this is emailed to '+email+' and never shown here.';
+  el('teamBtn').textContent='Verify & sign in →';f.code.focus();
+});
+
+// Agency: agency user ID + password, then OTP (maps to its own workspace)
+el('agencyForm').addEventListener('submit',e=>{
+  e.preventDefault();hideErr('agErr');const f=e.target;const uid=(f.uid.value||'').trim().toLowerCase();
+  if(pendCode && el('agOtp').style.display!=='none'){
+    if((f.code.value||'').trim()!==pendCode){showErr('agErr','That code doesn’t match. Check it and try again.');return;}
+    enterVitae(pendWs,uid);return;
+  }
+  const ws=AGENCY_CREDS[uid];
+  if(!ws){showErr('agErr','Unknown agency user ID. Use the ID issued to your agency, or contact your VCG admin.');return;}
+  if(!(f.password.value||'').trim()){showErr('agErr','Enter your password.');return;}
+  pendWs=ws;pendCode=genCode();el('agOtp').style.display='block';
+  el('agDemo').innerHTML='Preview: your code is <b>'+pendCode+'</b>. In production this is sent to your registered contact.';
+  el('agBtn').textContent='Verify & sign in →';f.code.focus();
+});
+
+function enterVitae(ws,who){
+  state.workspace=ws;el('wsSel').value=ws;el('vitaeUser').textContent=who;
+  el('wsBox').style.display = ws==='internal' ? '' : 'none'; // agencies can't switch workspaces
+  el('login').style.display='none';state.view='dashboard';
+  resetTeam();resetAgency();render();
+}
+function vitaeLogout(){
+  state.workspace='internal';
+  el('teamForm').reset();el('agencyForm').reset();
+  showLoginForm('team');
+  el('login').style.display='grid';
+}
+
+render();
+</script>
+</body>
+</html>
