@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VCG Vitae — Applicant Tracking (preview)</title>
+<title>Vitae — Applicant Tracking</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -304,7 +304,7 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
 <!-- Login gate (first step) -->
 <div class="login" id="login">
   <div class="login-card">
-    <div class="login-top"><div class="badge">VCG</div><h2 class="t">Vitae<span class="o">.</span></h2><p id="loginSub">Applicant Tracking — VCG internal sign-in</p></div>
+    <div class="login-top"><div class="badge">V</div><h2 class="t">Vitae<span class="o">.</span></h2><p id="loginSub">Applicant Tracking — Vitae internal sign-in</p></div>
 
     <!-- Internal team login: domain email + password + OTP -->
     <form id="teamForm" class="lform" autocomplete="on">
@@ -316,7 +316,7 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
         <div class="otp-demo" id="teamDemo"></div>
       </div>
       <button class="btn btn-navy" type="submit" id="teamBtn">Continue →</button>
-      <div class="hintrow">VCG-internal. Sign in with your <b>@vashisthagroup.net</b> email &amp; password — we'll send a one-time code to verify it's you.</div>
+      <div class="hintrow">Internal. Sign in with your <b>@vashisthagroup.net</b> email &amp; password — we'll send a one-time code to verify it's you.</div>
       <div class="switchrow"><a href="#" id="toAgency">Agency partner? Sign in here →</a></div>
     </form>
 
@@ -330,8 +330,8 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
         <div class="otp-demo" id="agDemo"></div>
       </div>
       <button class="btn btn-navy" type="submit" id="agBtn">Continue →</button>
-      <div class="hintrow">Partner access. Use the <b>agency user ID</b> issued to you — you'll only ever see your own candidates, never VCG internal data or other agencies.</div>
-      <div class="switchrow"><a href="#" id="toTeam">← VCG internal sign-in</a></div>
+      <div class="hintrow">Partner access. Use the <b>agency user ID</b> issued to you — you'll only ever see your own candidates, never internal company data or other agencies.</div>
+      <div class="switchrow"><a href="#" id="toTeam">← Vitae internal sign-in</a></div>
     </form>
   </div>
 </div>
@@ -339,7 +339,7 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="logo">
-      <span class="badge">VCG</span>
+      <span class="badge">V</span>
       <span class="t">Vitae<span class="o">.</span><small>Applicant Tracking</small></span>
     </div>
     <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Dashboard</button>
@@ -560,7 +560,7 @@ const AGENCY_DATA={
       {title:'Oncologist',status:'ENDED',used:11,quota:80,inprog:0,hired:0,rejected:11},
     ]},
 };
-function agencyBanner(){return isAgency()?`<div class="ag-banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Agency view — you see only <b style="margin:0 4px">${state.workspace}</b>'s own candidates. VCG internal data and other agencies are hidden.</div>`:'';}
+function agencyBanner(){return isAgency()?`<div class="ag-banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Agency view — you see only <b style="margin:0 4px">${state.workspace}</b>'s own candidates. Internal company data and other agencies are hidden.</div>`:'';}
 
 function viewAgencyHome(){
   const base=wsCands();
@@ -619,7 +619,7 @@ function viewDashboard(){
   const maxN=Math.max(1,...pipe.map(p=>p.n));
   return `
   ${agencyBanner()}
-  <div class="page-head"><div><h1>Dashboard</h1><p>${isAgency()?`Your submissions to VCG — <b>${state.workspace}</b>.`:'Hiring overview across all open roles.'}</p></div>
+  <div class="page-head"><div><h1>Dashboard</h1><p>${isAgency()?`Your submissions — <b>${state.workspace}</b>.`:'Hiring overview across all open roles.'}</p></div>
     ${isAgency()?'':`<button class="btn btn-orange" onclick="go('jobs')">+ Post a job</button>`}</div>
   <div class="tiles">
     <div class="tile"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/></svg>Open jobs</div><div class="v">${state.jobs.filter(j=>j.status==='active').length}</div><div class="d">${isAgency()?'you can submit to':state.jobs.length+' total'}</div></div>
@@ -651,7 +651,7 @@ function viewJobs(){
   const jobs=ag?state.jobs.filter(j=>j.status==='active'):state.jobs;
   return `
   ${agencyBanner()}
-  <div class="page-head"><div><h1>${ag?'Roles open to you':'Jobs'}</h1><p>${ag?'Roles VCG has shared with your agency. Open one to submit or track your candidates.':'Create, pause and remove openings. Each appears on the Emploi careers site.'}</p></div>
+  <div class="page-head"><div><h1>${ag?'Roles open to you':'Jobs'}</h1><p>${ag?'Roles shared with your agency. Open one to submit or track your candidates.':'Create, pause and remove openings. Each appears on the Emploi careers site.'}</p></div>
     ${ag?'':`<button class="btn btn-orange" id="addJobBtn">＋ Add job</button>`}</div>
   <div class="jobs-grid">
     ${jobs.map(j=>{const n=wsCands().filter(c=>c.role===j.title).length;return `
@@ -859,29 +859,29 @@ function closeMobileNav(){const s=el('sidebar');if(s)s.classList.remove('open');
 // Outreach — these open the user's real email / WhatsApp
 // ===== Email candidate — draft templates (Keka / RecruiterFlow style) =====
 const EMAIL_TEMPLATES=[
-  {k:'screening',name:'Screening invite',subj:'VCG — quick screening for the {role} role',
-   body:`Hi {first},\n\nThanks for applying to the {role} role at Vashistha Consulting Group. We'd love to move you to the next step.\n\nPlease complete a short screening form here: {link}\nIt takes about 5–7 minutes and helps us understand your experience.\n\nOnce submitted, our team will review and get back to you with next steps.\n\nWarm regards,\n{recruiter}\nTalent Team · Vashistha Consulting Group`},
+  {k:'screening',name:'Screening invite',subj:'Emploi — quick screening for the {role} role',
+   body:`Hi {first},\n\nThanks for applying to the {role} role at Emploi. We'd love to move you to the next step.\n\nPlease complete a short screening form here: {link}\nIt takes about 5–7 minutes and helps us understand your experience.\n\nOnce submitted, our team will review and get back to you with next steps.\n\nWarm regards,\n{recruiter}\nTalent Team · Emploi`},
   {k:'assessment',name:'Assessment invite',subj:'Next step: {role} assessment',
-   body:`Hi {first},\n\nGreat news — you've cleared screening for the {role} role. The next step is a short assessment.\n\n• Format: take-home / timed exercise\n• Time needed: ~60–90 minutes\n• Link: {link}\n• Please complete it by: {date}\n\nIf you have any questions, just reply to this email.\n\nBest,\n{recruiter}\nVashistha Consulting Group`},
+   body:`Hi {first},\n\nGreat news — you've cleared screening for the {role} role. The next step is a short assessment.\n\n• Format: take-home / timed exercise\n• Time needed: ~60–90 minutes\n• Link: {link}\n• Please complete it by: {date}\n\nIf you have any questions, just reply to this email.\n\nBest,\n{recruiter}\nEmploi`},
   {k:'r1',name:'Interview — Round 1',subj:'Invitation: {role} — Interview (Round 1)',
-   body:`Hi {first},\n\nWe'd like to invite you to Round 1 of interviews for the {role} role.\n\n• Round: Technical / Introductory (R1)\n• Proposed time: {date}\n• Mode: Video call (link to follow)\n• Duration: ~45 minutes\n\nPlease confirm if this time works, or share a couple of alternatives.\n\nLooking forward to speaking,\n{recruiter}\nVashistha Consulting Group`},
+   body:`Hi {first},\n\nWe'd like to invite you to Round 1 of interviews for the {role} role.\n\n• Round: Technical / Introductory (R1)\n• Proposed time: {date}\n• Mode: Video call (link to follow)\n• Duration: ~45 minutes\n\nPlease confirm if this time works, or share a couple of alternatives.\n\nLooking forward to speaking,\n{recruiter}\nEmploi`},
   {k:'r2',name:'Interview — Round 2',subj:'{role} — Interview (Round 2)',
-   body:`Hi {first},\n\nCongratulations on clearing Round 1 for the {role} role! We'd like to schedule Round 2.\n\n• Round: Deep-dive / Panel (R2)\n• Proposed time: {date}\n• Mode: Video call (link to follow)\n• Duration: ~60 minutes\n\nPlease confirm your availability.\n\nBest,\n{recruiter}\nVashistha Consulting Group`},
+   body:`Hi {first},\n\nCongratulations on clearing Round 1 for the {role} role! We'd like to schedule Round 2.\n\n• Round: Deep-dive / Panel (R2)\n• Proposed time: {date}\n• Mode: Video call (link to follow)\n• Duration: ~60 minutes\n\nPlease confirm your availability.\n\nBest,\n{recruiter}\nEmploi`},
   {k:'r3',name:'Interview — Round 3 (Final)',subj:'{role} — Final interview (Round 3)',
-   body:`Hi {first},\n\nYou're almost there! We'd like to invite you to the final round for the {role} role.\n\n• Round: Final / Leadership (R3)\n• Proposed time: {date}\n• Mode: Video call (link to follow)\n• Duration: ~45 minutes\n\nPlease confirm the slot and let us know if you have any questions.\n\nWarm regards,\n{recruiter}\nVashistha Consulting Group`},
-  {k:'offer',name:'Offer',subj:'Your offer for the {role} role at VCG 🎉',
-   body:`Hi {first},\n\nWe're delighted to offer you the {role} role at Vashistha Consulting Group!\n\nYour formal offer letter with full details (compensation, start date and terms) is attached / will follow shortly.\n\nPlease review and let us know if you have any questions. We're excited about the possibility of you joining the team.\n\nCongratulations once again,\n{recruiter}\nVashistha Consulting Group`},
+   body:`Hi {first},\n\nYou're almost there! We'd like to invite you to the final round for the {role} role.\n\n• Round: Final / Leadership (R3)\n• Proposed time: {date}\n• Mode: Video call (link to follow)\n• Duration: ~45 minutes\n\nPlease confirm the slot and let us know if you have any questions.\n\nWarm regards,\n{recruiter}\nEmploi`},
+  {k:'offer',name:'Offer',subj:'Your offer for the {role} role at Emploi 🎉',
+   body:`Hi {first},\n\nWe're delighted to offer you the {role} role at Emploi!\n\nYour formal offer letter with full details (compensation, start date and terms) is attached / will follow shortly.\n\nPlease review and let us know if you have any questions. We're excited about the possibility of you joining the team.\n\nCongratulations once again,\n{recruiter}\nEmploi`},
   {k:'reject',name:'Not moving forward (respectful)',subj:'Update on your {role} application',
-   body:`Hi {first},\n\nThank you for taking the time to interview for the {role} role at Vashistha Consulting Group, and for your interest in our team.\n\nAfter careful consideration, we've decided not to move forward at this time. This was a difficult decision — you have genuine strengths, and we'd be glad to stay in touch for future roles that fit your profile.\n\nWishing you all the very best,\n{recruiter}\nVashistha Consulting Group`},
-  {k:'followup',name:'Follow-up / nudge',subj:'Following up — {role} role at VCG',
-   body:`Hi {first},\n\nJust following up on my previous note about the {role} role at Vashistha Consulting Group. We're keen to move things forward and would love to hear from you.\n\nIs there a good time this week to connect?\n\nThanks,\n{recruiter}\nVashistha Consulting Group`},
+   body:`Hi {first},\n\nThank you for taking the time to interview for the {role} role at Emploi, and for your interest in our team.\n\nAfter careful consideration, we've decided not to move forward at this time. This was a difficult decision — you have genuine strengths, and we'd be glad to stay in touch for future roles that fit your profile.\n\nWishing you all the very best,\n{recruiter}\nEmploi`},
+  {k:'followup',name:'Follow-up / nudge',subj:'Following up — {role} role at Emploi',
+   body:`Hi {first},\n\nJust following up on my previous note about the {role} role at Emploi. We're keen to move things forward and would love to hear from you.\n\nIs there a good time this week to connect?\n\nThanks,\n{recruiter}\nEmploi`},
 ];
 let emailCtx=null;
 function fillTpl(str,c){return str
   .replace(/{first}/g,(c.name||'there').split(' ')[0])
   .replace(/{name}/g,c.name||'there')
   .replace(/{role}/g,c.role||'the role')
-  .replace(/{recruiter}/g, state.workspace==='internal'?'VCG Talent Team':state.workspace)
+  .replace(/{recruiter}/g, state.workspace==='internal'?'Emploi Talent Team':state.workspace)
   .replace(/{link}/g,'https://emploi.vashisthagroup.net/screening')
   .replace(/{date}/g,'[date & time]');}
 function emailCand(id){
@@ -899,7 +899,7 @@ el('emailClose').onclick=closeEmail;
 el('emailOverlay').addEventListener('click',e=>{if(e.target===el('emailOverlay'))closeEmail();});
 el('emailSend').onclick=()=>{if(!emailCtx)return;const to=encodeURIComponent(emailCtx.email||'');const s=encodeURIComponent(el('emailSubj').value);const b=encodeURIComponent(el('emailBody').value);window.location.href=`mailto:${to}?subject=${s}&body=${b}`;};
 el('emailCopy').onclick=async()=>{const txt='Subject: '+el('emailSubj').value+'\n\n'+el('emailBody').value;try{await navigator.clipboard.writeText(txt);el('emailMsg').textContent='✓ Copied subject + message to clipboard.';}catch(_){el('emailMsg').textContent='Select the message text to copy.';}};
-function waCand(id){const c=appById(id);if(!c)return;const num=(c.phone||'').replace(/[^0-9]/g,'');if(!num){alert('No phone number on file for this candidate.');return;}const txt=encodeURIComponent(`Hi ${c.name.split(' ')[0]}, this is the VCG talent team regarding your ${c.role} application.`);window.open(`https://wa.me/${num}?text=${txt}`,'_blank');}
+function waCand(id){const c=appById(id);if(!c)return;const num=(c.phone||'').replace(/[^0-9]/g,'');if(!num){alert('No phone number on file for this candidate.');return;}const txt=encodeURIComponent(`Hi ${c.name.split(' ')[0]}, this is the Emploi talent team regarding your ${c.role} application.`);window.open(`https://wa.me/${num}?text=${txt}`,'_blank');}
 function scheduleInterview(id){const c=appById(id);if(!c)return;const round=prompt('Interview round name:','Technical Round '+((c.interviews?.length||0)+1));if(!round)return;const date=prompt('Date & time:','Thu 11 Dec 2026 · 12:00 PM IST');if(!date)return;const who=prompt('Interviewer:','');c.interviews=c.interviews||[];c.interviews.unshift({round,date,who:who||'TBD',status:'Scheduled',verdict:'Pending',scores:[0,0,0,0],strengths:[],improve:[]});c.timeline.unshift([`${round} scheduled`,'just now',`${date}${who?' · '+who:''}.`]);render();}
 function setTab(t){state.tab=t;render();}
 function setFilter(f){state.filter=f;render();}
@@ -916,7 +916,7 @@ el('menuBtn').addEventListener('click',()=>el('sidebar').classList.toggle('open'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeJobModal();closeImport();closeMobileNav();}});
 
 // Workspace switcher (Internal team vs isolated Agency views)
-function initWs(){const s=el('wsSel');s.innerHTML=`<option value="internal">VCG — Internal team</option>`+state.agencies.map(a=>`<option value="${a}">Agency · ${a}</option>`).join('');s.value=state.workspace;
+function initWs(){const s=el('wsSel');s.innerHTML=`<option value="internal">Internal team</option>`+state.agencies.map(a=>`<option value="${a}">Agency · ${a}</option>`).join('');s.value=state.workspace;
   s.onchange=()=>{state.workspace=s.value;state.view='applicants';state.filter='All';state.q='';state.openId=null;state.openJobId=null;if(el('search'))el('search').value='';render();};}
 initWs();
 function isAgency(){return state.workspace!=='internal';}
@@ -1011,7 +1011,7 @@ function resetAgency(){el('agOtp').style.display='none';el('agDemo').innerHTML='
 function showLoginForm(which){
   el('teamForm').style.display=which==='team'?'block':'none';
   el('agencyForm').style.display=which==='agency'?'block':'none';
-  el('loginSub').textContent=which==='agency'?'Applicant Tracking — agency partner sign-in':'Applicant Tracking — VCG internal sign-in';
+  el('loginSub').textContent=which==='agency'?'Applicant Tracking — agency partner sign-in':'Applicant Tracking — Vitae internal sign-in';
   resetTeam();resetAgency();
 }
 el('toAgency').onclick=e=>{e.preventDefault();showLoginForm('agency');};
@@ -1025,7 +1025,7 @@ el('teamForm').addEventListener('submit',e=>{
     enterVitae('internal',email);return;
   }
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showErr('teamErr','Enter a valid work email.');return;}
-  if(!email.toLowerCase().endsWith(AUTH_DOMAIN)){showErr('teamErr','This email isn’t authorized for Vitae. Vitae is VCG-internal — use your '+AUTH_DOMAIN+' address, or contact your admin.');return;}
+  if(!email.toLowerCase().endsWith(AUTH_DOMAIN)){showErr('teamErr','This email isn’t authorized for Vitae. Vitae is internal — use your '+AUTH_DOMAIN+' address, or contact your admin.');return;}
   if(!(f.password.value||'').trim()){showErr('teamErr','Enter your password.');return;}
   pendCode=genCode();el('teamOtp').style.display='block';
   el('teamDemo').innerHTML='Preview: your code is <b>'+pendCode+'</b>. In production this is emailed to '+email+' and never shown here.';
@@ -1040,7 +1040,7 @@ el('agencyForm').addEventListener('submit',e=>{
     enterVitae(pendWs,uid);return;
   }
   const ws=AGENCY_CREDS[uid];
-  if(!ws){showErr('agErr','Unknown agency user ID. Use the ID issued to your agency, or contact your VCG admin.');return;}
+  if(!ws){showErr('agErr','Unknown agency user ID. Use the ID issued to your agency, or contact your admin.');return;}
   if(!(f.password.value||'').trim()){showErr('agErr','Enter your password.');return;}
   pendWs=ws;pendCode=genCode();el('agOtp').style.display='block';
   el('agDemo').innerHTML='Preview: your code is <b>'+pendCode+'</b>. In production this is sent to your registered contact.';

@@ -40,7 +40,7 @@ export default function Home() {
       <section className="glow -mx-4 -mt-8 mb-4 px-4 pb-12 pt-12 text-center sm:-mx-6 sm:px-6">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#23233a] bg-[#12121e] px-4 py-1.5 text-xs font-semibold text-[#9a9ab2]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#6c7cff] pulse-dot" />
-          Vashistha Consulting Group — Agentic AI for Hiring
+          Emploi · Vitae — Agentic AI for Hiring
         </div>
         <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
           Agents everywhere.

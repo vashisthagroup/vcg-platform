@@ -3,9 +3,9 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "VCG Platform — Agentic AI for Hiring",
+  title: "Emploi · Vitae — Agentic AI for Hiring",
   description:
-    "Vitae (Agentic AI ATS), Emploi (Agentic AI job search), and Admin (approvals) — one unified platform by Vashistha Consulting Group.",
+    "Vitae (Agentic AI ATS), Emploi (Agentic AI job search), and Admin (approvals) — one unified platform.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
