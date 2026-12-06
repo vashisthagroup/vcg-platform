@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Apply · Emploi by VCG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#141a35; --navy-2:#1e2748; --navy-ink:#0f1430;
+  --orange:#f5923e; --orange-2:#e8812b; --orange-soft:#fef3e7;
+  --blue:#2f5bea; --blue-soft:#eef2fe;
+  --bg:#ffffff; --bg-soft:#f7f8fb; --bg-soft-2:#f2f4f9;
+  --ink:#121735; --body:#596076; --faint:#8b92a7;
+  --border:#e9ebf2; --border-2:#dfe2ec; --card:#ffffff;
+  --green-bg:#e9f8ef; --green-tx:#1c8a4e; --green-dot:#28b463;
+  --radius:18px; --radius-sm:12px;
+  --shadow-sm:0 1px 2px rgba(18,23,53,.05),0 1px 3px rgba(18,23,53,.04);
+  --shadow:0 12px 34px -14px rgba(18,23,53,.16);
+  --shadow-lg:0 26px 60px -22px rgba(18,23,53,.22);
+  --maxw:1140px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg-soft);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.55}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:.95rem;line-height:1;cursor:pointer;border:1px solid transparent;transition:transform .18s,background .18s,box-shadow .18s,border-color .18s;white-space:nowrap}
+.btn svg{width:16px;height:16px;flex:none}
+.btn-md{border-radius:11px;padding:12px 18px}
+.btn-lg{border-radius:12px;padding:15px 22px;font-size:1rem;width:100%}
+.btn-navy{background:var(--navy);color:#fff;box-shadow:var(--shadow-sm)}
+.btn-navy:hover{background:var(--navy-2);transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn-orange{background:var(--orange);color:#2a1705;box-shadow:0 10px 24px -10px rgba(245,146,62,.6)}
+.btn-orange:hover{background:var(--orange-2);transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--navy);border-color:var(--border-2)}
+.btn-outline:hover{background:var(--bg-soft);border-color:#cfd4e2}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:70px;gap:20px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-badge{height:40px;width:40px;border-radius:11px;background:var(--navy);display:grid;place-items:center;color:#fff;font-weight:800;font-size:.82rem;box-shadow:var(--shadow-sm)}
+.brand-txt{font-weight:800;font-size:1.18rem;letter-spacing:-.01em}
+.brand-txt .o{color:var(--orange)}
+.brand-sub{border-left:1px solid var(--border-2);margin-left:4px;padding-left:12px;line-height:1.15}
+.brand-sub b{display:block;font-size:.84rem;font-weight:700}
+.brand-sub span{display:block;font-size:.72rem;color:var(--faint)}
+.back{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:.9rem;color:var(--body)}
+.back:hover{color:var(--ink)}
+.jobhero{background:linear-gradient(135deg,#0f1430 0%,#1b2347 55%,#141a35 100%);color:#fff;position:relative;overflow:hidden}
+.jobhero::before{content:"";position:absolute;inset:0;opacity:.6;background:radial-gradient(60% 120% at 12% 0%,rgba(245,146,62,.28),transparent 55%),radial-gradient(50% 120% at 100% 100%,rgba(47,91,234,.4),transparent 55%)}
+.jobhero .wrap{position:relative;padding:46px 24px 120px}
+.jh-top{display:flex;align-items:flex-start;gap:18px}
+.jh-icon{height:58px;width:58px;border-radius:15px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.jh-icon svg{width:28px;height:28px}
+.jh-top h1{font-size:clamp(1.9rem,4.5vw,2.8rem);font-weight:800;letter-spacing:-.02em;line-height:1.08}
+.jh-meta-line{margin-top:8px;color:rgba(255,255,255,.72);font-size:.95rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:.85rem;font-weight:600;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff}
+.chip svg{width:15px;height:15px;opacity:.85}
+.chip.hl{background:var(--orange);border-color:var(--orange);color:#2a1705}
+.layout{display:grid;grid-template-columns:1fr 380px;gap:26px;margin-top:-84px;padding-bottom:80px;position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:28px}
+.card + .card{margin-top:22px}
+.card h2{display:flex;align-items:center;gap:10px;font-size:1.25rem;font-weight:800;color:var(--navy-ink)}
+.card h2 .hi{height:34px;width:34px;border-radius:10px;background:var(--orange-soft);color:var(--orange-2);display:grid;place-items:center;flex:none}
+.card h2 .hi svg{width:18px;height:18px}
+.skills{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.skill{font-size:.82rem;font-weight:600;padding:8px 13px;border-radius:9px;background:var(--orange-soft);color:var(--orange-2);border:1px solid #f7e2cb}
+.prose{color:var(--body);font-size:.98rem}
+.prose p{margin-top:14px}
+.prose h3{font-size:.95rem;font-weight:700;color:var(--navy);margin-top:24px;text-transform:uppercase;letter-spacing:.04em}
+.prose ul{list-style:none;margin-top:12px;display:grid;gap:10px}
+.prose li{position:relative;padding-left:24px}
+.prose li::before{content:"";position:absolute;left:4px;top:9px;width:7px;height:7px;border-radius:999px;background:var(--orange);box-shadow:0 0 0 3px var(--orange-soft)}
+.prose li b{color:var(--ink);font-weight:700}
+.openroles{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.openroles span{font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:9px;background:var(--bg-soft);border:1px solid var(--border);color:var(--ink)}
+.aside{position:sticky;top:90px;align-self:start}
+.apply-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.apply-card .bar{height:4px;background:linear-gradient(90deg,var(--orange),#ffcd96)}
+.apply-card .inner{padding:24px}
+.apply-card h3{font-size:1.15rem;font-weight:800;color:var(--navy-ink)}
+.apply-card .meta{color:var(--faint);font-size:.88rem;margin-top:3px}
+.hint{text-align:center;font-size:.8rem;color:var(--faint);margin-top:12px}
+.apply-rows{margin-top:20px;padding-top:18px;border-top:1px solid var(--border);display:grid;gap:12px}
+.arow{display:flex;align-items:center;gap:10px;color:var(--body);font-size:.9rem}
+.arow svg{width:16px;height:16px;color:var(--orange);flex:none}
+.arow b{color:var(--ink);font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(15,20,48,.55);backdrop-filter:blur(4px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);width:100%;max-width:620px;overflow:hidden;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{padding:24px 28px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.modal-head h2{font-size:1.3rem;font-weight:800;color:var(--navy-ink)}
+.modal-head p{color:var(--body);font-size:.9rem;margin-top:3px}
+.x{background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;height:38px;width:38px;display:grid;place-items:center;cursor:pointer;color:var(--body);flex:none}
+.x:hover{background:var(--bg-soft-2)}
+form{padding:24px 28px 28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-top:16px}
+.field:first-child{margin-top:0}
+.field label{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin-bottom:7px}
+.field label .req{color:var(--orange-2)}
+.field input,.field select,.field textarea{width:100%;font-family:inherit;font-size:.95rem;color:var(--ink);background:var(--bg-soft);border:1px solid var(--border-2);border-radius:11px;padding:12px 14px;transition:.15s}
+.field input[type=file]{padding:10px 14px;font-size:.9rem;cursor:pointer}
+.field input[type=file]::file-selector-button{font-family:inherit;font-weight:600;font-size:.84rem;margin-right:12px;padding:8px 14px;border-radius:8px;border:1px solid var(--border-2);background:#fff;color:var(--navy);cursor:pointer}
+.field input[type=file]::file-selector-button:hover{background:var(--bg-soft-2)}
+.field textarea{resize:vertical;min-height:92px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px var(--orange-soft)}
+.field .help{font-size:.78rem;color:var(--faint);margin-top:6px}
+.form-actions{margin-top:24px;display:flex;gap:12px}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:.84rem;color:var(--body)}
+.consent input{margin-top:3px;width:16px;height:16px;accent-color:var(--orange)}
+.screen-head{margin-bottom:22px}
+.screen-pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:var(--orange-soft);color:var(--orange-2);margin-bottom:12px}
+.screen-head h2{font-size:1.35rem;font-weight:800;color:var(--ink)}
+.screen-head p{color:var(--body);font-size:.92rem;margin-top:6px;line-height:1.55}
+#screenQs .field{margin-bottom:16px}
+.success{padding:48px 32px;text-align:center}
+.success .ok{height:66px;width:66px;border-radius:999px;background:var(--green-bg);color:var(--green-tx);display:grid;place-items:center;margin:0 auto}
+.success .ok svg{width:32px;height:32px}
+.success h2{font-size:1.5rem;font-weight:800;margin-top:20px;color:var(--navy-ink)}
+.success p{color:var(--body);margin-top:10px;max-width:40ch;margin-inline:auto}
+.note{margin-top:16px;font-size:.82rem;color:var(--faint);background:var(--bg-soft);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.note code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--blue)}
+footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
+.foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--faint);font-size:.84rem}
+@media (max-width:900px){.layout{grid-template-columns:1fr;margin-top:-72px}.aside{position:static;order:-1}.brand-sub{display:none}}
+@media (max-width:560px){.wrap{padding:0 18px}.grid2{grid-template-columns:1fr}.jobhero .wrap{padding:34px 18px 104px}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <span class="brand-badge">VCG</span>
+      <span class="brand-txt">Emploi<span class="o">.</span></span>
+      <span class="brand-sub"><b>Vashistha Consulting Group</b><span>Job Application</span></span>
+    </div>
+    <a href="/emploi" class="back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      All roles
+    </a>
+  </div>
+</header>
+
+<section class="jobhero">
+  <div class="wrap">
+    <div class="jh-top">
+      <div class="jh-icon" id="jhIcon"></div>
+      <div>
+        <h1 id="jobTitle">AI Engineer</h1>
+        <div class="jh-meta-line" id="jhMeta"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="layout">
+    <div class="main">
+      <div class="card">
+        <h2><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg></span>Skills</h2>
+        <div class="skills" id="skills"></div>
+      </div>
+      <div class="card">
+        <h2><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></svg></span>About the role</h2>
+        <div class="prose" id="about"></div>
+      </div>
+    </div>
+
+    <aside class="aside">
+      <div class="apply-card">
+        <div class="bar"></div>
+        <div class="inner">
+          <h3 id="asideRole">AI Engineer</h3>
+          <div class="meta" id="asideMeta">Vashistha Consulting Group</div>
+          <button class="btn btn-lg btn-orange" style="margin-top:18px" id="openApply">
+            Apply now
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <p class="hint">Takes ~2 minutes · AI-led short interview follows</p>
+          <div class="apply-rows" id="asideRows"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="modal" id="modal">
+    <div id="formStage">
+      <div class="modal-head">
+        <div>
+          <h2 id="formTitle">Apply — AI Engineer</h2>
+          <p>Tell us about yourself. All fields marked <span style="color:var(--orange-2)">*</span> are required.</p>
+        </div>
+        <button class="x" id="closeApply" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="applyForm" novalidate>
+        <div class="grid2">
+          <div class="field"><label>Full name <span class="req">*</span></label><input name="name" required placeholder="Jane Doe" /></div>
+          <div class="field"><label>Email <span class="req">*</span></label><input name="email" type="email" required placeholder="jane@email.com" /></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Phone / WhatsApp</label><input name="phone" placeholder="+1 555 000 1234" /></div>
+          <div class="field"><label>Location / Country <span class="req">*</span></label><input name="location" required placeholder="Bengaluru, India" /></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Role applying for <span class="req">*</span></label>
+            <select name="role" id="roleSelect" required></select>
+          </div>
+          <div class="field"><label>Years of experience <span class="req">*</span></label>
+            <select name="experience" required>
+              <option value="">Select…</option>
+              <option>0–2 years</option><option>2–4 years</option><option>4–7 years</option><option>7–10 years</option><option>10+ years</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>LinkedIn profile</label><input name="linkedin" placeholder="linkedin.com/in/…" /></div>
+          <div class="field"><label>Resume (PDF/DOC) <span class="req">*</span></label><input name="resume" type="file" accept=".pdf,.doc,.docx,.rtf,.txt" required /><div class="help" id="resumeHelp">Upload your resume — we'll auto-fill your details. Stored in VCG Google Drive. Max ~5&nbsp;MB.</div></div>
+        </div>
+        <div class="field"><label>Why are you a great fit?</label><textarea name="message" placeholder="A few lines on your most relevant experience…"></textarea></div>
+        <label class="consent"><input type="checkbox" name="consent" required /><span>I consent to VCG storing my details for recruitment. Candidate data is handled confidentially.</span></label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-md btn-outline" id="cancelApply">Cancel</button>
+          <button type="submit" class="btn btn-md btn-navy" id="submitBtn" style="flex:1">
+            Submit application
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+    <div id="screenStage" style="display:none">
+      <div class="screen-head">
+        <span class="screen-pill">Step 2 of 2 · Screening</span>
+        <h2 id="screenTitle">A few quick screening questions</h2>
+        <p>Your application is saved. Please complete this short role-specific screening — it's the next step before our team reviews you.</p>
+      </div>
+      <form id="screenForm" novalidate>
+        <div id="screenQs"></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-md btn-outline" id="screenLater">Finish later</button>
+          <button type="submit" class="btn btn-md btn-navy" id="screenSubmit" style="flex:1">
+            Submit screening
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+    <div id="successStage" style="display:none">
+      <div class="success">
+        <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h2>Application received</h2>
+        <p id="successMsg"></p>
+        <div class="note">Preview mode: saved to your browser only. In production, <code>/api/careers-apply</code> uploads your resume to <b>Google Drive</b>, appends a row to <b>Google Sheets</b>, and creates the applicant in <b>Vitae</b> for tracking.</div>
+        <button class="btn btn-md btn-navy" style="margin-top:20px" onclick="location.href='/emploi'">Back to all roles</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>© 2026 Vashistha Consulting Group · Candidate data is handled confidentially.</span>
+    <span>Open globally · Remote-first</span>
+  </div>
+</footer>
+
+<script src="/emploi/jobs-data.js"></script>
+<script>
+// ---------- Per-role job data ----------
+const IC = {
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/></svg>',
+  brain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 13h4M12 18h6a2 2 0 0 1 2 2v1M12 8h8M16 8V5a2 2 0 0 1 2-2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>',
+  gov:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7M14 18v-7M18 18v-7M6 18v-7M3 22h18M11.12 2.2a2 2 0 0 1 1.76 0l7.87 3.85c.47.23.3.95-.23.95H3.48c-.53 0-.7-.72-.22-.95z"/></svg>',
+  scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>',
+  wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+  clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12l2 2 4-4"/></svg>',
+  heartshake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 14.4C21 12.8 22 11.5 22 9.5a5.5 5.5 0 0 0-9.6-3.7.6.6 0 0 1-.8 0A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.5 5.4a2 2 0 0 0 2.9.1"/><path d="m13 12-2 2 2.8 2.8a2.1 2.1 0 0 0 3-3"/></svg>',
+};
+// Standard AI-training task set for specialist (non-engineering) domains
+const specialistDo = [
+  '<b>Review domain data</b> — assess real-world materials in your field for accuracy and context.',
+  '<b>Evaluate AI outputs</b> — judge model responses against professional standards and flag errors.',
+  '<b>Teach sound judgment</b> — write expert rationales that help models reason like a specialist.',
+];
+function specialistLook(field){return [
+  `Proven, hands-on professional experience in ${field}.`,
+  'Comfortable working fully remote, on flexible hours.',
+  'Strong written communication and attention to detail.',
+];}
+const specialistPerks = [
+  'Flexible, fully remote contract — part-time or full-time.',
+  'Competitive hourly / project-based pay.',
+  'Work that directly shapes frontier AI.',
+];
+
+const JOBS = {
+  'AI Engineer':{icon:'brain',drive:'Sat, 19 Dec 2026',openings:'20–40 / month',location:'Remote · Global',
+    chips:[['pin','Remote · Global'],['cal','Full / Part-time',1],['clock','Contract, flexible'],['users','I → Architect']],
+    skills:['AI/ML','LLMs','GenAI','Agentic AI','RAG systems','Multi-agent orchestration','Tool-calling','Prompt design','Evals & reliability','Python','Production deployment'],
+    summary:"Build production-grade agentic AI that runs complex enterprise workflows for Fortune 500 clients across retail, CPG, manufacturing, automotive and life sciences. You'll own a complete slice of a client engagement — designing agent workflows, building eval harnesses, deploying to production, and standing behind the results.",
+    doLabel:"What you'll do",do:[
+      '<b>Design agentic workflows</b> — own agent topology, tool design, orchestration and control flow.',
+      '<b>Build production systems</b> — ship reliable, well-tested agentic code that runs in Fortune 500 environments.',
+      '<b>Own evals</b> — build eval harnesses and verification rubrics that hold your workstream to a high reliability bar.',
+      '<b>Run client sessions</b> — lead technical discussions with client engineers and product owners.'],
+    look:['Hands-on experience with AI/ML, LLMs, GenAI, Agentic AI and RAG systems.','Real agents running in production, with evals and reliability built in.','Production experience — not POCs.','Strong Python and solid engineering practice: testing, review, deployment, monitoring.'],
+    perks:['Competitive Fixed + Variable compensation, plus ESOPs.','Fully remote, flexible hours — part-time or full-time.','Levels from AI Engineer I to AI Architect.']},
+
+  'Senior Recruiter (IC)':{icon:'users',drive:'Rolling',openings:'Ongoing',location:'Bengaluru · WFO',
+    chips:[['pin','Bengaluru · Work from office'],['cal','Full-time',1],['clock','In-house IC'],['users','Product & Strategy']],
+    skills:['Full-cycle recruiting','Talent mapping','Compensation benchmarking','Stakeholder management','Startup hiring','Hiring strategy'],
+    summary:'Own hiring end-to-end and partner directly with Business Heads and the HRBP across IT and Non-IT roles. You will shape how VCG finds and hires exceptional talent for Product, Strategy, Engineering and B2B Operations.',
+    doLabel:"What you'll do",do:[
+      'Hire for Product, Strategy, Engineering and B2B Operations roles.',
+      'Build talent maps and compensation benchmarks for niche roles.',
+      'Create and present hiring strategy decks to leadership.',
+      'Build pipelines for new and experimental roles where talent is scarce.'],
+    look:['In-house recruiting experience at a Series B or later startup.','Strong Product & Strategy and startup hiring track record.','Confidence to work independently with senior leaders.'],
+    perks:['Competitive compensation + ESOPs.','Work directly with senior leadership.','High-ownership individual-contributor role.']},
+
+  'Senior HR Business Partner':{icon:'heartshake',drive:'Rolling',openings:'1',location:'Bengaluru',
+    chips:[['pin','Bengaluru'],['cal','Full-time',1],['clock','5–8 yrs experience'],['users','People & Culture']],
+    skills:['HRBP','Workforce planning','Performance management','Talent','Manager coaching','Employee relations','Culture'],
+    summary:'Partner with leadership and own the people agenda end-to-end — from workforce planning and performance to talent, manager coaching, employee relations and culture.',
+    doLabel:"What you'll own",do:[
+      'Workforce planning, performance and talent.',
+      'Manager coaching and leadership partnership.',
+      'Employee relations and culture.'],
+    look:['5–8 years in HR with strong HRBP ownership.','MBA/PGDM in HR preferred.','Experience partnering with senior leaders in a fast-paced environment.'],
+    perks:['Competitive compensation + ESOPs.','A seat at the leadership table.','Shape culture at a scaling company.']},
+
+  'Intelligence & Military':{icon:'shield',drive:'Rolling',openings:'2 specialist roles',location:'UK · EU · South Korea',
+    chips:[['pin','UK · EU · South Korea'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
+    skills:['Intelligence & Surveillance','Military Operations','OSINT','Threat assessment','Reconnaissance','Field expertise'],
+    summary:'Bring your real-world intelligence and military expertise to help train next-generation AI systems. Fully remote, flexible specialist contracts where your field judgment is irreplaceable.',
+    openRoles:['Intelligence & Surveillance Expert','Military Operations Expert'],
+    doLabel:"What you'll do",do:specialistDo,look:specialistLook('intelligence, surveillance or military operations'),perks:specialistPerks},
+
+  'Medical & Healthcare':{icon:'heart',drive:'Rolling',openings:'3 specialist roles',location:'Global · Coder: US',
+    chips:[['pin','Global · Inpatient Coder: US'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
+    skills:['Oncology','OB/GYN','Inpatient coding','Clinical judgment','Medical records','Guidelines'],
+    summary:'Lend your clinical expertise to train and evaluate medical AI. Remote, flexible specialist contracts for experienced, licensed healthcare professionals.',
+    openRoles:['Oncologist','OB/GYN Physician','Inpatient Coder (US)'],
+    doLabel:"What you'll do",do:specialistDo,look:['Board-certified / licensed in your specialty.','Active clinical or coding experience.','Comfortable working remotely on flexible hours.'],perks:specialistPerks},
+
+  'Government & Public Sector':{icon:'gov',drive:'Rolling',openings:'6 specialist roles',location:'United States',
+    chips:[['pin','United States'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
+    skills:['Federal & State govt','Procurement','Budget analysis','Program analysis','Auditing','EEO'],
+    summary:'Apply your public-sector expertise to train AI on how US federal and state government really works — procurement, budgeting, program analysis, auditing and more.',
+    openRoles:['Government Expert (Federal & State)','Federal Procurement Specialist','Program Analyst','Federal Budget Analyst','Federal Government Auditor','State HR & EEO Specialist'],
+    doLabel:"What you'll do",do:specialistDo,look:specialistLook('US federal or state government, procurement, budgeting or auditing'),perks:specialistPerks},
+
+  'Legal':{icon:'scale',drive:'Rolling',openings:'3 specialist roles',location:'US · CA · UK · FR · DE · CH',
+    chips:[['pin','US · Canada · UK · France · Germany · Switzerland'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
+    skills:['Law','General counsel','Transactional','Contracts','Compliance','Legal drafting'],
+    summary:'Put your legal expertise to work training AI on real-world legal reasoning — across jurisdictions, from transactional work to general counsel judgment.',
+    openRoles:['Lawyer','General Counsel','Transactional Attorney'],
+    doLabel:"What you'll do",do:specialistDo,look:specialistLook('legal practice (licensed attorney / counsel)'),perks:specialistPerks},
+
+  'Engineering, Field & Trades':{icon:'wrench',drive:'Rolling',openings:'4 specialist roles',location:'Global',
+    chips:[['pin','Global'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
+    skills:['CAM (Autodesk Fusion)','5-Axis & Mill-Turn','Field service','Machining','Construction ops','Industrial quoting'],
+    summary:'Bring hands-on engineering, field and trades expertise to train AI on how real-world manufacturing, machining and field operations actually get done.',
+    openRoles:['5-Axis & Mill-Turn CAM Expert (Autodesk Fusion)','Senior Field Service Technician','Senior Machinist / Construction & Field Ops Lead','Industrial Parts & Quoting Specialist'],
+    doLabel:"What you'll do",do:specialistDo,look:specialistLook('CAM / machining, field service or industrial operations'),perks:specialistPerks},
+
+  'Claims & Inspection':{icon:'clip',drive:'Rolling',openings:'10 specialist roles',location:'Global',
+    chips:[['pin','Global'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
+    skills:['Insurance claims','Property inspection','Vehicle damage','Cargo claims','Restoration','Fleet safety'],
+    summary:'Use your claims, inspection and insurance expertise to train AI on real-world damage assessment, claims examination and field inspection.',
+    openRoles:['Insurance Claims Expert','Property Claims & Disaster Inspector','Property Damage & Restoration Expert','Vehicle Damage Expert','Vehicle & Equipment Auction Inspector','Cargo & Parcel Claims Examiner','Loading Supervisor & Cargo Inspector','Specialty Inspection Expert','Parking Compliance Specialist','Fleet Safety / Dashcam Reviewer'],
+    doLabel:"What you'll do",do:specialistDo,look:specialistLook('insurance claims, property/vehicle inspection or restoration'),perks:specialistPerks},
+};
+const ROLE_ORDER = Object.keys(JOBS);
+
+// ---------- Screening forms (required next step for these roles) ----------
+const SCREENING = {
+  'AI Engineer':[
+    {q:'How many years have you built and shipped LLM / agentic systems to production?',type:'select',opts:['Less than 1 year','1–2 years','2–4 years','4+ years']},
+    {q:'Describe one agentic or RAG system you shipped — your role, the stack, and how you evaluated it.',type:'textarea'},
+    {q:'How would you rate your Python level?',type:'select',opts:['Basic','Intermediate','Advanced','Expert']},
+    {q:'Are you comfortable with a fully remote, flexible contract engagement?',type:'select',opts:['Yes','No','Depends on terms']},
+  ],
+  'Senior Recruiter (IC)':[
+    {q:'How many years of in-house (not agency) recruiting do you have?',type:'select',opts:['Less than 2 years','2–4 years','4–7 years','7+ years']},
+    {q:'Walk us through one hard Product or Strategy role you closed end-to-end.',type:'textarea'},
+    {q:'Have you built talent maps and compensation benchmarks before?',type:'select',opts:['Yes, regularly','Occasionally','No']},
+    {q:'Which stage of company have you hired for most recently?',type:'select',opts:['Seed / Series A','Series B–C','Growth / Late stage','Enterprise']},
+  ],
+  'Senior HR Business Partner':[
+    {q:'How many years in a dedicated HRBP role?',type:'select',opts:['Less than 3 years','3–5 years','5–8 years','8+ years']},
+    {q:'Describe a time you coached a manager through a difficult people situation.',type:'textarea'},
+    {q:'Highest HR qualification?',type:'select',opts:['MBA/PGDM (HR)','PG Diploma','HR Certification','Other']},
+  ],
+  'Developer (Python · UniVerse · UniBasic)':[
+    {q:'Years of hands-on experience with Python?',type:'select',opts:['Less than 2 years','2–4 years','4–6 years','6–8 years','8+ years']},
+    {q:'Experience with UniVerse / UniBasic (multivalue databases)?',type:'select',opts:['Strong production experience','Some exposure','Willing to learn','None']},
+    {q:'Are you willing to work from Bengaluru?',type:'select',opts:["Yes, I'm already in Bengaluru",'Yes, willing to relocate','No']},
+    {q:'Briefly describe a system you built with Python (and UniVerse/UniBasic, if any).',type:'textarea'},
+  ],
+};
+
+// ---------- Resolve role from ?role= ----------
+const params = new URLSearchParams(location.search);
+let roleKey = params.get('role') ? decodeURIComponent(params.get('role')) : 'AI Engineer';
+if (!JOBS[roleKey]) {
+  // Look the role up in the full VCG catalog (Micro1 + Nablon)
+  const cat = (window.VCG_JOBS||[]).find(j => j.title === roleKey);
+  if (cat) {
+    const pay = cat.payLo!=null ? ('$'+cat.payLo+'–$'+cat.payHi+'/hour') : 'Competitive';
+    const wm = /hybrid/i.test(cat.location||'') ? 'Hybrid' : (/remote|anywhere|global/i.test(cat.location||'') ? 'Remote' : 'On-site');
+    JOBS[roleKey] = {icon:'brain', drive:'Rolling', openings:String(cat.openings), location:cat.location||'Remote · Global',
+      chips:[['pin',cat.location||'Remote · Global'],['cal',cat.payLo!=null?'Contract, flexible':'Full-time',1],['clock',wm],['users',cat.category]],
+      skills:(cat.skills&&cat.skills.length)?cat.skills:[cat.category],
+      summary:`Join VCG's ${cat.category} team as ${roleKey}. ${cat.payLo!=null?('Flexible, remote-friendly engagement paying '+pay+'.'):'A full-time role on our team.'} Bring your real-world expertise to help build and evaluate next-generation AI.`,
+      doLabel:"What you'll do", do:specialistDo, look:specialistLook(cat.category.toLowerCase()), perks:[`Pay: ${pay}.`, 'Flexible, remote-friendly engagement.', 'Work that shapes frontier AI.']};
+  } else {
+    JOBS[roleKey] = {icon:'brain',drive:'Rolling',openings:'Open',location:'Remote · Global',
+      chips:[['pin','Remote · Global'],['cal','Contract, flexible',1],['clock','Flexible hours'],['users','Specialist']],
+      skills:['Real-world expertise','Remote-ready','Flexible'],
+      summary:`Bring your expertise in ${roleKey} to help train next-generation AI systems — fully remote, flexible contract.`,
+      doLabel:"What you'll do",do:specialistDo,look:specialistLook(roleKey),perks:specialistPerks};
+  }
+}
+
+// ---------- Render job ----------
+const el = id => document.getElementById(id);
+function render(){
+  const j = JOBS[roleKey];
+  el('jhIcon').innerHTML = IC[j.icon] || IC.brain;
+  el('jobTitle').textContent = roleKey;
+  el('jhMeta').innerHTML = `<span>Vashistha Consulting Group</span>`;
+  el('chips').innerHTML = j.chips.map(c=>`<span class="chip${c[2]?' hl':''}">${IC[c[0]]}${c[1]}</span>`).join('');
+  el('skills').innerHTML = j.skills.map(s=>`<span class="skill">${s}</span>`).join('');
+  let about = `<p>${j.summary}</p>`;
+  if(j.openRoles) about += `<h3>Open specialist roles</h3><div class="openroles">${j.openRoles.map(r=>`<span>${r}</span>`).join('')}</div>`;
+  about += `<h3>${j.doLabel}</h3><ul>${j.do.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  about += `<h3>What we're looking for</h3><ul>${j.look.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  if(j.perks) about += `<h3>What you'll get</h3><ul>${j.perks.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  el('about').innerHTML = about;
+  el('asideRole').textContent = roleKey;
+  el('asideMeta').textContent = `Vashistha Consulting Group · ${j.openings}`;
+  el('asideRows').innerHTML = [
+    ['users','Openings', j.openings],
+    ['pin','Location', j.location],
+  ].map(r=>`<div class="arow">${IC[r[0]]}<span>${r[1]}&nbsp;<b>${r[2]}</b></span></div>`).join('');
+  el('formTitle').textContent = 'Apply — ' + roleKey;
+  // role select
+  const sel = el('roleSelect');
+  const roles = ROLE_ORDER.includes(roleKey) ? ROLE_ORDER : [roleKey, ...ROLE_ORDER];
+  sel.innerHTML = roles.map(r=>`<option ${r===roleKey?'selected':''}>${r}</option>`).join('') + '<option>Other</option>';
+}
+render();
+
+// ---------- Modal ----------
+const overlay = el('overlay');
+function openModal(){ overlay.classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(){ overlay.classList.remove('open'); document.body.style.overflow=''; }
+el('openApply').addEventListener('click', openModal);
+el('closeApply').addEventListener('click', closeModal);
+el('cancelApply').addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ---------- Submit ----------
+const form = el('applyForm');
+function fileToBase64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(file);});}
+
+// Resume parse — auto-fill name / email / phone from the uploaded resume
+const resumeInput = form.querySelector('input[name="resume"]');
+resumeInput.addEventListener('change', async () => {
+  const file = resumeInput.files[0]; const help = el('resumeHelp'); if(!file) return;
+  let text=''; try { text = await file.text(); } catch(_){}
+  const email = (text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)||[])[0];
+  const phone = (text.match(/(\+?\d[\d ()\-]{8,}\d)/)||[])[0];
+  const setIf = (name,val)=>{ const i=form.querySelector(`[name="${name}"]`); if(i && !i.value && val) i.value = val.trim(); };
+  if(email) setIf('email', email);
+  if(phone) setIf('phone', phone);
+  const base = file.name.replace(/\.[^.]+$/,'').replace(/[_\-]+/g,' ').replace(/\b(resume|cv|final|updated|new)\b/gi,'').trim();
+  if(base.length>2 && /^[A-Za-z ]+$/.test(base)) setIf('name', base.replace(/\b\w/g,c=>c.toUpperCase()));
+  const got = [email&&'email', phone&&'phone'].filter(Boolean);
+  if(help) help.innerHTML = `✓ <b>${file.name}</b> attached${got.length?` — ${got.join(' & ')} auto-filled from your resume`:''}. Please review before submitting.`;
+});
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let pendingApp = null;
+
+function finishApply(data){
+  // store (strip the heavy base64 before persisting)
+  try { const key='vcg_applications'; const all=JSON.parse(localStorage.getItem(key)||'[]'); const {resumeBase64,...meta}=data; all.push(meta); localStorage.setItem(key,JSON.stringify(all)); } catch(_){}
+  el('formStage').style.display='none';
+  el('screenStage').style.display='none';
+  el('successStage').style.display='block';
+  const done = data.screeningDone;
+  el('successMsg').innerHTML = `Thanks, ${esc((data.name||'there').split(' ')[0])} — your application for <b>${esc(data.role)}</b> is in${done?', and your screening answers are recorded':''}. A confirmation email is on its way to <b>${esc(data.email||'your inbox')}</b>.<br><br>Log in to <b>Emploi</b> any time to track your status stage by stage — Applied → Screening → Assessment → R1/R2/R3 → Offer → Joined, just like Naukri.`;
+}
+
+function showScreening(data){
+  const qs = SCREENING[data.role] || [];
+  el('screenTitle').textContent = 'Screening — ' + data.role;
+  el('screenQs').innerHTML = qs.map((item,i)=>{
+    const field = item.type==='textarea'
+      ? `<textarea name="q${i}" placeholder="Your answer…"></textarea>`
+      : `<select name="q${i}" required><option value="">Select…</option>${item.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+    return `<div class="field"><label>${esc(item.q)} ${item.type==='textarea'?'':'<span class="req">*</span>'}</label>${field}</div>`;
+  }).join('');
+  el('formStage').style.display='none';
+  el('successStage').style.display='none';
+  el('screenStage').style.display='block';
+  document.querySelector('.modal-body')?.scrollTo?.(0,0);
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!form.reportValidity()) return;
+  const fd = new FormData(form);
+  const data = Object.fromEntries([...fd.entries()].filter(([k]) => k !== 'resume'));
+  data.submittedAt = new Date().toISOString();
+  const file = form.querySelector('input[name="resume"]').files[0];
+  if (file && file.size > 5*1024*1024){ alert('Resume must be under 5 MB.'); return; }
+  const btn = el('submitBtn'); btn.disabled = true; btn.textContent = 'Submitting…';
+  if (file){ data.resumeFileName = file.name; data.resumeType = file.type; data.resumeBase64 = await fileToBase64(file); }
+  await new Promise(r=>setTimeout(r,500));
+  btn.disabled = false; btn.innerHTML = 'Submit application <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+  // If this role has a screening form, make it the required next step.
+  if (SCREENING[data.role]) { data.stageIdx = 1; pendingApp = data; showScreening(data); }
+  else { data.stageIdx = 1; finishApply(data); }
+});
+
+// Screening submit
+el('screenForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!el('screenForm').reportValidity()) return;
+  const sfd = new FormData(el('screenForm'));
+  const qs = SCREENING[pendingApp.role] || [];
+  pendingApp.screening = qs.map((item,i)=>({ q:item.q, a:sfd.get('q'+i)||'' }));
+  pendingApp.screeningDone = true;
+  pendingApp.stageIdx = 2; // Screening done → Assessment is next
+  finishApply(pendingApp);
+});
+el('screenLater').addEventListener('click', () => { if(pendingApp) finishApply(pendingApp); });
+</script>
+</body>
+</html>
