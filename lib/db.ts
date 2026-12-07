@@ -57,6 +57,12 @@ export interface DataBackend {
     list(): Promise<User[]>;
     byEmail(email: string): Promise<User | undefined>;
     add(user: User): Promise<void>;
+    // Password-reset (forgot password) support. Optional so backends that
+    // don't implement it simply disable the feature.
+    setReset?(email: string, codeHash: string, expiresAt: number): Promise<boolean>;
+    getReset?(email: string): Promise<{ codeHash: string; expiresAt: number; attempts: number } | null>;
+    bumpResetAttempts?(email: string): Promise<void>;
+    resetPassword?(email: string, passwordHash: string): Promise<void>;
   };
   audit: {
     list(): Promise<AuditEvent[]>;
@@ -81,6 +87,8 @@ class MemoryStore {
   users: User[] = [...seedUsers];
   audit: AuditEvent[] = [];
   agentRuns: AgentRun[] = [];
+  // Transient password-reset codes, keyed by email.
+  resets: Record<string, { codeHash: string; expiresAt: number; attempts: number }> = {};
 
   // Core admin accounts always exist with the admin role — created if missing,
   // promoted if the person self-signed-up first (keeping their password).
@@ -116,6 +124,7 @@ class MemoryStore {
           users: this.users,
           audit: this.audit,
           agentRuns: this.agentRuns,
+          resets: this.resets,
         }),
       );
     } catch {
@@ -135,6 +144,7 @@ class MemoryStore {
       if (Array.isArray(d.users)) this.users = d.users;
       if (Array.isArray(d.audit)) this.audit = d.audit;
       if (Array.isArray(d.agentRuns)) this.agentRuns = d.agentRuns;
+      if (d.resets && typeof d.resets === 'object') this.resets = d.resets;
     } catch {
       /* non-fatal */
     }
@@ -229,6 +239,29 @@ class MemoryBackend implements DataBackend {
     byEmail: async (email: string): Promise<User | undefined> => getStore().users.find((u) => u.email === email),
     add: async (user: User): Promise<void> => {
       getStore().users.push(user);
+      this.persist();
+    },
+    setReset: async (email: string, codeHash: string, expiresAt: number): Promise<boolean> => {
+      const s = getStore();
+      const u = s.users.find((x) => x.email === email);
+      if (!u) return false;
+      s.resets[email] = { codeHash, expiresAt, attempts: 0 };
+      this.persist();
+      return true;
+    },
+    getReset: async (email: string) => getStore().resets[email] ?? null,
+    bumpResetAttempts: async (email: string): Promise<void> => {
+      const s = getStore();
+      if (s.resets[email]) {
+        s.resets[email].attempts += 1;
+        this.persist();
+      }
+    },
+    resetPassword: async (email: string, passwordHash: string): Promise<void> => {
+      const s = getStore();
+      const u = s.users.find((x) => x.email === email);
+      if (u) u.password = passwordHash;
+      delete s.resets[email];
       this.persist();
     },
   };

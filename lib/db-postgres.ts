@@ -165,6 +165,9 @@ create table if not exists users (
   role text not null default 'candidate',
   password text,
   avatar_url text,
+  reset_code text,
+  reset_expires bigint,
+  reset_attempts integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -238,6 +241,9 @@ alter table users add column if not exists name text not null default '';
 alter table users add column if not exists role text not null default 'candidate';
 alter table users add column if not exists password text;
 alter table users add column if not exists avatar_url text;
+alter table users add column if not exists reset_code text;
+alter table users add column if not exists reset_expires bigint;
+alter table users add column if not exists reset_attempts integer not null default 0;
 alter table users add column if not exists created_at timestamptz default now();
 alter table users add column if not exists updated_at timestamptz default now();
 `;
@@ -512,6 +518,35 @@ class PostgresBackend implements DataBackend {
       await getPool().query(
         `insert into users (id, email, name, role, password) values ($1,$2,$3,$4,$5) on conflict (email) do nothing`,
         [user.id, user.email, user.name, user.role, user.password || null],
+      );
+    },
+    setReset: async (email: string, codeHash: string, expiresAt: number): Promise<boolean> => {
+      await ensureSchema();
+      const { rowCount } = await getPool().query(
+        `update users set reset_code=$2, reset_expires=$3, reset_attempts=0, updated_at=now() where email=$1`,
+        [email, codeHash, expiresAt],
+      );
+      return (rowCount ?? 0) > 0;
+    },
+    getReset: async (email: string) => {
+      await ensureSchema();
+      const { rows } = await getPool().query(
+        `select reset_code, reset_expires, reset_attempts from users where email=$1`,
+        [email],
+      );
+      const r = rows[0];
+      if (!r || !r.reset_code || r.reset_expires == null) return null;
+      return { codeHash: r.reset_code as string, expiresAt: Number(r.reset_expires), attempts: Number(r.reset_attempts ?? 0) };
+    },
+    bumpResetAttempts: async (email: string): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(`update users set reset_attempts = reset_attempts + 1 where email=$1`, [email]);
+    },
+    resetPassword: async (email: string, passwordHash: string): Promise<void> => {
+      await ensureSchema();
+      await getPool().query(
+        `update users set password=$2, reset_code=null, reset_expires=null, reset_attempts=0, updated_at=now() where email=$1`,
+        [email, passwordHash],
       );
     },
   };

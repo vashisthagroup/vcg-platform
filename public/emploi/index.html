@@ -395,9 +395,22 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
       <div class="ef" id="enameF" style="display:none"><label>Full name</label><input name="name" placeholder="Jane Doe" autocomplete="name" /></div>
       <div class="ef"><label>Email</label><input name="email" type="email" required placeholder="you@email.com" autocomplete="username" /></div>
       <div class="ef"><label>Password</label><input name="password" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" /></div>
+      <div class="ehint" id="eForgotRow" style="text-align:right;margin-top:-4px"><a href="#" id="eForgot">Forgot password?</a></div>
       <div class="eerr" id="eErr" style="display:none"></div>
       <button class="btn btn-md btn-navy" type="submit" id="eBtn" style="width:100%">Sign in →</button>
       <div class="ehint">One account works across <b>Emploi</b> &amp; <b>Vitae</b>. Browsing roles needs no sign-in.</div>
+    </form>
+    <!-- Forgot-password sub-view -->
+    <form id="eResetForm" style="display:none">
+      <div class="ef"><label>Email</label><input name="email" type="email" required placeholder="you@email.com" autocomplete="username" /></div>
+      <div id="eResetStep2" style="display:none">
+        <div class="ef"><label>6-digit code <span style="color:var(--faint);font-weight:400">(from your email)</span></label><input name="code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" /></div>
+        <div class="ef"><label>New password</label><input name="password" type="password" minlength="6" placeholder="••••••••" autocomplete="new-password" /></div>
+      </div>
+      <div class="eerr" id="eResetErr" style="display:none"></div>
+      <div class="eerr" id="eResetOk" style="display:none;color:#065f46;background:#ecfdf5;border-color:#a7f3d0"></div>
+      <button class="btn btn-md btn-navy" type="submit" id="eResetBtn" style="width:100%">Send reset code →</button>
+      <div class="ehint"><a href="#" id="eBackToLogin">← Back to sign in</a></div>
     </form>
   </div>
 </div>
@@ -873,6 +886,7 @@ function eSetMode(m){
   D('eBtn').textContent = m==='up' ? 'Create account →' : 'Sign in →';
   const pw = eForm.querySelector('[name=password]');
   if(pw) pw.setAttribute('autocomplete', m==='up' ? 'new-password' : 'current-password');
+  const fr = D('eForgotRow'); if(fr) fr.style.display = m==='up' ? 'none' : 'block';
   D('eErr').style.display='none';
 }
 etabIn.onclick = () => eSetMode('in');
@@ -880,6 +894,7 @@ etabUp.onclick = () => eSetMode('up');
 
 function openGate(msg, nextUrl){
   ePending = nextUrl || null;
+  if(D('eResetForm') && D('eResetForm').style.display !== 'none') eShowReset(false);
   D('eSubtitle').textContent = msg || 'Sign in to apply and track your application';
   D('elogin').style.display = 'grid';
   setTimeout(()=>{ const em = eForm.querySelector('[name=email]'); if(em) em.focus(); }, 30);
@@ -909,6 +924,77 @@ eForm.addEventListener('submit', async e => {
     try{ localStorage.setItem('vcg_user', JSON.stringify({ email:u.email||email, name:u.name||name })); }catch(_){}
     const next = ePending;
     closeGate(); reflectAuth();
+    if(next){ window.location.href = next; return; }
+  }catch(_){
+    err.textContent='Network error. Please try again.'; err.style.display='block';
+  }
+  btn.disabled=false; btn.textContent=orig;
+});
+
+// ===== Forgot password (email a 6-digit code) =====
+const eResetForm = D('eResetForm');
+let eResetSent = false;
+function eShowReset(show){
+  eForm.style.display = show ? 'none' : '';
+  D('etabIn').parentElement.style.display = show ? 'none' : ''; // tabs row
+  eResetForm.style.display = show ? '' : 'none';
+  D('eResetErr').style.display='none'; D('eResetOk').style.display='none';
+  if(show){
+    eResetSent = false;
+    D('eResetStep2').style.display='none';
+    D('eResetBtn').textContent='Send reset code →';
+    D('eSubtitle').textContent='Reset your password';
+    // carry over any email already typed
+    const typed = (eForm.querySelector('[name=email]')||{}).value||'';
+    if(typed) eResetForm.querySelector('[name=email]').value = typed;
+    setTimeout(()=>{ const em=eResetForm.querySelector('[name=email]'); if(em) em.focus(); },30);
+  } else {
+    D('eSubtitle').textContent='Sign in to apply and track your application';
+  }
+}
+D('eForgot').addEventListener('click', e=>{ e.preventDefault(); eShowReset(true); });
+D('eBackToLogin').addEventListener('click', e=>{ e.preventDefault(); eShowReset(false); });
+
+eResetForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const email = (f.email.value||'').trim();
+  const err = D('eResetErr'), ok = D('eResetOk');
+  err.style.display='none';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.textContent='Enter a valid email address.'; err.style.display='block'; return; }
+  const btn = D('eResetBtn'); const orig = btn.textContent; btn.disabled=true; btn.textContent='Please wait…';
+  try{
+    if(!eResetSent){
+      const r = await fetch('/api/auth/forgot', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, app:'Emploi' }) });
+      const j = await r.json().catch(()=>({}));
+      if(!r.ok){ err.textContent=j.error||'Could not send a code. Try again.'; err.style.display='block'; btn.disabled=false; btn.textContent=orig; return; }
+      eResetSent = true;
+      D('eResetStep2').style.display='block';
+      btn.textContent='Reset password →';
+      if(j.emailConfigured===false){
+        ok.innerHTML='Email delivery isn’t set up yet. Please ask your VCG admin, or try again shortly.';
+      } else if(j.delivered===false){
+        ok.innerHTML='We couldn’t email the code just now. Please try again in a moment.';
+      } else {
+        ok.innerHTML='If an account exists for <b>'+email.replace(/[&<>"]/g,'')+'</b>, a 6-digit code is on its way. Enter it below.';
+      }
+      if(j.debugCode){ f.code.value=j.debugCode; } // local dev only
+      ok.style.display='block';
+      setTimeout(()=>{ if(f.code) f.code.focus(); },30);
+      btn.disabled=false; return;
+    }
+    // step 2: verify code + set new password
+    const code = (f.code.value||'').trim();
+    const password = f.password.value||'';
+    if(!/^\d{6}$/.test(code)){ err.textContent='Enter the 6-digit code from your email.'; err.style.display='block'; btn.disabled=false; btn.textContent=orig; return; }
+    if(password.length<6){ err.textContent='Password must be at least 6 characters.'; err.style.display='block'; btn.disabled=false; btn.textContent=orig; return; }
+    const r = await fetch('/api/auth/reset', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, code, password }) });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok){ err.textContent=j.error||'Could not reset your password.'; err.style.display='block'; btn.disabled=false; btn.textContent=orig; return; }
+    const u = j.user || { email };
+    try{ localStorage.setItem('vcg_user', JSON.stringify({ email:u.email||email, name:u.name||'' })); }catch(_){}
+    const next = ePending;
+    eShowReset(false); closeGate(); reflectAuth();
     if(next){ window.location.href = next; return; }
   }catch(_){
     err.textContent='Network error. Please try again.'; err.style.display='block';

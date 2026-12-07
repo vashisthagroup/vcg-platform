@@ -315,6 +315,7 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
       <div class="hintrow">Internal access for recruiters &amp; admins. One account works across <b>Vitae</b> &amp; <b>Emploi</b>.</div>
       <div class="switchrow"><a href="#" id="toSignup">New to VCG? Create your account →</a></div>
       <div class="switchrow"><a href="#" id="toAgency">Agency partner? Sign in here →</a></div>
+      <div class="switchrow"><a href="#" id="toResetTeam">Forgot password?</a></div>
     </form>
 
     <!-- Internal team self-signup: company email only (@vashisthagroup.net) -->
@@ -335,7 +336,21 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
       <div class="otp-err" id="agErr" style="display:none"></div>
       <button class="btn btn-navy" type="submit" id="agBtn">Sign in →</button>
       <div class="hintrow">Partner access. Sign in with the account issued to your agency — you'll only ever see your own candidates, never internal company data or other agencies.</div>
+      <div class="switchrow"><a href="#" id="toResetAgency">Forgot password?</a></div>
       <div class="switchrow"><a href="#" id="toTeam">← Vitae internal sign-in</a></div>
+    </form>
+
+    <!-- Forgot-password (shared by team & agency): email a 6-digit code -->
+    <form id="vResetForm" class="lform" style="display:none" autocomplete="on">
+      <div class="field"><label>Email</label><input name="email" type="email" required placeholder="you@email.com" autocomplete="username" /></div>
+      <div id="vResetStep2" style="display:none">
+        <div class="field"><label>6-digit code <span style="color:var(--faint,#94a3b8);font-weight:400">(from your email)</span></label><input name="code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" /></div>
+        <div class="field"><label>New password</label><input name="password" type="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password" /></div>
+      </div>
+      <div class="otp-err" id="vResetErr" style="display:none"></div>
+      <div class="otp-err" id="vResetOk" style="display:none;color:#065f46;background:#ecfdf5;border-color:#a7f3d0"></div>
+      <button class="btn btn-navy" type="submit" id="vResetBtn">Send reset code →</button>
+      <div class="switchrow"><a href="#" id="toTeamFromReset">← Back to sign in</a></div>
     </form>
   </div>
 </div>
@@ -1020,16 +1035,70 @@ function showLoginForm(which){
   el('teamForm').style.display=which==='team'?'block':'none';
   el('agencyForm').style.display=which==='agency'?'block':'none';
   el('teamSignupForm').style.display=which==='signup'?'block':'none';
+  el('vResetForm').style.display=which==='reset'?'block':'none';
   const sub=which==='agency'?'Applicant Tracking — agency partner sign-in'
     :which==='signup'?'Applicant Tracking — create your VCG account'
+    :which==='reset'?'Reset your password'
     :'Applicant Tracking — Vitae internal sign-in';
   el('loginSub').textContent=sub;
   resetTeam();resetAgency();resetSignup();
+  if(which==='reset'){ vResetReset(); }
 }
 el('toAgency').onclick=e=>{e.preventDefault();showLoginForm('agency');};
 el('toTeam').onclick=e=>{e.preventDefault();showLoginForm('team');};
 el('toSignup').onclick=e=>{e.preventDefault();showLoginForm('signup');};
 el('toTeamFromSignup').onclick=e=>{e.preventDefault();showLoginForm('team');};
+el('toResetTeam').onclick=e=>{e.preventDefault();showLoginForm('reset');};
+el('toResetAgency').onclick=e=>{e.preventDefault();showLoginForm('reset');};
+el('toTeamFromReset').onclick=e=>{e.preventDefault();showLoginForm('team');};
+
+// Forgot password (shared): step 1 emails a code, step 2 verifies + sets password.
+let vResetSent=false;
+function vResetReset(){
+  vResetSent=false;
+  el('vResetStep2').style.display='none';
+  el('vResetBtn').textContent='Send reset code →';
+  hideErr('vResetErr'); el('vResetOk').style.display='none';
+  // carry over any email typed on team/agency forms
+  const typed=(el('teamForm').querySelector('[name=email]').value||'')||(el('agencyForm').querySelector('[name=email]').value||'');
+  if(typed) el('vResetForm').querySelector('[name=email]').value=typed;
+  setTimeout(()=>{const em=el('vResetForm').querySelector('[name=email]');if(em)em.focus();},30);
+}
+el('vResetForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;const btn=el('vResetBtn');
+  const email=(f.email.value||'').trim();
+  hideErr('vResetErr');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showErr('vResetErr','Enter a valid email address.');return;}
+  const orig=btn.textContent;btn.disabled=true;btn.textContent='Please wait…';
+  try{
+    if(!vResetSent){
+      const r=await fetch('/api/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,app:'Vitae'})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){showErr('vResetErr',j.error||'Could not send a code. Try again.');btn.disabled=false;btn.textContent=orig;return;}
+      vResetSent=true; el('vResetStep2').style.display='block'; btn.textContent='Reset password →';
+      const ok=el('vResetOk');
+      if(j.emailConfigured===false){ ok.innerHTML='Email delivery isn’t set up yet. Please ask your VCG admin, or try again shortly.'; }
+      else if(j.delivered===false){ ok.innerHTML='We couldn’t email the code just now. Please try again in a moment.'; }
+      else { ok.innerHTML='If an account exists for <b>'+esc(email)+'</b>, a 6-digit code is on its way. Enter it below.'; }
+      if(j.debugCode){ f.code.value=j.debugCode; }
+      ok.style.display='block';
+      setTimeout(()=>{if(f.code)f.code.focus();},30);
+      btn.disabled=false;return;
+    }
+    const code=(f.code.value||'').trim();const password=f.password.value||'';
+    if(!/^\d{6}$/.test(code)){showErr('vResetErr','Enter the 6-digit code from your email.');btn.disabled=false;btn.textContent=orig;return;}
+    if(password.length<6){showErr('vResetErr','Password must be at least 6 characters.');btn.disabled=false;btn.textContent=orig;return;}
+    const r=await fetch('/api/auth/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code,password})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){showErr('vResetErr',j.error||'Could not reset your password.');btn.disabled=false;btn.textContent=orig;return;}
+    const u=j.user; if(!u){showErr('vResetErr','Password changed — please sign in.');showLoginForm('team');return;}
+    // Route into the ATS exactly like a normal sign-in, respecting role.
+    if(['admin','recruiter','employee'].includes(u.role)) enterVitae('internal',u.name||email);
+    else if(u.role==='client') enterVitae(u.name||email,u.name||email);
+    else { showErr('vResetErr','Password changed. Candidates sign in on Emploi to track applications.'); }
+  }catch(_){showErr('vResetErr','Network error — please try again.');}
+  finally{btn.disabled=false;if(el('vResetBtn').textContent==='Please wait…')el('vResetBtn').textContent=orig;}
+});
 
 // Internal self-signup: company email only; creates a recruiter account and enters the ATS.
 el('teamSignupForm').addEventListener('submit',async e=>{
