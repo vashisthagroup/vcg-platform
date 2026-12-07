@@ -36,7 +36,7 @@ export function Logo() {
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, logout, live, model } = useApp();
+  const { user, logout } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const visibleModules = MODULES.filter((m) => !m.adminOnly || user?.role === "admin");
@@ -76,11 +76,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <nav className="ml-4 hidden items-center gap-1 md:flex">{moduleLinks}</nav>
 
           <div className="ml-auto flex items-center gap-3">
-            <span className={`chip hidden sm:inline-flex ${live ? "chip-live" : "chip-fallback"}`}>
-              <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-current" />
-              {live ? "Live model" : `Rules · ${model}`}
-            </span>
-
             {user ? (
               <div className="flex items-center gap-3">
                 <div className="hidden items-center gap-2 sm:flex">
