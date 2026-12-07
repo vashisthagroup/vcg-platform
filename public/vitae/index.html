@@ -1103,6 +1103,24 @@ function persistStage(c){
   }).catch(()=>{});
 }
 
+// Remember the signed-in user: if a valid session cookie is already present,
+// restore it and skip the login screen (same behaviour as Emploi). The cookie
+// is set httpOnly for 7 days, so refreshes and return visits stay logged in.
+(async function restoreSession(){
+  try{
+    const r = await fetch('/api/session', { headers:{ 'Accept':'application/json' } });
+    const j = await r.json().catch(()=>({}));
+    const u = j && j.user;
+    if(!u || !u.role) return;
+    if(['admin','recruiter','employee'].includes(u.role)){
+      enterVitae('internal', u.name || u.email);
+    } else if(u.role==='client'){
+      enterVitae(u.name || u.email, u.name || u.email);
+    }
+    // candidates have no Vitae access — leave the login screen in place.
+  }catch(_){}
+})();
+
 // Load REAL applications (candidate ↔ job ↔ status) from the backend so Emploi
 // applications appear here. Falls back to the built-in sample set when empty.
 (async function loadReal(){
