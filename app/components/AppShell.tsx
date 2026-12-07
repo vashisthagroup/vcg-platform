@@ -165,10 +165,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {user?.role === "admin" && (
               <Link className="hover:text-[#5a616e]" href="/admin">Admin</Link>
             )}
-            <Link className="hover:text-[#5a616e]" href="/setup">Go live</Link>
-            <Link className="hover:text-[#5a616e]" href="https://www.vashisthagroup.net" target="_blank" rel="noopener">
-              VCG ↗
-            </Link>
           </span>
         </div>
       </footer>
