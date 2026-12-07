@@ -12,11 +12,28 @@ export async function GET() {
     data.approvals.list(),
     data.agentRuns.list(),
   ]);
+  // Which data backend is actually active, and whether a persistent store is
+  // configured. Booleans only — never the secret values themselves.
+  const backend = process.env.DATABASE_URL
+    ? 'postgres'
+    : process.env.SUPABASE_URL
+      ? 'supabase'
+      : process.env.GITHUB_TOKEN
+        ? 'github'
+        : 'memory';
+
   return Response.json({
     ok: true,
     timestamp: new Date().toISOString(),
     agents: listAgents().length,
     model: { provider, model, live: provider !== 'fallback' },
+    backend,
+    persistent: backend !== 'memory',
+    env: {
+      databaseUrl: !!process.env.DATABASE_URL,
+      supabase: !!process.env.SUPABASE_URL,
+      githubToken: !!process.env.GITHUB_TOKEN,
+    },
     counts: {
       jobs: jobs.length,
       candidates: candidates.length,
