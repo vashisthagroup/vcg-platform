@@ -311,26 +311,18 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
       <div class="field"><label>Work email (user ID)</label><input name="email" type="email" required placeholder="you@vashisthagroup.net" autocomplete="username" /></div>
       <div class="field"><label>Password</label><input name="password" type="password" required placeholder="••••••••" autocomplete="current-password" /></div>
       <div class="otp-err" id="teamErr" style="display:none"></div>
-      <div id="teamOtp" style="display:none">
-        <div class="field"><label>One-time code</label><input name="code" inputmode="numeric" maxlength="6" placeholder="••••••" class="otp-in" /></div>
-        <div class="otp-demo" id="teamDemo"></div>
-      </div>
-      <button class="btn btn-navy" type="submit" id="teamBtn">Continue →</button>
-      <div class="hintrow">Internal. Sign in with your <b>@vashisthagroup.net</b> email &amp; password — we'll send a one-time code to verify it's you.</div>
+      <button class="btn btn-navy" type="submit" id="teamBtn">Sign in →</button>
+      <div class="hintrow">Internal access for recruiters &amp; admins. One account works across <b>Vitae</b> &amp; <b>Emploi</b>.</div>
       <div class="switchrow"><a href="#" id="toAgency">Agency partner? Sign in here →</a></div>
     </form>
 
-    <!-- Agency login: agency user ID + password + OTP (no agency names shown) -->
+    <!-- Agency login: partner email + password (no agency names shown, isolated to own candidates) -->
     <form id="agencyForm" class="lform" style="display:none" autocomplete="on">
-      <div class="field"><label>Agency user ID</label><input name="uid" required placeholder="your-agency-id" autocomplete="username" /></div>
+      <div class="field"><label>Partner email</label><input name="email" type="email" required placeholder="you@your-agency.com" autocomplete="username" /></div>
       <div class="field"><label>Password</label><input name="password" type="password" required placeholder="••••••••" autocomplete="current-password" /></div>
       <div class="otp-err" id="agErr" style="display:none"></div>
-      <div id="agOtp" style="display:none">
-        <div class="field"><label>One-time code</label><input name="code" inputmode="numeric" maxlength="6" placeholder="••••••" class="otp-in" /></div>
-        <div class="otp-demo" id="agDemo"></div>
-      </div>
-      <button class="btn btn-navy" type="submit" id="agBtn">Continue →</button>
-      <div class="hintrow">Partner access. Use the <b>agency user ID</b> issued to you — you'll only ever see your own candidates, never internal company data or other agencies.</div>
+      <button class="btn btn-navy" type="submit" id="agBtn">Sign in →</button>
+      <div class="hintrow">Partner access. Sign in with the account issued to your agency — you'll only ever see your own candidates, never internal company data or other agencies.</div>
       <div class="switchrow"><a href="#" id="toTeam">← Vitae internal sign-in</a></div>
     </form>
   </div>
@@ -997,17 +989,12 @@ if(window.VCG_JOBS&&window.VCG_JOBS.length){
   state.jobs=state.jobs.concat(extra.filter(e=>!have.has(e.title)));
 }
 
-// ===== Login gate: user ID + password + OTP; internal vs agency are separate logins =====
-const AUTH_DOMAIN='@vashisthagroup.net';
-// Agency credentials map (never shown in the UI — agency names stay hidden)
-const AGENCY_CREDS={ 'talentbridge':'TalentBridge Partners', 'hireedge':'HireEdge Agency' };
-let pendCode=null, pendWs='internal';
-const genCode=()=>String(Math.floor(100000+Math.random()*900000));
+// ===== Login gate: real email + password via /api/auth/login; internal vs agency are role-gated =====
 const showErr=(id,m)=>{const e=el(id);e.textContent=m;e.style.display='block';};
 const hideErr=id=>{const e=el(id);if(e)e.style.display='none';};
 
-function resetTeam(){pendCode=null;el('teamOtp').style.display='none';el('teamDemo').innerHTML='';hideErr('teamErr');el('teamBtn').textContent='Continue →';const c=el('teamForm').querySelector('[name=code]');if(c)c.value='';}
-function resetAgency(){el('agOtp').style.display='none';el('agDemo').innerHTML='';hideErr('agErr');el('agBtn').textContent='Continue →';const c=el('agencyForm').querySelector('[name=code]');if(c)c.value='';}
+function resetTeam(){hideErr('teamErr');el('teamBtn').textContent='Sign in →';}
+function resetAgency(){hideErr('agErr');el('agBtn').textContent='Sign in →';}
 function showLoginForm(which){
   el('teamForm').style.display=which==='team'?'block':'none';
   el('agencyForm').style.display=which==='agency'?'block':'none';
@@ -1017,34 +1004,42 @@ function showLoginForm(which){
 el('toAgency').onclick=e=>{e.preventDefault();showLoginForm('agency');};
 el('toTeam').onclick=e=>{e.preventDefault();showLoginForm('team');};
 
-// Internal team: domain email + password, then OTP
-el('teamForm').addEventListener('submit',e=>{
-  e.preventDefault();hideErr('teamErr');const f=e.target;const email=(f.email.value||'').trim();
-  if(pendCode && el('teamOtp').style.display!=='none'){
-    if((f.code.value||'').trim()!==pendCode){showErr('teamErr','That code doesn’t match. Check it and try again.');return;}
-    enterVitae('internal',email);return;
-  }
+// Authenticate against the shared auth backend (same accounts as Emploi).
+async function vitaeAuth(email,password,errId,btn){
+  hideErr(errId);const orig=btn.textContent;btn.disabled=true;btn.textContent='Signing in…';
+  try{
+    const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.user){showErr(errId,j.error||'Email or password is incorrect.');return null;}
+    return j.user;
+  }catch(_){showErr(errId,'Network error — please try again.');return null;}
+  finally{btn.disabled=false;btn.textContent=orig;}
+}
+
+// Internal team: email + password, authorized for recruiter/admin/employee roles only.
+el('teamForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  const email=(f.email.value||'').trim();const password=f.password.value||'';
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showErr('teamErr','Enter a valid work email.');return;}
-  if(!email.toLowerCase().endsWith(AUTH_DOMAIN)){showErr('teamErr','This email isn’t authorized for Vitae. Vitae is internal — use your '+AUTH_DOMAIN+' address, or contact your admin.');return;}
-  if(!(f.password.value||'').trim()){showErr('teamErr','Enter your password.');return;}
-  pendCode=genCode();el('teamOtp').style.display='block';
-  el('teamDemo').innerHTML='Preview: your code is <b>'+pendCode+'</b>. In production this is emailed to '+email+' and never shown here.';
-  el('teamBtn').textContent='Verify & sign in →';f.code.focus();
+  if(!password){showErr('teamErr','Enter your password.');return;}
+  const u=await vitaeAuth(email,password,'teamErr',el('teamBtn'));
+  if(!u)return;
+  if(u.role==='candidate'){showErr('teamErr','This is a candidate account. Vitae is for recruiters — candidates sign in on Emploi to track applications.');return;}
+  if(u.role==='client'){showErr('teamErr','This is an agency partner account. Use the agency partner sign-in instead.');return;}
+  if(!['admin','recruiter','employee'].includes(u.role)){showErr('teamErr','This account isn’t authorized for internal Vitae. Contact your admin.');return;}
+  enterVitae('internal',u.name||email);
 });
 
-// Agency: agency user ID + password, then OTP (maps to its own workspace)
-el('agencyForm').addEventListener('submit',e=>{
-  e.preventDefault();hideErr('agErr');const f=e.target;const uid=(f.uid.value||'').trim().toLowerCase();
-  if(pendCode && el('agOtp').style.display!=='none'){
-    if((f.code.value||'').trim()!==pendCode){showErr('agErr','That code doesn’t match. Check it and try again.');return;}
-    enterVitae(pendWs,uid);return;
-  }
-  const ws=AGENCY_CREDS[uid];
-  if(!ws){showErr('agErr','Unknown agency user ID. Use the ID issued to your agency, or contact your admin.');return;}
-  if(!(f.password.value||'').trim()){showErr('agErr','Enter your password.');return;}
-  pendWs=ws;pendCode=genCode();el('agOtp').style.display='block';
-  el('agDemo').innerHTML='Preview: your code is <b>'+pendCode+'</b>. In production this is sent to your registered contact.';
-  el('agBtn').textContent='Verify & sign in →';f.code.focus();
+// Agency: email + password, authorized for client role only — isolated to its own candidates.
+el('agencyForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  const email=(f.email.value||'').trim();const password=f.password.value||'';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showErr('agErr','Enter a valid email.');return;}
+  if(!password){showErr('agErr','Enter your password.');return;}
+  const u=await vitaeAuth(email,password,'agErr',el('agBtn'));
+  if(!u)return;
+  if(u.role!=='client'){showErr('agErr','This isn’t an agency partner account. Internal team members use the internal sign-in.');return;}
+  enterVitae(u.name||email,u.name||email); // agency workspace = their own; sees only their own candidates
 });
 
 function enterVitae(ws,who){
@@ -1054,6 +1049,7 @@ function enterVitae(ws,who){
   resetTeam();resetAgency();render();
 }
 function vitaeLogout(){
+  fetch('/api/auth/logout',{method:'POST'}).catch(()=>{});
   state.workspace='internal';
   el('teamForm').reset();el('agencyForm').reset();
   showLoginForm('team');
