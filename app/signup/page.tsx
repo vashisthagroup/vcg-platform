@@ -41,7 +41,7 @@ export default function Signup() {
   return (
     <div className="relative flex min-h-screen items-center justify-center px-4 py-12">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(closest-side,#ea580c,transparent)" }} />
+        <div className="absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(closest-side,#141a35,transparent)" }} />
         <div className="absolute bottom-0 left-0 h-[360px] w-[520px] rounded-full opacity-20 blur-3xl" style={{ background: "radial-gradient(closest-side,#34d399,transparent)" }} />
       </div>
 
@@ -86,7 +86,7 @@ export default function Signup() {
                     onClick={() => setRole(r.id)}
                     className={`rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors ${
                       role === r.id
-                        ? "border-[#ea580c] bg-[#ea580c]/10 text-[#c2410c]"
+                        ? "border-[#141a35] bg-[#141a35]/10 text-[#0f1430]"
                         : "border-[#e8eaed] bg-[#f3f4f6] text-[#5a616e] hover:border-[#d6d9de]"
                     }`}
                   >
@@ -104,7 +104,7 @@ export default function Signup() {
             <button
               type="submit"
               className="btn w-full !py-3 text-base"
-              style={{ background: "linear-gradient(135deg,#fb923c,#ea580c)", color: "#ffffff" }}
+              style={{ background: "linear-gradient(135deg,#1e2748,#141a35)", color: "#ffffff" }}
               disabled={busy}
             >
               {busy ? "Creating account…" : "Create account"}
@@ -113,7 +113,7 @@ export default function Signup() {
 
           <p className="mt-5 text-center text-sm text-[#5a616e]">
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-[#c2410c] hover:text-[#ea580c]">
+            <Link href="/login" className="font-semibold text-[#0f1430] hover:text-[#141a35]">
               Log in
             </Link>
           </p>

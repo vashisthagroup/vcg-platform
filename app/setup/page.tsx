@@ -61,14 +61,14 @@ export default function Setup() {
             <div className="mt-4 space-y-3 text-sm text-[#5a616e]">
               <p><strong className="text-[#15171c]">Free, no billing — Groq (fastest):</strong></p>
               <ol className="list-decimal space-y-1 pl-5 text-[#5a616e]">
-                <li>Open <span className="text-[#c2410c]">console.groq.com/keys</span> (free signup, no card)</li>
+                <li>Open <span className="text-[#0f1430]">console.groq.com/keys</span> (free signup, no card)</li>
                 <li>Create a key, copy it</li>
                 <li>Paste in <code className="mono-block inline text-[12px]">.env.local</code> as <code className="mono-block inline text-[12px]">GROQ_API_KEY=gsk_…</code></li>
               </ol>
 
               <p className="pt-1"><strong className="text-[#15171c]">Also free — OpenRouter:</strong></p>
               <ol className="list-decimal space-y-1 pl-5 text-[#5a616e]">
-                <li>Open <span className="text-[#c2410c]">openrouter.ai/keys</span> (free signup, no card)</li>
+                <li>Open <span className="text-[#0f1430]">openrouter.ai/keys</span> (free signup, no card)</li>
                 <li>Set <code className="mono-block inline text-[12px]">OPENROUTER_API_KEY=sk-or-v1-…</code></li>
               </ol>
 
@@ -109,7 +109,7 @@ export default function Setup() {
             <div className="mt-4 space-y-3 text-sm text-[#5a616e]">
               <p><strong className="text-[#15171c]">Supabase (free tier):</strong></p>
               <ol className="list-decimal space-y-1 pl-5">
-                <li>Create a project at <span className="text-[#c2410c]">supabase.com</span></li>
+                <li>Create a project at <span className="text-[#0f1430]">supabase.com</span></li>
                 <li>In <strong className="text-[#15171c]">SQL Editor</strong>, run <code className="mono-block inline text-[12px]">supabase/schema.sql</code> then <code className="mono-block inline text-[12px]">supabase/seed.sql</code></li>
                 <li>In <strong className="text-[#15171c]">Settings → API</strong>, copy the URL + service_role key</li>
                 <li>Add to <code className="mono-block inline text-[12px]">.env.local</code>:</li>

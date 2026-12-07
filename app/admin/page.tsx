@@ -128,7 +128,7 @@ export default function Admin() {
           ["Pending approvals", ov.data?.metrics?.pendingApprovals, "#fbbf24"],
           ["Approvals done", (ov.data?.metrics?.pendingApprovals ?? 0) - pending.length + decided.length, "#34d399"],
           ["Agent runs", ov.data?.metrics?.agentRuns, "#38bdf8"],
-          ["Active roles", ov.data?.metrics?.activeJobs, "#c2410c"],
+          ["Active roles", ov.data?.metrics?.activeJobs, "#0f1430"],
         ].map(([label, value, color]) => (
           <div key={label as string} className="panel p-4">
             <div className="text-xs font-semibold uppercase tracking-wider text-[#949aa6]">{label}</div>
@@ -218,7 +218,7 @@ export default function Admin() {
             {(ov.data?.audit || []).map((e) => (
               <div key={e.id} className="p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#c2410c]">{e.action}</span>
+                  <span className="text-xs font-semibold text-[#0f1430]">{e.action}</span>
                   <span className="text-[10px] text-[#949aa6]">{new Date(e.timestamp).toLocaleTimeString()}</span>
                 </div>
                 <p className="mt-0.5 text-xs text-[#5a616e]">{e.target}</p>

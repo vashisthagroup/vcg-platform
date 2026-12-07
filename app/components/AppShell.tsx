@@ -48,7 +48,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         href={m.href}
         onClick={() => setMenuOpen(false)}
         className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-          active ? "bg-[#fff4ed] text-[#c2410c]" : "text-[#5a616e] hover:text-[#15171c] hover:bg-[#f3f4f6]"
+          active ? "bg-[#eef0f6] text-[#0f1430]" : "text-[#5a616e] hover:text-[#15171c] hover:bg-[#f3f4f6]"
         }`}
       >
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: m.color }} />
@@ -86,7 +86,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <div className="hidden items-center gap-2 sm:flex">
                   <span
                     className="grid h-8 w-8 place-items-center rounded-full text-xs font-bold text-white"
-                    style={{ background: "linear-gradient(135deg,#fb923c,#ea580c)" }}
+                    style={{ background: "linear-gradient(135deg,#1e2748,#141a35)" }}
                   >
                     {initials}
                   </span>
@@ -113,7 +113,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/signup"
                   className="btn !py-2 text-sm"
-                  style={{ background: "linear-gradient(135deg,#fb923c,#ea580c)", color: "#ffffff" }}
+                  style={{ background: "linear-gradient(135deg,#1e2748,#141a35)", color: "#ffffff" }}
                 >
                   Get started
                 </Link>
@@ -144,7 +144,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               ) : (
                 <div className="flex gap-2">
                   <Link href="/login" className="btn btn-ghost flex-1">Log in</Link>
-                  <Link href="/signup" className="btn flex-1" style={{ background: "linear-gradient(135deg,#fb923c,#ea580c)", color: "#ffffff" }}>
+                  <Link href="/signup" className="btn flex-1" style={{ background: "linear-gradient(135deg,#1e2748,#141a35)", color: "#ffffff" }}>
                     Get started
                   </Link>
                 </div>

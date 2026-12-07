@@ -2,23 +2,25 @@
 
 :root {
   --bg: #ffffff;
-  --bg-soft: #f8f9fb;
+  --bg-soft: #f6f7fb;
+  --bg-soft-2: #f1f3f9;
   --panel: #ffffff;
-  --panel-2: #f3f4f6;
-  --border: #e8eaed;
-  --border-strong: #d6d9de;
-  --text: #15171c;
-  --text-dim: #5a616e;
-  --text-faint: #949aa6;
-  --accent: #ea580c;
-  --accent-strong: #c2410c;
-  --orange: #ea580c;
-  --orange-soft: #fff4ed;
-  --orange-2: #fb923c;
-  --blue: #2563eb;
-  --emerald: #059669;
-  --amber: #d97706;
-  --rose: #e11d48;
+  --panel-2: #f6f7fb;
+  --border: #e9ebf2;
+  --border-strong: #dfe2ec;
+  --text: #121735;
+  --text-dim: #5a6176;
+  --text-faint: #8b92a7;
+  --navy: #141a35;
+  --navy-2: #1e2748;
+  --navy-soft: #eef0f6;
+  --accent: #f5923e;
+  --accent-strong: #e8812b;
+  --accent-soft: #fef3e7;
+  --blue: #2f5bea;
+  --emerald: #1c8a4e;
+  --amber: #b4791c;
+  --rose: #c0392b;
 }
 
 @theme inline {
@@ -46,7 +48,7 @@ body {
 /* Subtle background wash */
 .app-bg {
   background:
-    radial-gradient(1200px 500px at 50% -10%, rgba(234, 88, 12, 0.07), transparent 60%),
+    radial-gradient(1100px 480px at 50% -10%, rgba(47, 91, 234, 0.06), transparent 60%),
     var(--bg);
 }
 
@@ -62,7 +64,7 @@ body {
 }
 .panel-hover:hover {
   border-color: var(--border-strong);
-  box-shadow: 0 12px 34px -16px rgba(20, 23, 28, 0.18);
+  box-shadow: 0 14px 36px -18px rgba(20, 26, 53, 0.22);
   transform: translateY(-2px);
 }
 
@@ -81,13 +83,21 @@ body {
   border: 1px solid transparent;
 }
 .btn-primary {
-  background: linear-gradient(135deg, #fb923c, #ea580c);
+  background: linear-gradient(135deg, #1e2748, #141a35);
   color: #ffffff;
-  box-shadow: 0 8px 22px -8px rgba(234, 88, 12, 0.55);
+  box-shadow: 0 8px 22px -10px rgba(20, 26, 53, 0.6);
 }
 .btn-primary:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 10px 26px -10px rgba(20, 26, 53, 0.7);
+}
+.btn-accent {
+  background: linear-gradient(135deg, #f8a657, #ea832c);
+  color: #2a1705;
+  box-shadow: 0 8px 22px -10px rgba(234, 129, 43, 0.55);
+}
+.btn-accent:hover {
   filter: brightness(1.04);
-  box-shadow: 0 10px 26px -8px rgba(234, 88, 12, 0.7);
 }
 .btn-ghost {
   background: #ffffff;
@@ -95,25 +105,25 @@ body {
   border-color: var(--border-strong);
 }
 .btn-ghost:hover {
-  border-color: var(--accent);
-  color: var(--accent-strong);
-  background: var(--orange-soft);
+  border-color: var(--navy);
+  color: var(--navy);
+  background: var(--navy-soft);
 }
 .btn-dark {
-  background: #15171c;
+  background: var(--navy);
   color: #ffffff;
-  border-color: #15171c;
+  border-color: var(--navy);
 }
 .btn-dark:hover {
-  background: #000000;
+  background: var(--navy-2);
 }
 .btn-danger {
-  background: rgba(225, 29, 72, 0.08);
+  background: rgba(192, 57, 43, 0.08);
   color: var(--rose);
-  border-color: rgba(225, 29, 72, 0.3);
+  border-color: rgba(192, 57, 43, 0.3);
 }
 .btn-danger:hover {
-  background: rgba(225, 29, 72, 0.16);
+  background: rgba(192, 57, 43, 0.16);
 }
 
 /* Badge / chip */
@@ -132,13 +142,13 @@ body {
 }
 .chip-live {
   color: var(--emerald);
-  border-color: rgba(5, 150, 105, 0.3);
-  background: rgba(5, 150, 105, 0.08);
+  border-color: rgba(28, 138, 78, 0.3);
+  background: rgba(28, 138, 78, 0.08);
 }
 .chip-fallback {
   color: var(--amber);
-  border-color: rgba(217, 119, 6, 0.3);
-  background: rgba(217, 119, 6, 0.08);
+  border-color: rgba(180, 121, 28, 0.3);
+  background: rgba(180, 121, 28, 0.08);
 }
 
 /* Inputs */
@@ -154,7 +164,7 @@ body {
 .input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+  box-shadow: 0 0 0 3px rgba(245, 146, 62, 0.15);
 }
 .input::placeholder {
   color: var(--text-faint);
@@ -186,7 +196,7 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 .fade-up {
-  animation: fadeUp 0.4s ease both;
+  animation: fadeUp 0.5s ease both;
 }
 
 @keyframes pulseDot {
@@ -195,6 +205,33 @@ body {
 }
 .pulse-dot {
   animation: pulseDot 1.6s ease-in-out infinite;
+}
+
+/* Animated hero background (soft drifting blobs) */
+.hero-anim { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hero-blob { position: absolute; border-radius: 50%; filter: blur(64px); }
+.blob-navy { background: rgba(47, 91, 234, 0.16); }
+.blob-orange { background: rgba(245, 146, 62, 0.20); }
+.blob-soft { background: rgba(20, 26, 53, 0.06); }
+@keyframes floatA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(26px,-20px) scale(1.06); } }
+@keyframes floatB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-28px,22px) scale(1.08); } }
+@keyframes floatC { 0%,100% { transform: translate(0,0); } 50% { transform: translate(18px,24px); } }
+@keyframes gridShift { from { background-position: 0 0; } to { background-position: 44px 44px; } }
+.anim-a { animation: floatA 15s ease-in-out infinite; }
+.anim-b { animation: floatB 19s ease-in-out infinite; }
+.anim-c { animation: floatC 22s ease-in-out infinite; }
+.hero-grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(20,26,53,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20,26,53,0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 70% at 50% 40%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 40%, #000 30%, transparent 80%);
+  animation: gridShift 7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-a, .anim-b, .anim-c, .hero-grid, .pulse-dot { animation: none; }
 }
 
 /* Monospace "terminal" style for agent output */
@@ -208,14 +245,14 @@ body {
 
 /* ── Gradient utilities ─────────────────────────────────────── */
 .text-gradient {
-  background: linear-gradient(135deg, #fb923c, #ea580c);
+  background: linear-gradient(120deg, #fb9a4b, #e8812b);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .text-gradient-emerald {
-  background: linear-gradient(135deg, #059669, #2563eb);
+  background: linear-gradient(135deg, #1c8a4e, #2f5bea);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -232,7 +269,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(251, 146, 60, 0.7), rgba(234, 88, 12, 0.7));
+  background: linear-gradient(135deg, rgba(20, 26, 53, 0.5), rgba(245, 146, 62, 0.6));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -242,6 +279,6 @@ body {
 /* Soft ambient glow behind hero sections */
 .glow {
   background:
-    radial-gradient(1200px 500px at 50% -10%, rgba(234, 88, 12, 0.10), transparent 60%),
-    radial-gradient(800px 400px at 100% 0%, rgba(251, 146, 60, 0.08), transparent 55%);
+    radial-gradient(1100px 480px at 50% -10%, rgba(47, 91, 234, 0.08), transparent 60%),
+    radial-gradient(760px 380px at 100% 0%, rgba(245, 146, 62, 0.08), transparent 55%);
 }
