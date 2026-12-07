@@ -903,8 +903,8 @@ function waCand(id){const c=appById(id);if(!c)return;const num=(c.phone||'').rep
 function scheduleInterview(id){const c=appById(id);if(!c)return;const round=prompt('Interview round name:','Technical Round '+((c.interviews?.length||0)+1));if(!round)return;const date=prompt('Date & time:','Thu 11 Dec 2026 · 12:00 PM IST');if(!date)return;const who=prompt('Interviewer:','');c.interviews=c.interviews||[];c.interviews.unshift({round,date,who:who||'TBD',status:'Scheduled',verdict:'Pending',scores:[0,0,0,0],strengths:[],improve:[]});c.timeline.unshift([`${round} scheduled`,'just now',`${date}${who?' · '+who:''}.`]);render();}
 function setTab(t){state.tab=t;render();}
 function setFilter(f){state.filter=f;render();}
-function setStage(id,s){const c=appById(id);if(c){c.stage=s;c.timeline.unshift([`Moved to ${s}`,'just now','Stage updated by recruiter.']);}render();}
-function advance(id){const c=appById(id);if(!c)return;const i=STAGES.indexOf(c.stage);if(i>=0&&i<STAGES.length-1){c.stage=STAGES[i+1];c.timeline.unshift([`Moved to ${c.stage}`,'just now','Advanced to next stage.']);}render();}
+function setStage(id,s){const c=appById(id);if(c){c.stage=s;c.timeline.unshift([`Moved to ${s}`,'just now','Stage updated by recruiter.']);persistStage(c);}render();}
+function advance(id){const c=appById(id);if(!c)return;const i=STAGES.indexOf(c.stage);if(i>=0&&i<STAGES.length-1){c.stage=STAGES[i+1];c.timeline.unshift([`Moved to ${c.stage}`,'just now','Advanced to next stage.']);persistStage(c);}render();}
 function extendOffer(id){const c=appById(id);if(c){c.offer={ctc:'₹— LPA + ESOPs',status:'Extended',sent:'just now'};c.stage='Offer';c.timeline.unshift(['Offer extended','just now','Draft offer created.']);}render();}
 function delJob(id){const j=state.jobs.find(x=>x.id===id);if(confirm(`Delete "${j.title}"? This removes the opening.`)){state.jobs=state.jobs.filter(x=>x.id!==id);render();}}
 function viewJobApplicants(title){state.view='applicants';state.filter='All';state.q=title;el('search').value=title;render();}
@@ -1060,7 +1060,28 @@ function vitaeLogout(){
   el('login').style.display='grid';
 }
 
-render();
+function persistStage(c){
+  if(!c || !c._real) return;
+  fetch('/api/applications/'+encodeURIComponent(c.id), {
+    method:'PATCH', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ stage: c.stage })
+  }).catch(()=>{});
+}
+
+// Load REAL applications (candidate ↔ job ↔ status) from the backend so Emploi
+// applications appear here. Falls back to the built-in sample set when empty.
+(async function loadReal(){
+  try{
+    const r = await fetch('/api/vitae-pipeline', { headers:{ 'Accept':'application/json' } });
+    const j = await r.json();
+    if (j && Array.isArray(j.candidates) && j.candidates.length){
+      j.candidates.forEach(c=>{ if(!c.source) c.source='Direct'; });
+      state.cands = j.candidates;
+      if (Array.isArray(j.jobs) && j.jobs.length) state.jobs = j.jobs;
+    }
+  }catch(_){}
+  render();
+})();
 </script>
 </body>
 </html>

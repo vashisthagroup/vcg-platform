@@ -1,7 +1,7 @@
 import { registerAllAgents, runAgent } from '@/lib/agents';
 import { data } from '@/lib/db';
 import { isEmail, asString, asStringArray, asNumber } from '@/lib/validate';
-import { Application, Candidate } from '@/types';
+import { Application, Candidate, Job } from '@/types';
 
 // The application flow — this is where the platform's agents work together:
 //   Matching Agent   → scores candidate↔job fit
@@ -11,15 +11,45 @@ import { Application, Candidate } from '@/types';
 export async function POST(request: Request) {
   registerAllAgents();
   const body = await request.json().catch(() => null);
-  if (!body || typeof body.jobId !== 'string') {
-    return Response.json({ error: 'Missing jobId' }, { status: 400 });
-  }
+  if (!body) return Response.json({ error: 'Invalid body' }, { status: 400 });
+
   const email = asString(body.email, 200) || '';
   if (!isEmail(email)) return Response.json({ error: 'A valid email is required' }, { status: 400 });
   const name = asString(body.name, 120) || 'Anonymous';
 
-  const job = await data.jobs.get(body.jobId);
-  if (!job) return Response.json({ error: 'Job not found' }, { status: 404 });
+  // Resolve the job by id, or by role title coming from the Emploi careers site.
+  // Upsert when a public careers role has no backend job yet, so applications
+  // from Emploi always land in Vitae.
+  let job: Job | undefined =
+    typeof body.jobId === 'string' ? await data.jobs.get(body.jobId) : undefined;
+  if (!job) {
+    const roleTitle = asString(body.role, 160) || asString(body.jobTitle, 160);
+    if (roleTitle) {
+      const all = await data.jobs.list();
+      job = all.find((j) => j.title.toLowerCase() === roleTitle.toLowerCase());
+      if (!job) {
+        const now = new Date().toISOString();
+        job = {
+          id: `job-${crypto.randomUUID().slice(0, 8)}`,
+          title: roleTitle,
+          company: 'VCG',
+          department: asString(body.department, 120) || 'General',
+          location: asString(body.location, 120) || 'Remote',
+          remote: true,
+          employmentType: 'Full-time',
+          description: '',
+          requirements: [],
+          skills: [],
+          status: 'active',
+          postedBy: 'emploi',
+          createdAt: now,
+          updatedAt: now,
+        };
+        await data.jobs.add(job);
+      }
+    }
+  }
+  if (!job) return Response.json({ error: 'Missing jobId or role' }, { status: 400 });
 
   // Upsert candidate
   let candidate: Candidate | undefined = (await data.candidates.list()).find(
@@ -30,10 +60,12 @@ export async function POST(request: Request) {
       id: `cand-${crypto.randomUUID().slice(0, 8)}`,
       name,
       email,
+      phone: asString(body.phone, 40) || undefined,
       location: asString(body.location, 120) || undefined,
-      title: asString(body.title, 120) || undefined,
+      title: asString(body.title, 120) || job.title,
       skills: asStringArray(body.skills).map((s) => s.toLowerCase().trim()),
       resumeSummary: asString(body.summary, 2000) || undefined,
+      linkedinUrl: asString(body.linkedin, 200) || undefined,
       yearsExperience: asNumber(body.yearsExperience, 0, 60) || undefined,
       createdAt: new Date().toISOString(),
     };

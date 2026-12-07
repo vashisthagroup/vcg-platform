@@ -596,8 +596,28 @@ const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&l
 let pendingApp = null;
 
 function finishApply(data){
-  // store (strip the heavy base64 before persisting)
+  // store (strip the heavy base64 before persisting) for instant local tracking
   try { const key='vcg_applications'; const all=JSON.parse(localStorage.getItem(key)||'[]'); const {resumeBase64,...meta}=data; all.push(meta); localStorage.setItem(key,JSON.stringify(all)); } catch(_){}
+  // send to the backend so the application lands in Vitae for recruiters
+  try {
+    const yrs = (String(data.experience||'').match(/\d+/)||[])[0];
+    const responses = Array.isArray(data.screening) ? data.screening.map(x => `${x.q}: ${x.a}`) : [];
+    fetch('/api/apply', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        role: data.role,
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        location: data.location,
+        title: data.role,
+        linkedin: data.linkedin,
+        summary: data.message || '',
+        yearsExperience: yrs ? Number(yrs) : undefined,
+        responses,
+      }),
+    }).catch(()=>{});
+  } catch(_){}
   el('formStage').style.display='none';
   el('screenStage').style.display='none';
   el('successStage').style.display='block';

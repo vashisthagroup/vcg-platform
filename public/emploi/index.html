@@ -954,9 +954,15 @@ reflectAuth();
 
 // ===== Track application =====
 const TSTEPS = ['Applied','Screening form','Assessment','Interview R1','Interview R2','Interview R3','Offer','Offer accepted','Joined'];
-function openTrack(){
+async function openTrack(){
   if(!currentUser()){ openGate('Sign in to see and track your applications.'); return; }
-  let apps = []; try { apps = JSON.parse(localStorage.getItem('vcg_applications')||'[]'); } catch(_){}
+  let apps = [];
+  try {
+    const r = await fetch('/api/my-applications', { headers:{ 'Accept':'application/json' } });
+    const j = await r.json();
+    if (j && Array.isArray(j.applications) && j.applications.length) apps = j.applications;
+  } catch(_){}
+  if (!apps.length) { try { apps = JSON.parse(localStorage.getItem('vcg_applications')||'[]'); } catch(_){} }
   const body = document.getElementById('tBody');
   if (!apps.length) body.innerHTML = '<div style="text-align:center;color:var(--faint);padding:30px">No applications yet.<br/>Apply to a role and it\'ll show here so you can track its progress stage by stage.</div>';
   else body.innerHTML = apps.slice().reverse().map(a => {
