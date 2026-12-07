@@ -42,18 +42,40 @@ let pool: Pool | null = null;
 // All VCG tables live in their own schema so they never collide with whatever
 // else is in `public` — the connected database may be shared with another app
 // that already has an incompatible `users` table (integer id, no name column).
-// Every pooled connection starts with search_path set to this schema;
-// pg_catalog is always implicitly searched, so built-ins still resolve.
+// We can't set search_path via a startup option (Neon's pooler rejects it), and
+// a per-connection SET is unreliable through a transaction pooler, so instead we
+// schema-qualify every table name in the SQL itself. `qualify()` rewrites the
+// bare table names to `<schema>.<table>`; it's applied centrally so call sites
+// stay unchanged. pg_catalog built-ins are untouched.
 const DB_SCHEMA = (process.env.PG_SCHEMA || 'vcg').replace(/[^a-zA-Z0-9_]/g, '') || 'vcg';
+const TABLES = ['jobs', 'candidates', 'applications', 'approvals', 'audit', 'agent_runs', 'users'];
+
+function qualify(sql: string): string {
+  if (DB_SCHEMA === 'public') return sql;
+  const names = TABLES.join('|');
+  return sql
+    // from/into/update/join <table>
+    .replace(new RegExp(`\\b(from|into|update|join)\\s+(${names})\\b`, 'gi'), (_m, kw, t) => `${kw} ${DB_SCHEMA}.${t}`)
+    // create table [if not exists] <table> / alter table <table>
+    .replace(new RegExp(`\\btable\\s+(if\\s+not\\s+exists\\s+)?(${names})\\b`, 'gi'), (_m, ine, t) => `table ${ine || ''}${DB_SCHEMA}.${t}`);
+}
 
 function getPool(): Pool {
   if (!pool) {
-    pool = new Pool({
+    const p = new Pool({
       connectionString: postgresUrl(),
       ssl: process.env.DATABASE_SSL !== 'false' ? { rejectUnauthorized: false } : undefined,
       max: 5,
-      options: `-c search_path=${DB_SCHEMA}`,
     });
+    // Transparently schema-qualify every statement run through the pool.
+    const orig = p.query.bind(p);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    p.query = ((text: any, ...rest: any[]) => {
+      if (typeof text === 'string') return (orig as any)(qualify(text), ...rest);
+      if (text && typeof text.text === 'string') return (orig as any)({ ...text, text: qualify(text.text) }, ...rest);
+      return (orig as any)(text, ...rest);
+    }) as typeof p.query;
+    pool = p;
   }
   return pool;
 }
@@ -61,7 +83,6 @@ function getPool(): Pool {
 // ── Schema (idempotent) ───────────────────────────────────────
 const SCHEMA = `
 create schema if not exists ${DB_SCHEMA};
-set search_path to ${DB_SCHEMA};
 create table if not exists jobs (
   id text primary key,
   title text not null,
@@ -236,44 +257,47 @@ function ensureSchema(): Promise<void> {
 
 async function doEnsureSchema(): Promise<void> {
   const client = await getPool().connect();
+  // The pooled client bypasses the pool.query proxy, so qualify here too.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const cq = (text: string, params?: any[]) => client.query(qualify(text), params);
   try {
-    await client.query(SCHEMA);
+    await cq(SCHEMA);
     // Upgrade any pre-existing tables that predate the current schema
     // (e.g. a `users` table created by another app without a `name` column).
-    await client.query(MIGRATE);
+    await cq(MIGRATE);
 
     // Seed demo data on first run (when tables are empty).
-    const { rows } = await client.query('select count(*)::int as n from users');
+    const { rows } = await cq('select count(*)::int as n from users');
     if (rows[0].n === 0) {
       for (const u of seedUsers) {
-        await client.query(
+        await cq(
           `insert into users (id, email, name, role, password) values ($1,$2,$3,$4,$5) on conflict (email) do nothing`,
           [u.id, u.email, u.name, u.role, u.password || null],
         );
       }
       for (const j of seedJobs) {
-        await client.query(
+        await cq(
           `insert into jobs (id, title, company, department, location, remote, employment_type, salary_min, salary_max, currency, description, requirements, skills, status, posted_by)
            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) on conflict (id) do nothing`,
           [j.id, j.title, j.company, j.department, j.location, j.remote, j.employmentType, j.salaryMin, j.salaryMax, j.currency, j.description, j.requirements, j.skills, j.status, j.postedBy],
         );
       }
       for (const c of seedCandidates) {
-        await client.query(
+        await cq(
           `insert into candidates (id, name, email, location, title, skills, resume_summary, years_experience)
            values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict (id) do nothing`,
           [c.id, c.name, c.email, c.location, c.title, c.skills, c.resumeSummary, c.yearsExperience],
         );
       }
       for (const a of seedApplications) {
-        await client.query(
+        await cq(
           `insert into applications (id, candidate_id, job_id, status, match_score, screening)
            values ($1,$2,$3,$4,$5,$6) on conflict (id) do nothing`,
           [a.id, a.candidateId, a.jobId, a.status, a.matchScore, a.screening || null],
         );
       }
       for (const ap of seedApprovals) {
-        await client.query(
+        await cq(
           `insert into approvals (id, type, title, description, entity_id, submitted_by, status, agent_recommendation, agent_reasoning, risk_score)
            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict (id) do nothing`,
           [ap.id, ap.type, ap.title, ap.description, ap.entityId, ap.submittedBy, ap.status, ap.agentRecommendation, ap.agentReasoning, ap.riskScore],
@@ -285,7 +309,7 @@ async function doEnsureSchema(): Promise<void> {
     // already-seeded database, and even if the person self-signed-up first
     // (then this just promotes them to admin and keeps their password).
     for (const u of coreAdmins) {
-      await client.query(
+      await cq(
         `insert into users (id, email, name, role, password)
          values ($1,$2,$3,$4,$5)
          on conflict (email) do update set role = 'admin'`,
