@@ -1,6 +1,7 @@
 import { registerAllAgents, runAgent } from '@/lib/agents';
 import { data } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
+import { notifyOnApproval } from '@/lib/notify';
 
 // Every approval route requires an ADMIN session. Approvals are internal
 // governance — candidates/recruiters/clients must never read or act on them.
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
   await data.approvals.decide(body.id, body.status, actor);
 
   // Activate the linked entity on approval
+  let notification = null;
   if (body.status === 'approved') {
     if (approval.type === 'job_posting' && approval.entityId) {
       await data.jobs.update(approval.entityId, { status: 'active' });
@@ -43,6 +45,9 @@ export async function POST(request: Request) {
     if (approval.type === 'offer' && approval.entityId) {
       await data.applications.update(approval.entityId, { status: 'offer_extended' });
     }
+    // Automatically email the candidate for interview invites and offers.
+    // Scheduling stays automated — the invite carries a proposed slot.
+    notification = await notifyOnApproval(approval);
   }
 
   // Ask the Approval Agent to sanity-check manual decisions (governance).
@@ -58,6 +63,7 @@ export async function POST(request: Request) {
   return Response.json({
     approval: await data.approvals.get(body.id),
     agentNote: check.result.reasoning,
+    notification,
   });
 }
 

@@ -114,8 +114,23 @@ export default function Admin() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "failed");
-      setNote(`✅ ${status.toUpperCase()} — ${json.agentNote}`);
-      toast(`Approval ${status}`, status === "approved" ? "success" : status === "rejected" ? "error" : "info");
+      // Surface the automatic candidate email result, when one was sent.
+      const n = json.notification as
+        | { action: string; status: string; to?: string; slot?: string }
+        | null;
+      let emailLine = "";
+      if (n && n.action !== "none") {
+        const what = n.action === "offer" ? "Offer email" : "Interview invite";
+        if (n.status === "sent")
+          emailLine = ` · 📧 ${what} emailed to ${n.to}${n.slot ? ` (proposed ${n.slot})` : ""}`;
+        else if (n.status === "not_configured")
+          emailLine = ` · ✉️ ${what} ready for ${n.to} — add RESEND_API_KEY in Vercel to send`;
+        else if (n.status === "no_recipient") emailLine = ` · ⚠️ ${what} not sent (candidate has no email)`;
+        else if (n.status === "error") emailLine = ` · ⚠️ ${what} could not be sent`;
+      }
+      setNote(`✅ ${status.toUpperCase()} — ${json.agentNote}${emailLine}`);
+      if (n?.status === "sent") toast(`Approved — candidate emailed`, "success");
+      else toast(`Approval ${status}`, status === "approved" ? "success" : status === "rejected" ? "error" : "info");
       refresh();
       ov.refresh();
     } catch (e) {

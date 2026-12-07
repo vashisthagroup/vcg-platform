@@ -133,6 +133,26 @@ export async function POST(request: Request) {
     context: { jobTitle: job.title, company: job.company, candidateName: candidate.name, score: application.matchScore },
   });
 
+  // 5) Queue an interview-invite approval so an admin can approve → Vitae then
+  //    emails the candidate automatically (see /api/approvals + lib/notify).
+  const score = application.matchScore || 0;
+  await data.approvals.add({
+    id: `apr-${crypto.randomUUID().slice(0, 8)}`,
+    type: 'outreach',
+    title: `Approve outreach — interview invite to ${candidate.name}`,
+    description: `Drafted interview invitation for ${job.title}. Match ${score}/100.`,
+    entityId: application.id,
+    submittedBy: 'emploi',
+    status: 'pending',
+    agentRecommendation: score >= 70 ? 'approve' : 'review',
+    agentReasoning:
+      score >= 70
+        ? 'Strong match — standard interview invite, safe to approve for sending.'
+        : 'Moderate match — review before inviting to interview.',
+    riskScore: Math.max(5, Math.min(60, 100 - score)),
+    createdAt: new Date().toISOString(),
+  });
+
   return Response.json({
     application,
     candidate,

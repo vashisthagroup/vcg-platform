@@ -51,6 +51,24 @@ export async function sendEmail(opts: {
   }
 }
 
+// Wrap plain-text (with newlines) in the branded VCG email shell.
+export function wrapEmail(bodyText: string, opts?: { heading?: string }): string {
+  const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
+  const paragraphs = esc(bodyText)
+    .split(/\n{2,}/)
+    .map((p) => `<p style="font-size:15px;line-height:1.6;margin:0 0 14px">${p.replace(/\n/g, '<br>')}</p>`)
+    .join('');
+  return `
+  <div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#0f172a">
+    <div style="font-weight:700;font-size:18px;letter-spacing:.3px">Vashistha Consulting Group</div>
+    ${opts?.heading ? `<div style="color:#64748b;font-size:13px;margin-top:2px">${esc(opts.heading)}</div>` : ''}
+    <div style="height:1px;background:#e2e8f0;margin:16px 0"></div>
+    ${paragraphs}
+    <div style="height:1px;background:#e2e8f0;margin:18px 0"></div>
+    <div style="font-size:12px;color:#94a3b8">Sent via Vitae — VCG's applicant tracking system.</div>
+  </div>`;
+}
+
 // ── Branded password-reset email ─────────────────────────────
 export function resetCodeEmail(code: string, appName: string): { subject: string; html: string; text: string } {
   const subject = `Your ${appName} password reset code`;
