@@ -119,6 +119,20 @@ form{padding:24px 28px 28px}
 .screen-head h2{font-size:1.35rem;font-weight:800;color:var(--ink)}
 .screen-head p{color:var(--body);font-size:.92rem;margin-top:6px;line-height:1.55}
 #screenQs .field{margin-bottom:16px}
+#screenQs .screen-section{font-weight:800;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:var(--orange-2);margin:26px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+#screenQs .screen-section:first-child{margin-top:4px}
+#screenQs input[type=text],#screenQs input[type=number]{width:100%}
+.check-grid{display:grid;gap:9px;margin-top:4px}
+@media(min-width:560px){.check-grid{grid-template-columns:1fr 1fr}}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:.86rem;line-height:1.35;color:var(--body);cursor:pointer;padding:9px 11px;border:1px solid var(--border-2);border-radius:9px;background:#fff;transition:border-color .12s,background .12s}
+.chk:hover{border-color:var(--orange)}
+.chk:has(input:checked){border-color:var(--orange);background:var(--orange-soft)}
+.chk input{width:16px;height:16px;margin-top:1px;flex:none;accent-color:var(--orange);cursor:pointer}
+.rating-row{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}
+.rate{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:9px 0;border:1px solid var(--border-2);border-radius:9px;background:#fff;font-weight:700;color:var(--body);cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+.rate:hover{border-color:var(--orange)}
+.rate:has(input:checked){border-color:var(--orange);background:var(--orange);color:#fff}
+.rate input{position:absolute;opacity:0;width:0;height:0}
 .success{padding:48px 32px;text-align:center}
 .success .ok{height:66px;width:66px;border-radius:999px;background:var(--green-bg);color:var(--green-tx);display:grid;place-items:center;margin:0 auto}
 .success .ok svg{width:32px;height:32px}
@@ -399,22 +413,81 @@ const ROLE_ORDER = Object.keys(JOBS);
 
 // ---------- Screening forms (required next step for these roles) ----------
 const SCREENING = {
+  // Real questions sourced from VCG's live Google Forms screening forms.
   'AI Engineer':[
-    {q:'How many years have you built and shipped LLM / agentic systems to production?',type:'select',opts:['Less than 1 year','1–2 years','2–4 years','4+ years']},
-    {q:'Describe one agentic or RAG system you shipped — your role, the stack, and how you evaluated it.',type:'textarea'},
-    {q:'How would you rate your Python level?',type:'select',opts:['Basic','Intermediate','Advanced','Expert']},
-    {q:'Are you comfortable with a fully remote, flexible contract engagement?',type:'select',opts:['Yes','No','Depends on terms']},
+    {type:'multi',q:'Select the technologies and tools you have used hands-on in real work',opts:['Python','LLM APIs & Prompt Engineering','RAG (Retrieval-Augmented Generation)','LangGraph','CrewAI','AutoGen','Other Agent Frameworks','Vector Databases','MCP / Function Calling / Tool Integrations','Evaluation & Observability Tools','Cloud Deployment (AWS / Azure / GCP)']},
+    {type:'text',q:'How many production-grade AI agents (not POCs or demos) have you built and shipped?',ph:'e.g. 3'},
+    {type:'rating',q:'Self-Rating: Data Structures & Algorithms'},
+    {type:'rating',q:'Self-Rating: System Design (HLD / LLD & Production Engineering)'},
+    {type:'rating',q:'Self-Rating: Architecting Production Agentic Systems'},
+    {type:'section',q:'Production & Agentic Deep-Dive'},
+    {type:'textarea',q:'Production Agent Case Study: Walk through one production agent you took live—what workflow it ran, what tools/APIs/data sources it integrated, its real-world traffic/scale, and your exact role.'},
+    {type:'textarea',q:'Orchestration, Memory & Failure Handling: How do you design planning, memory, and tool orchestration in a multi-step agent, and how do you handle wrong tool calls, partial failures, or loops in production?'},
+    {type:'textarea',q:'RAG, Hallucinations & Evaluation: How do you ground responses with RAG/enterprise data, curb hallucinations, and evaluate/monitor accuracy, latency, and token/API cost in production?'},
+    {type:'textarea',q:'Deterministic vs. Agentic Logic & Edge Cases: When do you choose deterministic rules/workflows over an LLM agent, and how do you handle live production edge cases (such as latency spikes or imbalanced data/rare edge cases)?'},
+    {type:'textarea',q:'Client & Stakeholder Communication: Describe a time you explained a technical limitation, failure mode, or architectural trade-off clearly to a non-technical stakeholder or client.'},
   ],
   'Senior Recruiter (IC)':[
-    {q:'How many years of in-house (not agency) recruiting do you have?',type:'select',opts:['Less than 2 years','2–4 years','4–7 years','7+ years']},
-    {q:'Walk us through one hard Product or Strategy role you closed end-to-end.',type:'textarea'},
-    {q:'Have you built talent maps and compensation benchmarks before?',type:'select',opts:['Yes, regularly','Occasionally','No']},
-    {q:'Which stage of company have you hired for most recently?',type:'select',opts:['Seed / Series A','Series B–C','Growth / Late stage','Enterprise']},
+    {type:'select',q:'Which best describes your role?',opts:['Pure-play recruiter / Talent Acquisition (100% hiring)','Mostly recruitment, with some HR work','HR generalist / HRBP who also handles hiring','Recruitment agency / consultancy recruiter']},
+    {type:'select',q:'Do you currently manage a recruitment team?',opts:['No - I am a hands-on IC recruiter','Yes, 1 - 3 people, but I still own my own requirements end-to-end','Yes, I lead a team and mostly delegate sourcing and closing']},
+    {type:'select',q:'This is an IC role: you will own requirements end-to-end and work directly with Business Heads. Which best describes you?',opts:['I prefer IC roles - I like owning hiring end-to-end','I am comfortable with an IC role','I would prefer to manage a team']},
+    {type:'select',q:'Are you comfortable working from the office in Bangalore?',opts:['Yes, I am based in Bangalore','Yes, I can relocate','No']},
+    {type:'select',q:'Total years of recruitment experience',opts:['Less than 3 years','3 - 5 years','5 - 8 years','More than 8 years']},
+    {type:'section',q:'Startup, B2B & Hiring Exposure'},
+    {type:'select',q:'What is the funding stage of your current / most recent company?',opts:['Bootstrapped / Seed','Series A','Series B','Series C','Series D or later / Pre-IPO','Listed company / MNC / large corporate','Recruitment agency / consultancy']},
+    {type:'select',q:'What is the highest-stage startup where you have worked as an in-house recruiter?',opts:['Never worked in-house at a startup','Seed / Series A','Series B','Series C or later']},
+    {type:'multi',q:'Which functions have you hired for end-to-end? (select all that apply)',opts:['Engineering (backend, frontend, mobile, data)','Product (PMs, APMs, Growth PMs)','Strategy / BizOps / Chief of Staff','Operations (B2B / enterprise)','Sales / GTM / Business Development','Design / UX','Content / Marketing / Growth','Analytics / Data Science']},
+    {type:'select',q:'What is your split between IT and Non-IT hiring?',opts:['Mostly IT (more than 80%)','Balanced mix of IT and Non-IT','Mostly Non-IT (more than 80%)']},
+    {type:'multi',q:'Which seniority levels have you closed? (select all that apply)',opts:['Entry level (0 - 2 years)','Mid level (3 - 6 years)','Senior (7 - 12 years)','Leadership (Director / VP / Head of function)']},
+    {type:'select',q:'How many hires did you personally close in the last 12 months?',opts:['Less than 20','20 - 40','40 - 70','More than 70']},
+    {type:'multi',q:'Which strategic hiring work have you done yourself? (select all that apply)',opts:['Market / talent mapping for niche roles','Compensation benchmarking for offers and budgets','Hiring strategy docs or pitch decks presented to leadership','Building talent pipelines before roles open','Restructuring a JD with a Business Head based on market data','Designing interview loops and scorecards','Offer negotiation and closing above-band candidates','Employer branding / candidate outreach campaigns']},
+    {type:'multi',q:'Which tools do you use regularly?',opts:['LinkedIn Recruiter','Naukri RMS / Resdex','An ATS (Lever, Greenhouse, Darwinbox, Zoho Recruit, etc.)','Excel / Google Sheets dashboards','AI sourcing tools','Other']},
+    {type:'number',q:'Current CTC (in LPA)'},
+    {type:'number',q:'Expected CTC (in LPA)'},
+    {type:'select',q:'Notice period',opts:['Immediate','15 days','30 days','60 days','90 days']},
+    {type:'select',q:'Which best describes the business model of the companies you have hired for?',opts:['B2B SaaS / enterprise tech','B2B marketplace / services / logistics','B2B2C / platform serving both businesses and consumers','Consumer internet / product app (not D2C brands)','Only D2C / consumer brands (e-commerce, FMCG, retail)']},
+    {type:'section',q:'Hiring Strategy & Scenarios'},
+    {type:'select',q:"NICHE ROLE: Client needs a 'Growth PM for Bharat users' - a new, experimental role with a very small talent pool. What is your approach?",opts:['Post the JD on job portals and wait for applicants','Map adjacent talent pools (PMs at vernacular or consumer apps, growth analysts, consultants with Bharat exposure), agree must-haves vs trainable skills with the Business Head, and share a pitch doc with pool size and trade-offs','Ask an agency to find the candidate','Only target PMs with the exact same title at competitors']},
+    {type:'select',q:'PRODUCT & STRATEGY: A Business Head wants an ex-consultant with 3 years of startup strategy experience, but the budget is 30% below market. What do you do?',opts:['Start sourcing anyway and hope someone accepts','Tell the Business Head the role cannot be filled','Lower the bar without discussing it','Share a market map with pool size and CTC benchmarks, then propose clear options: adjust budget, broaden the profile, or re-level the role']},
+    {type:'select',q:'PIPELINES: Leadership says 4 senior Product roles will open next quarter. What do you do now?',opts:['Map target companies, engage passive talent early, and keep a warm pipeline tracker ready before the roles open','Wait until the roles are formally approved','Ask the Product head to share referrals when roles open','Post a generic "we are hiring" message on LinkedIn']},
+    {type:'select',q:'ENGINEERING: A backend Engineering Manager has rejected 8 of 10 profiles without clear feedback. What do you do?',opts:['Keep sending more profiles until one works','Escalate to the CTO that the manager is too picky','Run a calibration call with sample profiles, redefine must-haves vs nice-to-haves, and document the agreement in a MOM','Switch to a different hiring manager']},
+    {type:'select',q:'B2B OPERATIONS: You need to hire 10 Operations leads across 4 cities in 30 days. What is your plan?',opts:['Source everything through one job portal','Build a sourcing plan by channel and city, lock interview panel slots upfront, and track the funnel daily with the Business Head','Ask each city manager to hire for themselves','Hire the first 10 candidates who clear one round']},
+    {type:'select',q:'CLOSING: Your top candidate for a critical Strategy role asks for 25% above the approved band. What do you do?',opts:['Reject the candidate - the band is fixed','Promise the amount and seek approval later','Ask the candidate to lower their expectation without discussion','Build a compensation case with benchmarks and role criticality, present it to leadership, and explore ESOPs or a joining bonus']},
+    {type:'textarea',max:600,q:'Give one example of a niche or experimental role you hired for at a startup when the talent pool was limited. How did you build the pipeline, and what was the outcome?'},
+    {type:'textarea',max:300,q:'Have you presented a hiring strategy or pitch doc to leadership? What did it include?'},
+    {type:'text',optional:true,q:'Optional: Share a link to an anonymised market map, hiring strategy doc or pitch deck you have created.',ph:'https://… (optional)'},
   ],
   'Senior HR Business Partner':[
-    {q:'How many years in a dedicated HRBP role?',type:'select',opts:['Less than 3 years','3–5 years','5–8 years','8+ years']},
-    {q:'Describe a time you coached a manager through a difficult people situation.',type:'textarea'},
-    {q:'Highest HR qualification?',type:'select',opts:['MBA/PGDM (HR)','PG Diploma','HR Certification','Other']},
+    {type:'select',q:'Years of experience specifically as an HRBP',opts:['Less than 2 years','2 - 4 years','4 - 6 years','More than 6 years']},
+    {type:'select',q:'Do you currently manage an HR team?',opts:['No - I am a hands-on IC HRBP','Yes, 1 - 3 people, but I still do most of the hands-on work','Yes, I lead a team and mostly delegate execution']},
+    {type:'select',q:'This is an IC role with no direct reports. Which best describes you?',opts:['I prefer IC roles - I like being hands-on','I am comfortable with an IC role','I would prefer to manage a team']},
+    {type:'select',q:'Total years of HR experience',opts:['Less than 5 years','5 - 6 years','6 - 8 years','More than 8 years']},
+    {type:'section',q:'Startup, B2B & Functional Exposure'},
+    {type:'select',q:'What is the funding stage of your current / most recent company?',opts:['Bootstrapped / Seed','Series A','Series B','Series C','Series D or later / Pre-IPO','Listed company / MNC / large corporate','Non-startup SME or services firm']},
+    {type:'select',q:'What is the highest-stage startup where you have worked as an HRBP?',opts:['Never worked at a startup','Seed / Series A','Series B','Series C or later']},
+    {type:'multi',q:'Which functions have you been the primary HRBP for? (select all that apply)',opts:['Engineering / Tech','Product','Strategy / Business Finance','Operations','Sales / GTM','Customer Success / Support','Marketing / Content']},
+    {type:'select',q:'What was the largest Engineering + Product headcount you supported as HRBP?',opts:['None','Less than 50','50 - 150','150 - 300','More than 300']},
+    {type:'multi',q:'For Operations teams, what have you handled hands-on?',opts:['Productivity metrics and SLA-linked performance','Shift / rota-based workforce planning','Frontline or early-tenure attrition','Capability building for ops managers','None of these']},
+    {type:'number',q:'Current CTC (in LPA)'},
+    {type:'number',q:'Expected CTC (in LPA)'},
+    {type:'select',q:'Notice period',opts:['Immediate','15 days','30 days','60 days','90 days']},
+    {type:'select',q:'Which best describes the business model of the companies where you worked as HRBP?',opts:['B2B SaaS / enterprise tech','B2B marketplace / services / logistics','B2B2C / platform serving both businesses and consumers','Consumer internet / product app (not D2C brands)','Only D2C / consumer brands (e-commerce, FMCG, retail)']},
+    {type:'section',q:'Performance Management Depth & Scenarios'},
+    {type:'select',q:'Roughly what share of your HRBP work in the last 2 years was performance management?',opts:['Less than 25%','25 - 50%','50 - 75%','More than 75% (pure-play performance work)']},
+    {type:'select',q:'How many end-to-end performance cycles have you owned (goal setting to final ratings)?',opts:['None','1 - 2 cycles','3 - 5 cycles','More than 5 cycles']},
+    {type:'select',q:'What was the largest employee population covered in a performance cycle you owned?',opts:['Less than 100','100 - 300','300 - 700','More than 700']},
+    {type:'multi',q:'Which parts of performance management have you personally owned? (select all that apply)',opts:['Goal setting (OKRs / KPIs) with business heads','Quarterly / mid-year check-ins','Annual reviews and rating process','Calibration sessions across teams','Rating distribution / normalisation','Promotion cycles and criteria','Probation reviews','Performance improvement plans (PIPs)','Linking performance to increments, bonus or ESOPs','Designing or rebuilding the performance process from scratch']},
+    {type:'multi',q:'Which performance frameworks have you implemented?',opts:['OKRs','KPIs / balanced scorecard','Continuous feedback / check-ins','360-degree feedback','Competency / levelling frameworks','None of these']},
+    {type:'multi',q:'Which performance tools have you run cycles on?',opts:['Darwinbox','Keka','Lattice','Culture Amp','SAP SuccessFactors','Workday','Zoho People','Google Sheets / Excel-based process','Other']},
+    {type:'rating',q:'How strong are you with performance data in Excel / Google Sheets (rating distributions, pivots, dashboards)? (1 = Beginner, 5 = Expert)'},
+    {type:'select',q:"CALIBRATION: In calibration, Engineering managers have rated 70% of their team as 'Exceeds expectations'. What do you do?",opts:['Accept the ratings - managers know their teams best','Force the ratings into a bell curve without discussion','Ask managers to back each rating with goal outcomes and evidence, compare across teams, and calibrate towards the agreed distribution','Escalate to the CTO and let them decide']},
+    {type:'select',q:"GOAL SETTING: Product managers' goals say only 'ship features on time'. The Product & Strategy head wants better goals. What do you do?",opts:['Work with the Product head to set outcome-based OKRs linked to business metrics like adoption, retention or revenue','Leave the goals as they are - shipping is what matters','Share a generic goal template and ask PMs to fill it in','Replace goals with a peer feedback survey']},
+    {type:'select',q:'PIP: A B2B Operations manager wants to put an under-performer on a PIP immediately, but there is no documented feedback so far. What do you advise?',opts:['Start the PIP right away as requested','Skip the PIP and move straight to exit','Ask the manager to wait until the annual review','First give structured feedback with clear, measurable expectations; move to a PIP only if gaps continue, with defined goals, support and a timeline']},
+    {type:'select',q:'PROMOTIONS: Engineering promotions have mostly been based on tenure, and strong performers are leaving. How do you fix this?',opts:['Promote everyone who has completed 2 years','Define level-based promotion criteria, require evidence for each case, and run a calibrated promotion committee','Stop promotions until a new framework is ready next year','Let each manager decide promotions on their own']},
+    {type:'select',q:'SERIES B SCALE: The company just raised its Series B and has no formal performance process. The CEO wants one live within 8 weeks. What do you do?',opts:['Buy an enterprise performance tool and roll out every feature at once','Copy the process from your previous company as it is','Design a simple v1 (goals, quarterly check-ins, one calibrated review), pilot it with one function, then iterate before the company-wide rollout','Ask for 6 months to design a complete system']},
+    {type:'select',q:'IC CAREER PATHS: The CTO wants to promote a top engineer to Engineering Manager, but they have weak people skills and mainly want growth. What do you advise?',opts:['Discuss a senior IC path (Staff / Principal), assess readiness for management, and suggest a trial or leadership program if they want to manage','Promote them - top performers make the best managers','Tell the engineer there is no growth path right now','Ask the engineer to find a mentor on their own']},
+    {type:'textarea',max:300,q:'Describe a performance process you built or fixed and its measurable business impact. (Max 300 characters)'},
+    {type:'textarea',max:300,q:"A manager avoids giving tough feedback and rates everyone 'Meets expectations'. In 2 - 3 lines, how do you handle it?"},
   ],
   'Developer (Python · UniVerse · UniBasic)':[
     {q:'Years of hands-on experience with Python?',type:'select',opts:['Less than 2 years','2–4 years','4–6 years','6–8 years','8+ years']},
@@ -522,10 +595,24 @@ function showScreening(data){
   const qs = SCREENING[data.role] || [];
   el('screenTitle').textContent = 'Screening — ' + data.role;
   el('screenQs').innerHTML = qs.map((item,i)=>{
-    const field = item.type==='textarea'
-      ? `<textarea name="q${i}" placeholder="Your answer…"></textarea>`
-      : `<select name="q${i}" required><option value="">Select…</option>${item.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
-    return `<div class="field"><label>${esc(item.q)} ${item.type==='textarea'?'':'<span class="req">*</span>'}</label>${field}</div>`;
+    if(item.type==='section') return `<div class="screen-section">${esc(item.q)}</div>`;
+    const req = item.optional ? '' : ' required';
+    const star = item.optional ? '' : ' <span class="req">*</span>';
+    let field;
+    if(item.type==='textarea'){
+      field = `<textarea name="q${i}"${item.max?` maxlength="${item.max}"`:''}${req} placeholder="Your answer…"></textarea>`;
+    } else if(item.type==='text'){
+      field = `<input type="text" name="q${i}"${req} placeholder="${esc(item.ph||'Your answer…')}">`;
+    } else if(item.type==='number'){
+      field = `<input type="number" step="0.1" min="0" inputmode="decimal" name="q${i}"${req} placeholder="e.g. 18.5">`;
+    } else if(item.type==='rating'){
+      field = `<div class="rating-row">`+[1,2,3,4,5].map(n=>`<label class="rate"><input type="radio" name="q${i}" value="${n}"${req}><span>${n}</span></label>`).join('')+`</div>`;
+    } else if(item.type==='multi'){
+      field = `<div class="check-grid">`+item.opts.map(o=>`<label class="chk"><input type="checkbox" name="q${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')+`</div>`;
+    } else {
+      field = `<select name="q${i}"${req}><option value="">Select…</option>${item.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+    }
+    return `<div class="field"><label>${esc(item.q)}${star}</label>${field}</div>`;
   }).join('');
   el('formStage').style.display='none';
   el('successStage').style.display='none';
@@ -553,10 +640,21 @@ form.addEventListener('submit', async (e) => {
 // Screening submit
 el('screenForm').addEventListener('submit', (e) => {
   e.preventDefault();
+  const qs = SCREENING[pendingApp.role] || [];
+  // Enforce "at least one" for required multi-select groups (checkboxes can't use native required).
+  for (let i=0;i<qs.length;i++){
+    const item=qs[i];
+    if(item.type==='multi' && !item.optional && !el('screenForm').querySelector('input[name="q'+i+'"]:checked')){
+      alert('Please select at least one option for:\n\n'+item.q); return;
+    }
+  }
   if (!el('screenForm').reportValidity()) return;
   const sfd = new FormData(el('screenForm'));
-  const qs = SCREENING[pendingApp.role] || [];
-  pendingApp.screening = qs.map((item,i)=>({ q:item.q, a:sfd.get('q'+i)||'' }));
+  pendingApp.screening = qs.map((item,i)=>{
+    if(item.type==='section') return null;
+    const a = item.type==='multi' ? sfd.getAll('q'+i).join(', ') : (sfd.get('q'+i)||'');
+    return { q:item.q, a };
+  }).filter(Boolean);
   pendingApp.screeningDone = true;
   pendingApp.stageIdx = 2; // Screening done → Assessment is next
   finishApply(pendingApp);
