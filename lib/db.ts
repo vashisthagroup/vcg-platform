@@ -25,7 +25,7 @@ import { isSupabaseConfigured } from './supabase';
 import { supabaseBackend } from './db-supabase';
 import { githubBackend, isGithubConfigured } from './db-github';
 import { postgresBackend, isPostgresConfigured } from './db-postgres';
-import { seedJobs, seedCandidates, seedApplications, seedApprovals, seedUsers } from './seed';
+import { seedJobs, seedCandidates, seedApplications, seedApprovals, seedUsers, coreAdmins } from './seed';
 
 // ── Public async data interface ──────────────────────────────
 export interface DataBackend {
@@ -81,6 +81,16 @@ class MemoryStore {
   users: User[] = [...seedUsers];
   audit: AuditEvent[] = [];
   agentRuns: AgentRun[] = [];
+
+  // Core admin accounts always exist with the admin role — created if missing,
+  // promoted if the person self-signed-up first (keeping their password).
+  ensureCoreAdmins() {
+    for (const a of coreAdmins) {
+      const existing = this.users.find((u) => u.email === a.email);
+      if (existing) existing.role = 'admin';
+      else this.users.push({ ...a });
+    }
+  }
 
   log(actor: string, action: string, target: string) {
     this.audit.unshift({ id: crypto.randomUUID(), actor, action, target, timestamp: new Date().toISOString() });
@@ -139,6 +149,7 @@ function getStore(): MemoryStore {
   if (!globalThis.__vcgStore) {
     globalThis.__vcgStore = new MemoryStore();
     globalThis.__vcgStore.load();
+    globalThis.__vcgStore.ensureCoreAdmins();
   }
   return globalThis.__vcgStore;
 }

@@ -11,7 +11,7 @@
 import { Pool } from 'pg';
 import { DataBackend } from './db';
 import { Job, Candidate, Application, Approval, AuditEvent, AgentRun, User } from '@/types';
-import { seedJobs, seedCandidates, seedApplications, seedApprovals, seedUsers } from './seed';
+import { seedJobs, seedCandidates, seedApplications, seedApprovals, seedUsers, coreAdmins } from './seed';
 
 export const isPostgresConfigured = () => Boolean(process.env.DATABASE_URL);
 
@@ -117,7 +117,20 @@ create table if not exists users (
 );
 `;
 
-async function ensureSchema(): Promise<void> {
+// Run the schema + seed + core-admin upsert once per process. Memoizing it
+// avoids re-running the DDL and the admin upsert on every single query.
+let schemaReady: Promise<void> | null = null;
+function ensureSchema(): Promise<void> {
+  if (!schemaReady) {
+    schemaReady = doEnsureSchema().catch((e) => {
+      schemaReady = null; // allow a later retry if the first init failed
+      throw e;
+    });
+  }
+  return schemaReady;
+}
+
+async function doEnsureSchema(): Promise<void> {
   const client = await getPool().connect();
   try {
     await client.query(SCHEMA);
@@ -159,6 +172,18 @@ async function ensureSchema(): Promise<void> {
           [ap.id, ap.type, ap.title, ap.description, ap.entityId, ap.submittedBy, ap.status, ap.agentRecommendation, ap.agentReasoning, ap.riskScore],
         );
       }
+    }
+
+    // Always ensure core admin accounts exist with the admin role — even on an
+    // already-seeded database, and even if the person self-signed-up first
+    // (then this just promotes them to admin and keeps their password).
+    for (const u of coreAdmins) {
+      await client.query(
+        `insert into users (id, email, name, role, password)
+         values ($1,$2,$3,$4,$5)
+         on conflict (email) do update set role = 'admin'`,
+        [u.id, u.email, u.name, u.role, u.password || null],
+      );
     }
   } finally {
     client.release();

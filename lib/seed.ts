@@ -235,3 +235,11 @@ export const seedUsers: User[] = [
   { id: 'u-cand', email: 'candidate@vcg.com', name: 'Priya Verma', role: 'candidate', password: 'demo123' },
 ];
 
+// Core admin accounts that must always exist and always have the admin role.
+// Unlike seedUsers (inserted only into an empty database), these are upserted
+// on every startup: they are created if missing, and promoted to admin if the
+// person self-signed-up first — their chosen password is kept either way.
+export const coreAdmins: User[] = [
+  { id: 'u-gaurav', email: 'gaurav@vashisthagroup.net', name: 'Gaurav', role: 'admin', password: 'Vcg@Admin2026' },
+];
+
