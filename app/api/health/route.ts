@@ -6,15 +6,7 @@ import { postgresUrl } from '@/lib/db-postgres';
 export async function GET() {
   registerAllAgents();
   const { provider, model } = detectProvider();
-  const [jobs, candidates, applications, approvals, agentRuns] = await Promise.all([
-    data.jobs.list(),
-    data.candidates.list(),
-    data.applications.list(),
-    data.approvals.list(),
-    data.agentRuns.list(),
-  ]);
-  // Which data backend is actually active, and whether a persistent store is
-  // configured. Booleans only — never the secret values themselves.
+
   const hasPostgres = !!postgresUrl();
   const backend = hasPostgres
     ? 'postgres'
@@ -24,8 +16,33 @@ export async function GET() {
         ? 'github'
         : 'memory';
 
+  // Try the data layer, but never 500 the health check — report the error so
+  // we can diagnose a misconfigured database without taking the route down.
+  let counts: Record<string, number> | null = null;
+  let dbError: { message: string; code?: string } | null = null;
+  try {
+    const [jobs, candidates, applications, approvals, agentRuns] = await Promise.all([
+      data.jobs.list(),
+      data.candidates.list(),
+      data.applications.list(),
+      data.approvals.list(),
+      data.agentRuns.list(),
+    ]);
+    counts = {
+      jobs: jobs.length,
+      candidates: candidates.length,
+      applications: applications.length,
+      approvals: approvals.length,
+      agentRuns: agentRuns.length,
+    };
+  } catch (e: unknown) {
+    const err = e as { message?: string; code?: string };
+    // Message only — the connection string / password is never included here.
+    dbError = { message: String(err?.message || e).slice(0, 300), code: err?.code };
+  }
+
   return Response.json({
-    ok: true,
+    ok: !dbError,
     timestamp: new Date().toISOString(),
     agents: listAgents().length,
     model: { provider, model, live: provider !== 'fallback' },
@@ -36,12 +53,7 @@ export async function GET() {
       supabase: !!process.env.SUPABASE_URL,
       githubToken: !!process.env.GITHUB_TOKEN,
     },
-    counts: {
-      jobs: jobs.length,
-      candidates: candidates.length,
-      applications: applications.length,
-      approvals: approvals.length,
-      agentRuns: agentRuns.length,
-    },
+    counts,
+    dbError,
   });
 }
