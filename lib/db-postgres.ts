@@ -139,6 +139,78 @@ create table if not exists users (
 );
 `;
 
+// Idempotent migration: bring any pre-existing (older or foreign) tables up to
+// the current schema by adding missing columns. ADD COLUMN IF NOT EXISTS is
+// non-destructive — it never drops or rewrites existing data — which matters
+// because the connected database may already hold a differently-shaped `users`
+// table (or be shared with another app).
+const MIGRATE = `
+alter table jobs add column if not exists title text;
+alter table jobs add column if not exists company text;
+alter table jobs add column if not exists department text;
+alter table jobs add column if not exists location text;
+alter table jobs add column if not exists remote boolean;
+alter table jobs add column if not exists employment_type text;
+alter table jobs add column if not exists salary_min numeric;
+alter table jobs add column if not exists salary_max numeric;
+alter table jobs add column if not exists currency text;
+alter table jobs add column if not exists description text;
+alter table jobs add column if not exists requirements text[] default '{}';
+alter table jobs add column if not exists skills text[] default '{}';
+alter table jobs add column if not exists status text;
+alter table jobs add column if not exists posted_by text;
+alter table jobs add column if not exists created_at timestamptz default now();
+alter table jobs add column if not exists updated_at timestamptz default now();
+alter table candidates add column if not exists name text;
+alter table candidates add column if not exists email text;
+alter table candidates add column if not exists phone text;
+alter table candidates add column if not exists location text;
+alter table candidates add column if not exists title text;
+alter table candidates add column if not exists skills text[] default '{}';
+alter table candidates add column if not exists resume_summary text;
+alter table candidates add column if not exists linkedin_url text;
+alter table candidates add column if not exists years_experience integer;
+alter table candidates add column if not exists created_at timestamptz default now();
+alter table candidates add column if not exists updated_at timestamptz default now();
+alter table applications add column if not exists candidate_id text;
+alter table applications add column if not exists job_id text;
+alter table applications add column if not exists status text;
+alter table applications add column if not exists match_score integer;
+alter table applications add column if not exists screening jsonb;
+alter table applications add column if not exists notes text;
+alter table applications add column if not exists created_at timestamptz default now();
+alter table applications add column if not exists updated_at timestamptz default now();
+alter table approvals add column if not exists type text;
+alter table approvals add column if not exists title text;
+alter table approvals add column if not exists description text;
+alter table approvals add column if not exists entity_id text;
+alter table approvals add column if not exists submitted_by text;
+alter table approvals add column if not exists status text;
+alter table approvals add column if not exists agent_recommendation text;
+alter table approvals add column if not exists agent_reasoning text;
+alter table approvals add column if not exists risk_score integer;
+alter table approvals add column if not exists decided_by text;
+alter table approvals add column if not exists decided_at timestamptz;
+alter table approvals add column if not exists created_at timestamptz default now();
+alter table audit add column if not exists actor text;
+alter table audit add column if not exists action text;
+alter table audit add column if not exists target text;
+alter table audit add column if not exists timestamp timestamptz default now();
+alter table agent_runs add column if not exists agent text;
+alter table agent_runs add column if not exists input text;
+alter table agent_runs add column if not exists result text;
+alter table agent_runs add column if not exists model text;
+alter table agent_runs add column if not exists latency_ms integer;
+alter table agent_runs add column if not exists timestamp timestamptz default now();
+alter table users add column if not exists email text;
+alter table users add column if not exists name text not null default '';
+alter table users add column if not exists role text not null default 'candidate';
+alter table users add column if not exists password text;
+alter table users add column if not exists avatar_url text;
+alter table users add column if not exists created_at timestamptz default now();
+alter table users add column if not exists updated_at timestamptz default now();
+`;
+
 // Run the schema + seed + core-admin upsert once per process. Memoizing it
 // avoids re-running the DDL and the admin upsert on every single query.
 let schemaReady: Promise<void> | null = null;
@@ -156,6 +228,9 @@ async function doEnsureSchema(): Promise<void> {
   const client = await getPool().connect();
   try {
     await client.query(SCHEMA);
+    // Upgrade any pre-existing tables that predate the current schema
+    // (e.g. a `users` table created by another app without a `name` column).
+    await client.query(MIGRATE);
 
     // Seed demo data on first run (when tables are empty).
     const { rows } = await client.query('select count(*)::int as n from users');
