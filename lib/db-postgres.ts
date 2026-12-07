@@ -39,12 +39,20 @@ export const isPostgresConfigured = () => Boolean(postgresUrl());
 
 let pool: Pool | null = null;
 
+// All VCG tables live in their own schema so they never collide with whatever
+// else is in `public` — the connected database may be shared with another app
+// that already has an incompatible `users` table (integer id, no name column).
+// Every pooled connection starts with search_path set to this schema;
+// pg_catalog is always implicitly searched, so built-ins still resolve.
+const DB_SCHEMA = (process.env.PG_SCHEMA || 'vcg').replace(/[^a-zA-Z0-9_]/g, '') || 'vcg';
+
 function getPool(): Pool {
   if (!pool) {
     pool = new Pool({
       connectionString: postgresUrl(),
       ssl: process.env.DATABASE_SSL !== 'false' ? { rejectUnauthorized: false } : undefined,
       max: 5,
+      options: `-c search_path=${DB_SCHEMA}`,
     });
   }
   return pool;
@@ -52,6 +60,8 @@ function getPool(): Pool {
 
 // ── Schema (idempotent) ───────────────────────────────────────
 const SCHEMA = `
+create schema if not exists ${DB_SCHEMA};
+set search_path to ${DB_SCHEMA};
 create table if not exists jobs (
   id text primary key,
   title text not null,
