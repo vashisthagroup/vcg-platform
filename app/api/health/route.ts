@@ -14,7 +14,13 @@ export async function GET() {
   ]);
   // Which data backend is actually active, and whether a persistent store is
   // configured. Booleans only — never the secret values themselves.
-  const backend = process.env.DATABASE_URL
+  const hasPostgres = !!(
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL_NON_POOLING
+  );
+  const backend = hasPostgres
     ? 'postgres'
     : process.env.SUPABASE_URL
       ? 'supabase'
@@ -30,7 +36,7 @@ export async function GET() {
     backend,
     persistent: backend !== 'memory',
     env: {
-      databaseUrl: !!process.env.DATABASE_URL,
+      databaseUrl: hasPostgres,
       supabase: !!process.env.SUPABASE_URL,
       githubToken: !!process.env.GITHUB_TOKEN,
     },

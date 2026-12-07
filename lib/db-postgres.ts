@@ -13,14 +13,26 @@ import { DataBackend } from './db';
 import { Job, Candidate, Application, Approval, AuditEvent, AgentRun, User } from '@/types';
 import { seedJobs, seedCandidates, seedApplications, seedApprovals, seedUsers, coreAdmins } from './seed';
 
-export const isPostgresConfigured = () => Boolean(process.env.DATABASE_URL);
+// Accept the common Postgres connection-string env names so a one-click
+// Vercel/Neon integration works without renaming (it sets POSTGRES_URL).
+export function postgresUrl(): string | undefined {
+  return (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    undefined
+  );
+}
+
+export const isPostgresConfigured = () => Boolean(postgresUrl());
 
 let pool: Pool | null = null;
 
 function getPool(): Pool {
   if (!pool) {
     pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: postgresUrl(),
       ssl: process.env.DATABASE_SSL !== 'false' ? { rejectUnauthorized: false } : undefined,
       max: 5,
     });
