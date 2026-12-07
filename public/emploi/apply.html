@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Apply · Emploi by VCG</title>
+<title>Apply · Emploi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -131,15 +131,23 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
 @media (max-width:900px){.layout{grid-template-columns:1fr;margin-top:-72px}.aside{position:static;order:-1}.brand-sub{display:none}}
 @media (max-width:560px){.wrap{padding:0 18px}.grid2{grid-template-columns:1fr}.jobhero .wrap{padding:34px 18px 104px}}
 </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5QTVND73RS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-5QTVND73RS');
+</script>
 </head>
 <body>
 
 <header class="nav">
   <div class="wrap nav-inner">
     <div class="brand">
-      <span class="brand-badge">VCG</span>
+      <span class="brand-badge">E</span>
       <span class="brand-txt">Emploi<span class="o">.</span></span>
-      <span class="brand-sub"><b>Vashistha Consulting Group</b><span>Job Application</span></span>
+      <span class="brand-sub"><b>Emploi</b><span>Job Application</span></span>
     </div>
     <a href="/emploi" class="back">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -179,7 +187,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
         <div class="bar"></div>
         <div class="inner">
           <h3 id="asideRole">AI Engineer</h3>
-          <div class="meta" id="asideMeta">Vashistha Consulting Group</div>
+          <div class="meta" id="asideMeta">Emploi</div>
           <button class="btn btn-lg btn-orange" style="margin-top:18px" id="openApply">
             Apply now
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -226,10 +234,10 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
         </div>
         <div class="grid2">
           <div class="field"><label>LinkedIn profile</label><input name="linkedin" placeholder="linkedin.com/in/…" /></div>
-          <div class="field"><label>Resume (PDF/DOC) <span class="req">*</span></label><input name="resume" type="file" accept=".pdf,.doc,.docx,.rtf,.txt" required /><div class="help" id="resumeHelp">Upload your resume — we'll auto-fill your details. Stored in VCG Google Drive. Max ~5&nbsp;MB.</div></div>
+          <div class="field"><label>Resume (PDF/DOC) <span class="req">*</span></label><input name="resume" type="file" accept=".pdf,.doc,.docx,.rtf,.txt" required /><div class="help" id="resumeHelp">Upload your resume — we'll auto-fill your details. Stored in Emploi's secure storage. Max ~5&nbsp;MB.</div></div>
         </div>
         <div class="field"><label>Why are you a great fit?</label><textarea name="message" placeholder="A few lines on your most relevant experience…"></textarea></div>
-        <label class="consent"><input type="checkbox" name="consent" required /><span>I consent to VCG storing my details for recruitment. Candidate data is handled confidentially.</span></label>
+        <label class="consent"><input type="checkbox" name="consent" required /><span>I consent to Emploi storing my details for recruitment. Candidate data is handled confidentially.</span></label>
         <div class="form-actions">
           <button type="button" class="btn btn-md btn-outline" id="cancelApply">Cancel</button>
           <button type="submit" class="btn btn-md btn-navy" id="submitBtn" style="flex:1">
@@ -270,7 +278,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
 
 <footer>
   <div class="wrap foot-in">
-    <span>© 2026 Vashistha Consulting Group · Candidate data is handled confidentially.</span>
+    <span>© 2026 Emploi · Candidate data is handled confidentially.</span>
     <span>Open globally · Remote-first</span>
   </div>
 </footer>
@@ -325,7 +333,7 @@ const JOBS = {
   'Senior Recruiter (IC)':{icon:'users',drive:'Rolling',openings:'Ongoing',location:'Bengaluru · WFO',
     chips:[['pin','Bengaluru · Work from office'],['cal','Full-time',1],['clock','In-house IC'],['users','Product & Strategy']],
     skills:['Full-cycle recruiting','Talent mapping','Compensation benchmarking','Stakeholder management','Startup hiring','Hiring strategy'],
-    summary:'Own hiring end-to-end and partner directly with Business Heads and the HRBP across IT and Non-IT roles. You will shape how VCG finds and hires exceptional talent for Product, Strategy, Engineering and B2B Operations.',
+    summary:'Own hiring end-to-end and partner directly with Business Heads and the HRBP across IT and Non-IT roles. You will shape how Emploi finds and hires exceptional talent for Product, Strategy, Engineering and B2B Operations.',
     doLabel:"What you'll do",do:[
       'Hire for Product, Strategy, Engineering and B2B Operations roles.',
       'Build talent maps and compensation benchmarks for niche roles.',
@@ -428,7 +436,7 @@ if (!JOBS[roleKey]) {
     JOBS[roleKey] = {icon:'brain', drive:'Rolling', openings:String(cat.openings), location:cat.location||'Remote · Global',
       chips:[['pin',cat.location||'Remote · Global'],['cal',cat.payLo!=null?'Contract, flexible':'Full-time',1],['clock',wm],['users',cat.category]],
       skills:(cat.skills&&cat.skills.length)?cat.skills:[cat.category],
-      summary:`Join VCG's ${cat.category} team as ${roleKey}. ${cat.payLo!=null?('Flexible, remote-friendly engagement paying '+pay+'.'):'A full-time role on our team.'} Bring your real-world expertise to help build and evaluate next-generation AI.`,
+      summary:`Join Emploi's ${cat.category} team as ${roleKey}. ${cat.payLo!=null?('Flexible, remote-friendly engagement paying '+pay+'.'):'A full-time role on our team.'} Bring your real-world expertise to help build and evaluate next-generation AI.`,
       doLabel:"What you'll do", do:specialistDo, look:specialistLook(cat.category.toLowerCase()), perks:[`Pay: ${pay}.`, 'Flexible, remote-friendly engagement.', 'Work that shapes frontier AI.']};
   } else {
     JOBS[roleKey] = {icon:'brain',drive:'Rolling',openings:'Open',location:'Remote · Global',
@@ -445,7 +453,7 @@ function render(){
   const j = JOBS[roleKey];
   el('jhIcon').innerHTML = IC[j.icon] || IC.brain;
   el('jobTitle').textContent = roleKey;
-  el('jhMeta').innerHTML = `<span>Vashistha Consulting Group</span>`;
+  el('jhMeta').innerHTML = `<span>Emploi</span>`;
   el('chips').innerHTML = j.chips.map(c=>`<span class="chip${c[2]?' hl':''}">${IC[c[0]]}${c[1]}</span>`).join('');
   el('skills').innerHTML = j.skills.map(s=>`<span class="skill">${s}</span>`).join('');
   let about = `<p>${j.summary}</p>`;
@@ -455,7 +463,7 @@ function render(){
   if(j.perks) about += `<h3>What you'll get</h3><ul>${j.perks.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   el('about').innerHTML = about;
   el('asideRole').textContent = roleKey;
-  el('asideMeta').textContent = `Vashistha Consulting Group · ${j.openings}`;
+  el('asideMeta').textContent = `Emploi · ${j.openings}`;
   el('asideRows').innerHTML = [
     ['users','Openings', j.openings],
     ['pin','Location', j.location],

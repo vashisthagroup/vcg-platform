@@ -27,8 +27,8 @@ export function Logo() {
         <img src="/logo.png" alt="VCG" className="h-full w-full object-contain" />
       </span>
       <span className="leading-tight">
-        <span className="block font-bold text-[15px] tracking-tight">VCG</span>
-        <span className="block text-[10px] uppercase tracking-[0.18em] text-[#63637e]">Platform</span>
+        <span className="block font-bold text-[15px] tracking-tight">Emploi · Vitae</span>
+        <span className="block text-[10px] uppercase tracking-[0.18em] text-[#63637e]">Agentic AI for Hiring</span>
       </span>
     </Link>
   );

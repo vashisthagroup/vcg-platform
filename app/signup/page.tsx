@@ -53,8 +53,8 @@ export default function Signup() {
               <img src="/logo.png" alt="VCG" className="h-full w-full object-contain" />
             </span>
             <span className="text-left leading-tight">
-              <span className="block text-lg font-bold">VCG Platform</span>
-              <span className="block text-[11px] uppercase tracking-[0.18em] text-[#63637e]">Vashistha Consulting Group</span>
+              <span className="block text-lg font-bold">Emploi · Vitae</span>
+              <span className="block text-[11px] uppercase tracking-[0.18em] text-[#63637e]">Agentic AI for Hiring</span>
             </span>
           </Link>
           <h1 className="mt-6 text-2xl font-bold">Create your account ✨</h1>
