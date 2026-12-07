@@ -458,10 +458,11 @@ const STAGES = ['Applied','Screening','TR1','TR2','Offer','Hired'];
 const stageClass = s => ({Applied:'st-applied',Screening:'st-screening',TR1:'st-tr1',TR2:'st-tr2',Offer:'st-offer',Hired:'st-hired',Rejected:'st-rejected'}[s]||'st-applied');
 const avaColors=[['#eef0fe','#4a56c7'],['#e9f8ef','#1c8a4e'],['#fef3e7','#e8812b'],['#fdecec','#c0392b'],['#eef2fe','#2f5bea']];
 const initials=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const avaColor=n=>avaColors[n.charCodeAt(0)%avaColors.length];
 
 let state = {
-  view:'dashboard', filter:'All', q:'', openId:null, openJobId:null, tab:'overview',
+  view:'dashboard', filter:'All', q:'', openId:null, openJobId:null, jobFilter:null, tab:'overview',
   workspace:'internal', agencies:['TalentBridge Partners','HireEdge Agency'],
   jobs:[
     {id:'j1',title:'AI Engineer',department:'AI / ML',location:'Remote · Global',type:'Full-time',status:'active',openings:'20–40 / mo',
@@ -700,14 +701,20 @@ function viewJob(){
 
 function viewApplicants(){
   const filters=['All',...STAGES,'Rejected'];
-  const base=wsCands();
+  // Scope to a single job when opened from a Job card's "Applicants" button.
+  const jf=state.jobFilter;
+  let base=wsCands();
+  if(jf)base=base.filter(c=>(c.role||'').toLowerCase()===jf.toLowerCase());
   let list=base.filter(c=>state.filter==='All'||c.stage===state.filter);
   if(state.q)list=list.filter(c=>(c.name+c.email+c.role).toLowerCase().includes(state.q.toLowerCase()));
   const total=list.length;const CAP=200;const capped=list.length>CAP;list=list.slice(0,CAP);
-  const wsNote=state.workspace==='internal'?`${base.length.toLocaleString()} in the database.`:`Agency view — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'} submitted by <b>${state.workspace}</b>.`;
+  const heading=jf?`${esc(jf)} — Applicants`:'Applicants';
+  const sub=jf
+    ? `Showing only applicants for <b>${esc(jf)}</b> — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'}. <a href="#" onclick="clearJobFilter();return false" style="color:var(--accent-strong,#e8812b);font-weight:600">View all applicants →</a>`
+    : (state.workspace==='internal'?`Track every candidate stage by stage. ${base.length.toLocaleString()} in the database.`:`Agency view — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'} submitted by <b>${state.workspace}</b>.`);
   return `
   ${agencyBanner()}
-  <div class="page-head"><div><h1>Applicants</h1><p>Track every candidate stage by stage. ${wsNote}</p></div>
+  <div class="page-head"><div><h1>${heading}</h1><p>${sub}</p></div>
     <div style="display:flex;gap:8px">
       <button class="btn btn-outline" onclick="openImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Import CSV</button>
       <button class="btn btn-orange" onclick="openImport()">+ Add candidates</button>
@@ -856,7 +863,7 @@ function viewInterviews(){
   </div></div>`;
 }
 
-function go(v){state.view=v;state.openId=null;state.openJobId=null;closeMobileNav();render();}
+function go(v){state.view=v;state.openId=null;state.openJobId=null;state.jobFilter=null;state.filter='All';state.q='';if(el('search'))el('search').value='';closeMobileNav();render();}
 function openCand(id){state.openId=id;state.view='candidate';state.tab='overview';render();}
 function openJob(id){state.openJobId=id;state.view='job';render();}
 function closeMobileNav(){const s=el('sidebar');if(s)s.classList.remove('open');}
@@ -911,17 +918,18 @@ function setStage(id,s){const c=appById(id);if(c){c.stage=s;c.timeline.unshift([
 function advance(id){const c=appById(id);if(!c)return;const i=STAGES.indexOf(c.stage);if(i>=0&&i<STAGES.length-1){c.stage=STAGES[i+1];c.timeline.unshift([`Moved to ${c.stage}`,'just now','Advanced to next stage.']);persistStage(c);}render();}
 function extendOffer(id){const c=appById(id);if(c){c.offer={ctc:'₹— LPA + ESOPs',status:'Extended',sent:'just now'};c.stage='Offer';c.timeline.unshift(['Offer extended','just now','Draft offer created.']);}render();}
 function delJob(id){const j=state.jobs.find(x=>x.id===id);if(confirm(`Delete "${j.title}"? This removes the opening.`)){state.jobs=state.jobs.filter(x=>x.id!==id);render();}}
-function viewJobApplicants(title){state.view='applicants';state.filter='All';state.q=title;el('search').value=title;render();}
+function viewJobApplicants(title){state.view='applicants';state.filter='All';state.jobFilter=title;state.q='';if(el('search'))el('search').value='';render();}
+function clearJobFilter(){state.jobFilter=null;state.filter='All';state.q='';if(el('search'))el('search').value='';render();}
 
 // Nav
 document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=>go(n.dataset.view)));
-el('search').addEventListener('input',e=>{state.q=e.target.value;if(state.view!=='applicants'){state.view='applicants';}render();el('search').focus();});
+el('search').addEventListener('input',e=>{state.q=e.target.value;state.jobFilter=null;if(state.view!=='applicants'){state.view='applicants';}render();el('search').focus();});
 el('menuBtn').addEventListener('click',()=>el('sidebar').classList.toggle('open'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeJobModal();closeImport();closeMobileNav();}});
 
 // Workspace switcher (Internal team vs isolated Agency views)
 function initWs(){const s=el('wsSel');s.innerHTML=`<option value="internal">Internal team</option>`+state.agencies.map(a=>`<option value="${a}">Agency · ${a}</option>`).join('');s.value=state.workspace;
-  s.onchange=()=>{state.workspace=s.value;state.view='applicants';state.filter='All';state.q='';state.openId=null;state.openJobId=null;if(el('search'))el('search').value='';render();};}
+  s.onchange=()=>{state.workspace=s.value;state.view='applicants';state.filter='All';state.q='';state.jobFilter=null;state.openId=null;state.openJobId=null;if(el('search'))el('search').value='';render();};}
 initWs();
 function isAgency(){return state.workspace!=='internal';}
 
