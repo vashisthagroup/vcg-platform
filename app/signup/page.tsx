@@ -41,7 +41,7 @@ export default function Signup() {
   return (
     <div className="relative flex min-h-screen items-center justify-center px-4 py-12">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(closest-side,#6c7cff,transparent)" }} />
+        <div className="absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(closest-side,#ea580c,transparent)" }} />
         <div className="absolute bottom-0 left-0 h-[360px] w-[520px] rounded-full opacity-20 blur-3xl" style={{ background: "radial-gradient(closest-side,#34d399,transparent)" }} />
       </div>
 
@@ -54,11 +54,11 @@ export default function Signup() {
             </span>
             <span className="text-left leading-tight">
               <span className="block text-lg font-bold">Emploi · Vitae</span>
-              <span className="block text-[11px] uppercase tracking-[0.18em] text-[#63637e]">Agentic AI for Hiring</span>
+              <span className="block text-[11px] uppercase tracking-[0.18em] text-[#949aa6]">Agentic AI for Hiring</span>
             </span>
           </Link>
           <h1 className="mt-6 text-2xl font-bold">Create your account ✨</h1>
-          <p className="mt-1 text-sm text-[#9a9ab2]">Join in under a minute — it&apos;s free.</p>
+          <p className="mt-1 text-sm text-[#5a616e]">Join in under a minute — it&apos;s free.</p>
         </div>
 
         <div className="panel p-6">
@@ -86,15 +86,15 @@ export default function Signup() {
                     onClick={() => setRole(r.id)}
                     className={`rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors ${
                       role === r.id
-                        ? "border-[#6c7cff] bg-[#6c7cff]/10 text-white"
-                        : "border-[#23233a] bg-[#12121e] text-[#9a9ab2] hover:border-[#30304d]"
+                        ? "border-[#ea580c] bg-[#ea580c]/10 text-[#c2410c]"
+                        : "border-[#e8eaed] bg-[#f3f4f6] text-[#5a616e] hover:border-[#d6d9de]"
                     }`}
                   >
                     {r.label}
                   </button>
                 ))}
               </div>
-              <p className="mt-2 text-[11px] text-[#63637e]">{ROLE_HINTS[role]}</p>
+              <p className="mt-2 text-[11px] text-[#949aa6]">{ROLE_HINTS[role]}</p>
             </div>
 
             {error && (
@@ -104,16 +104,16 @@ export default function Signup() {
             <button
               type="submit"
               className="btn w-full !py-3 text-base"
-              style={{ background: "linear-gradient(135deg,#6c7cff,#38bdf8)", color: "#06060c" }}
+              style={{ background: "linear-gradient(135deg,#fb923c,#ea580c)", color: "#ffffff" }}
               disabled={busy}
             >
               {busy ? "Creating account…" : "Create account"}
             </button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-[#9a9ab2]">
+          <p className="mt-5 text-center text-sm text-[#5a616e]">
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-[#8b97ff] hover:text-white">
+            <Link href="/login" className="font-semibold text-[#c2410c] hover:text-[#ea580c]">
               Log in
             </Link>
           </p>

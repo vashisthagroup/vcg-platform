@@ -86,7 +86,7 @@ export default function Admin() {
   if (!hydrated) {
     return (
       <AppShell>
-        <div className="py-20 text-center text-[#9a9ab2]">Checking access…</div>
+        <div className="py-20 text-center text-[#5a616e]">Checking access…</div>
       </AppShell>
     );
   }
@@ -98,7 +98,7 @@ export default function Admin() {
         <div className="panel mx-auto max-w-md p-8 text-center">
           <div className="text-4xl">🔒</div>
           <h1 className="mt-3 text-xl font-bold">Admin access only</h1>
-          <p className="mt-2 text-sm text-[#9a9ab2]">
+          <p className="mt-2 text-sm text-[#5a616e]">
             This area is private. Sign in with an admin account to manage approvals.
           </p>
           <Link href="/login" className="btn btn-primary mt-6">Log in as Admin</Link>
@@ -116,7 +116,7 @@ export default function Admin() {
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Admin — Approval &amp; Governance</h1>
-          <p className="text-sm text-[#9a9ab2]">
+          <p className="text-sm text-[#5a616e]">
             Every job posting, offer, outreach and referral is triaged by the Approval Agent before an admin decides.
           </p>
         </div>
@@ -128,21 +128,21 @@ export default function Admin() {
           ["Pending approvals", ov.data?.metrics?.pendingApprovals, "#fbbf24"],
           ["Approvals done", (ov.data?.metrics?.pendingApprovals ?? 0) - pending.length + decided.length, "#34d399"],
           ["Agent runs", ov.data?.metrics?.agentRuns, "#38bdf8"],
-          ["Active roles", ov.data?.metrics?.activeJobs, "#8b97ff"],
+          ["Active roles", ov.data?.metrics?.activeJobs, "#c2410c"],
         ].map(([label, value, color]) => (
           <div key={label as string} className="panel p-4">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#63637e]">{label}</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#949aa6]">{label}</div>
             <div className="mt-1 text-2xl font-bold" style={{ color: color as string }}>{value ?? "—"}</div>
           </div>
         ))}
       </div>
 
-      {note && <div className="panel mt-4 border-[#30304d] p-4 text-sm text-[#34d399] fade-up">{note}</div>}
+      {note && <div className="panel mt-4 border-[#d6d9de] p-4 text-sm text-[#34d399] fade-up">{note}</div>}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {/* Approvals queue */}
         <section className="lg:col-span-2">
-          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-[#63637e]">Approval queue</h2>
+          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-[#949aa6]">Approval queue</h2>
           {loading ? (
             <ListSkeleton rows={3} />
           ) : (
@@ -154,8 +154,8 @@ export default function Admin() {
                       <span className="text-xl">{TYPE_ICON[a.type] || "📋"}</span>
                       <div>
                         <div className="font-semibold">{a.title}</div>
-                        <p className="mt-0.5 text-xs text-[#9a9ab2]">{a.description}</p>
-                        <div className="mt-1 text-[11px] text-[#63637e]">
+                        <p className="mt-0.5 text-xs text-[#5a616e]">{a.description}</p>
+                        <div className="mt-1 text-[11px] text-[#949aa6]">
                           {a.type.replace("_", " ")} · by {a.submittedBy} · {new Date(a.createdAt).toLocaleString()}
                         </div>
                       </div>
@@ -166,12 +166,12 @@ export default function Admin() {
                   </div>
 
                   {/* Agent reasoning */}
-                  <div className="mt-3 rounded-lg border border-[#23233a] bg-[#12121e] p-3">
+                  <div className="mt-3 rounded-lg border border-[#e8eaed] bg-[#f3f4f6] p-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase tracking-wider text-[#63637e]">Approval Agent</span>
+                      <span className="text-[10px] uppercase tracking-wider text-[#949aa6]">Approval Agent</span>
                       <span className="text-[10px] text-[#fbbf24]">risk {a.riskScore ?? "—"}/100</span>
                     </div>
-                    <p className="mt-1 text-xs text-[#9a9ab2]">{a.agentReasoning || "—"}</p>
+                    <p className="mt-1 text-xs text-[#5a616e]">{a.agentReasoning || "—"}</p>
                   </div>
 
                   <div className="mt-3 flex gap-2">
@@ -187,19 +187,19 @@ export default function Admin() {
                   </div>
                 </div>
               ))}
-              {pending.length === 0 && <div className="panel p-6 text-sm text-[#9a9ab2]">Queue is clear 🎉</div>}
+              {pending.length === 0 && <div className="panel p-6 text-sm text-[#5a616e]">Queue is clear 🎉</div>}
             </div>
           )}
 
           {decided.length > 0 && (
             <>
-              <h2 className="mb-3 mt-8 text-sm font-bold uppercase tracking-wider text-[#63637e]">Decided</h2>
+              <h2 className="mb-3 mt-8 text-sm font-bold uppercase tracking-wider text-[#949aa6]">Decided</h2>
               <div className="space-y-2">
                 {decided.map((a) => (
                   <div key={a.id} className="panel flex items-center justify-between gap-3 p-3 opacity-70">
                     <div className="flex items-center gap-2 text-sm">
                       <span>{TYPE_ICON[a.type] || "📋"}</span>
-                      <span className="line-through decoration-[#63637e]">{a.title}</span>
+                      <span className="line-through decoration-[#949aa6]">{a.title}</span>
                     </div>
                     <span className="chip" style={{ color: a.status === "approved" ? "#34d399" : a.status === "rejected" ? "#fb7185" : "#fbbf24" }}>
                       {a.status}
@@ -213,19 +213,19 @@ export default function Admin() {
 
         {/* Audit log */}
         <section>
-          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-[#63637e]">Audit trail</h2>
-          <div className="panel divide-y divide-[#23233a]">
+          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-[#949aa6]">Audit trail</h2>
+          <div className="panel divide-y divide-[#e8eaed]">
             {(ov.data?.audit || []).map((e) => (
               <div key={e.id} className="p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#8b97ff]">{e.action}</span>
-                  <span className="text-[10px] text-[#63637e]">{new Date(e.timestamp).toLocaleTimeString()}</span>
+                  <span className="text-xs font-semibold text-[#c2410c]">{e.action}</span>
+                  <span className="text-[10px] text-[#949aa6]">{new Date(e.timestamp).toLocaleTimeString()}</span>
                 </div>
-                <p className="mt-0.5 text-xs text-[#9a9ab2]">{e.target}</p>
-                <p className="text-[10px] text-[#63637e]">by {e.actor}</p>
+                <p className="mt-0.5 text-xs text-[#5a616e]">{e.target}</p>
+                <p className="text-[10px] text-[#949aa6]">by {e.actor}</p>
               </div>
             ))}
-            {!ov.data?.audit?.length && <div className="p-4 text-sm text-[#9a9ab2]">No activity yet.</div>}
+            {!ov.data?.audit?.length && <div className="p-4 text-sm text-[#5a616e]">No activity yet.</div>}
           </div>
         </section>
       </div>

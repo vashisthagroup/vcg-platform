@@ -299,6 +299,20 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
 
 <script src="/emploi/jobs-data.js"></script>
 <script>
+// ---------- Auth guard: require sign-in to apply ----------
+(function(){
+  function cu(){ try{ return JSON.parse(localStorage.getItem('vcg_user')||'null'); }catch(_){ return null; } }
+  if(cu()) return;
+  const back = '/emploi?next=' + encodeURIComponent(location.pathname + location.search);
+  fetch('/api/session', { headers:{ 'Accept':'application/json' } })
+    .then(r => r.json())
+    .then(j => {
+      if(j && j.user){ try{ localStorage.setItem('vcg_user', JSON.stringify({ email:j.user.email, name:j.user.name })); }catch(_){} }
+      else { location.replace(back); }
+    })
+    .catch(() => location.replace(back));
+})();
+
 // ---------- Per-role job data ----------
 const IC = {
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',

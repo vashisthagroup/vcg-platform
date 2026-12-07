@@ -37,7 +37,7 @@ export default function Login() {
     <div className="relative flex min-h-screen items-center justify-center px-4 py-12">
       {/* gradient glow */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(closest-side,#6c7cff,transparent)" }} />
+        <div className="absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(closest-side,#ea580c,transparent)" }} />
         <div className="absolute bottom-0 right-0 h-[360px] w-[520px] rounded-full opacity-20 blur-3xl" style={{ background: "radial-gradient(closest-side,#38bdf8,transparent)" }} />
       </div>
 
@@ -50,11 +50,11 @@ export default function Login() {
             </span>
             <span className="text-left leading-tight">
               <span className="block text-lg font-bold">Emploi · Vitae</span>
-              <span className="block text-[11px] uppercase tracking-[0.18em] text-[#63637e]">Agentic AI for Hiring</span>
+              <span className="block text-[11px] uppercase tracking-[0.18em] text-[#949aa6]">Agentic AI for Hiring</span>
             </span>
           </Link>
           <h1 className="mt-6 text-2xl font-bold">Welcome back 👋</h1>
-          <p className="mt-1 text-sm text-[#9a9ab2]">Log in to your workspace.</p>
+          <p className="mt-1 text-sm text-[#5a616e]">Log in to your workspace.</p>
         </div>
 
         <div className="panel p-6">
@@ -89,24 +89,24 @@ export default function Login() {
             <button
               type="submit"
               className="btn w-full !py-3 text-base"
-              style={{ background: "linear-gradient(135deg,#6c7cff,#38bdf8)", color: "#06060c" }}
+              style={{ background: "linear-gradient(135deg,#fb923c,#ea580c)", color: "#ffffff" }}
               disabled={busy}
             >
               {busy ? "Logging in…" : "Log in"}
             </button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-[#9a9ab2]">
+          <p className="mt-5 text-center text-sm text-[#5a616e]">
             New here?{" "}
-            <Link href="/signup" className="font-semibold text-[#8b97ff] hover:text-white">
+            <Link href="/signup" className="font-semibold text-[#c2410c] hover:text-[#ea580c]">
               Create an account
             </Link>
           </p>
         </div>
 
         {/* Demo accounts (non-admin only — admin is private) */}
-        <div className="mt-5 rounded-xl border border-[#23233a] bg-[#0d0d16] p-4">
-          <p className="text-center text-xs font-semibold uppercase tracking-wider text-[#63637e]">Try a demo account</p>
+        <div className="mt-5 rounded-xl border border-[#e8eaed] bg-[#f8f9fb] p-4">
+          <p className="text-center text-xs font-semibold uppercase tracking-wider text-[#949aa6]">Try a demo account</p>
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {[
               { label: "Recruiter", email: "recruiter@vcg.com" },
@@ -115,7 +115,7 @@ export default function Login() {
               <button
                 key={d.email}
                 onClick={() => fillDemo(d.email, "demo123")}
-                className="rounded-lg border border-[#23233a] bg-[#12121e] px-3 py-2 text-xs font-medium text-[#9a9ab2] transition-colors hover:border-[#30304d] hover:text-white"
+                className="rounded-lg border border-[#e8eaed] bg-[#f3f4f6] px-3 py-2 text-xs font-medium text-[#5a616e] transition-colors hover:border-[#d6d9de] hover:text-[#15171c]"
               >
                 {d.label}
               </button>

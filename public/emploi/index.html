@@ -361,7 +361,8 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
       <a href="#community">Community</a>
     </nav>
     <div class="nav-right">
-      <a href="#" class="btn btn-md btn-ghost-nav" id="trackBtn" onclick="openTrack();return false;">Track application</a>
+      <a href="#" class="btn btn-md btn-ghost-nav" id="signinBtn" onclick="openGate();return false;">Sign in</a>
+      <a href="#" class="btn btn-md btn-ghost-nav" id="trackBtn" onclick="openTrack();return false;" style="display:none">Track application</a>
       <a href="#" class="btn btn-md btn-ghost-nav" id="logoutBtn" onclick="eLogout();return false;" style="display:none">Log out</a>
       <a href="#also-hiring" class="btn btn-md btn-navy apply-nav">
         Browse roles
@@ -385,18 +386,18 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
 </header>
 
 <!-- Login gate (job seekers) -->
-<div class="elogin" id="elogin">
+<div class="elogin" id="elogin" style="display:none">
   <div class="elogin-card">
-    <div class="elogin-top"><div class="b">E</div><h2>Emploi<span class="o">.</span></h2><p>Sign in to explore roles, apply and track your application</p></div>
+    <button type="button" id="eClose" aria-label="Close" style="position:absolute;top:14px;right:16px;z-index:2;border:none;background:transparent;font-size:1.5rem;line-height:1;color:var(--faint);cursor:pointer">×</button>
+    <div class="elogin-top"><div class="b">E</div><h2>Emploi<span class="o">.</span></h2><p id="eSubtitle">Sign in to apply and track your application</p></div>
     <div class="elogin-tabs"><button class="elogin-tab active" id="etabIn" type="button">Sign in</button><button class="elogin-tab" id="etabUp" type="button">Create account</button></div>
     <form id="eloginForm">
       <div class="ef" id="enameF" style="display:none"><label>Full name</label><input name="name" placeholder="Jane Doe" /></div>
       <div class="ef"><label>Email</label><input name="email" type="email" required placeholder="you@email.com" /></div>
-      <div class="ef" id="eotpF" style="display:none"><label>One-time code</label><input name="code" inputmode="numeric" maxlength="6" placeholder="••••••" style="letter-spacing:.42em;text-align:center;font-size:1.15rem;font-weight:700" /></div>
-      <div class="edemo" id="eDemo" style="display:none"></div>
+      <div class="ef"><label>Password</label><input name="password" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" /></div>
       <div class="eerr" id="eErr" style="display:none"></div>
-      <button class="btn btn-md btn-navy" type="submit" id="eBtn" style="width:100%">Send one-time code →</button>
-      <div class="ehint">Secure OTP sign-in — we email you a one-time code. <span id="eResend" style="display:none;cursor:pointer;color:var(--navy);font-weight:700;text-decoration:underline">Resend code</span></div>
+      <button class="btn btn-md btn-navy" type="submit" id="eBtn" style="width:100%">Sign in →</button>
+      <div class="ehint">One account works across <b>Emploi</b> &amp; <b>Vitae</b>. Browsing roles needs no sign-in.</div>
     </form>
   </div>
 </div>
@@ -856,59 +857,105 @@ if (JOBS.length) {
   renderBoard();
 }
 
-// ===== Login gate (job seekers) — OTP based =====
+// ===== Auth gate (email + password, shared with Vitae) =====
 let eMode = 'in';
-let eCode = null;
+let ePending = null; // url to continue to after a successful sign-in
 const D = id => document.getElementById(id);
-const etabIn = D('etabIn'), etabUp = D('etabUp'), enameF = D('enameF');
-function eReset(){ eCode=null; D('eotpF').style.display='none'; D('eDemo').style.display='none'; D('eErr').style.display='none'; D('eResend').style.display='none'; D('eBtn').textContent='Send one-time code →'; const c=D('eloginForm').querySelector('[name=code]'); if(c)c.value=''; }
-etabIn.onclick = () => { eMode='in'; etabIn.classList.add('active'); etabUp.classList.remove('active'); enameF.style.display='none'; eReset(); };
-etabUp.onclick = () => { eMode='up'; etabUp.classList.add('active'); etabIn.classList.remove('active'); enameF.style.display='block'; eReset(); };
-const eGen = () => String(Math.floor(100000+Math.random()*900000));
-function eSend(email){
-  eCode = eGen();
-  D('eotpF').style.display='block';
-  D('eDemo').style.display='block'; D('eDemo').innerHTML='Preview: your code is <b>'+eCode+'</b>. In production this is emailed to '+email+'.';
+const etabIn = D('etabIn'), etabUp = D('etabUp'), enameF = D('enameF'), eForm = D('eloginForm');
+
+function currentUser(){ try{ return JSON.parse(localStorage.getItem('vcg_user')||'null'); }catch(_){ return null; } }
+
+function eSetMode(m){
+  eMode = m;
+  etabIn.classList.toggle('active', m==='in');
+  etabUp.classList.toggle('active', m==='up');
+  enameF.style.display = m==='up' ? 'block' : 'none';
+  D('eBtn').textContent = m==='up' ? 'Create account →' : 'Sign in →';
+  const pw = eForm.querySelector('[name=password]');
+  if(pw) pw.setAttribute('autocomplete', m==='up' ? 'new-password' : 'current-password');
   D('eErr').style.display='none';
-  D('eResend').style.display='inline';
-  D('eBtn').textContent='Verify & continue →';
-  D('eloginForm').querySelector('[name=code]').focus();
 }
-D('eResend').onclick = () => { const email=D('eloginForm').querySelector('[name=email]').value.trim(); if(email) eSend(email); };
-D('eloginForm').addEventListener('submit', e => {
-  e.preventDefault(); const f = e.target;
+etabIn.onclick = () => eSetMode('in');
+etabUp.onclick = () => eSetMode('up');
+
+function openGate(msg, nextUrl){
+  ePending = nextUrl || null;
+  D('eSubtitle').textContent = msg || 'Sign in to apply and track your application';
+  D('elogin').style.display = 'grid';
+  setTimeout(()=>{ const em = eForm.querySelector('[name=email]'); if(em) em.focus(); }, 30);
+}
+function closeGate(){ D('elogin').style.display='none'; ePending=null; D('eErr').style.display='none'; }
+D('eClose').onclick = closeGate;
+D('elogin').addEventListener('click', e => { if(e.target===D('elogin')) closeGate(); });
+
+eForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
   const email = (f.email.value||'').trim();
-  D('eErr').style.display='none';
-  if(!eCode){
-    // phase 1 — validate email (and name if creating), send code
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ D('eErr').textContent='Enter a valid email address.'; D('eErr').style.display='block'; return; }
-    if(eMode==='up' && !(f.name.value||'').trim()){ D('eErr').textContent='Please enter your full name.'; D('eErr').style.display='block'; return; }
-    eSend(email); return;
+  const password = f.password.value||'';
+  const name = ((f.name && f.name.value)||'').trim();
+  const err = D('eErr'); err.style.display='none';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.textContent='Enter a valid email address.'; err.style.display='block'; return; }
+  if(password.length < 6){ err.textContent='Password must be at least 6 characters.'; err.style.display='block'; return; }
+  if(eMode==='up' && name.length < 2){ err.textContent='Please enter your full name.'; err.style.display='block'; return; }
+  const btn = D('eBtn'); const orig = btn.textContent; btn.disabled=true; btn.textContent='Please wait…';
+  try{
+    const url = eMode==='up' ? '/api/auth/signup' : '/api/auth/login';
+    const payload = eMode==='up' ? { name, email, password, role:'candidate' } : { email, password };
+    const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok){ err.textContent = j.error || 'Could not sign you in. Try again.'; err.style.display='block'; btn.disabled=false; btn.textContent=orig; return; }
+    const u = j.user || { email, name };
+    try{ localStorage.setItem('vcg_user', JSON.stringify({ email:u.email||email, name:u.name||name })); }catch(_){}
+    const next = ePending;
+    closeGate(); reflectAuth();
+    if(next){ window.location.href = next; return; }
+  }catch(_){
+    err.textContent='Network error. Please try again.'; err.style.display='block';
   }
-  // phase 2 — verify code
-  if((f.code.value||'').trim() !== eCode){ D('eErr').textContent='That code doesn’t match. Check it and try again.'; D('eErr').style.display='block'; return; }
-  try { localStorage.setItem('vcg_user', JSON.stringify({ email, name:(f.name&&f.name.value)||'' })); } catch(_){}
-  D('elogin').style.display = 'none';
-  eReset();
-  reflectAuth();
+  btn.disabled=false; btn.textContent=orig;
 });
+
 function reflectAuth(){
-  let u=null; try{ u=JSON.parse(localStorage.getItem('vcg_user')||'null'); }catch(_){}
-  const on = !!u;
-  ['logoutBtn','logoutBtnM'].forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display = on?'':'none'; });
+  const on = !!currentUser();
+  const show=(id,v)=>{ const el=D(id); if(el) el.style.display = v?'':'none'; };
+  show('signinBtn', !on); show('trackBtn', on); show('logoutBtn', on); show('logoutBtnM', on);
 }
-function eLogout(){
+async function eLogout(){
+  try{ await fetch('/api/auth/logout', { method:'POST' }); }catch(_){}
   try{ localStorage.removeItem('vcg_user'); }catch(_){}
-  document.getElementById('elogin').style.display = 'grid';
-  reflectAuth();
-  closeTrack();
+  reflectAuth(); closeTrack();
 }
-try { if (localStorage.getItem('vcg_user')) document.getElementById('elogin').style.display = 'none'; } catch(_){}
+
+// Browse freely — only intercept Apply for logged-out visitors, then continue
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href*="apply.html"]');
+  if(!a || currentUser()) return;
+  e.preventDefault();
+  openGate('Sign in to apply — then track your application anytime.', a.href);
+});
+
+// Hydrate from the server session cookie so a login persists across Emploi & Vitae
+(async () => {
+  try{
+    const r = await fetch('/api/session', { headers:{ 'Accept':'application/json' } });
+    const j = await r.json().catch(()=>({}));
+    if(j && j.user){ try{ localStorage.setItem('vcg_user', JSON.stringify({ email:j.user.email, name:j.user.name })); }catch(_){} }
+  }catch(_){}
+  reflectAuth();
+  // Resume a pending apply after being bounced here for sign-in
+  const np = new URLSearchParams(location.search).get('next');
+  if(np && np.indexOf('/emploi/apply') === 0){
+    if(currentUser()) location.replace(np);
+    else openGate('Sign in to apply — then track your application anytime.', np);
+  }
+})();
 reflectAuth();
 
 // ===== Track application =====
 const TSTEPS = ['Applied','Screening form','Assessment','Interview R1','Interview R2','Interview R3','Offer','Offer accepted','Joined'];
 function openTrack(){
+  if(!currentUser()){ openGate('Sign in to see and track your applications.'); return; }
   let apps = []; try { apps = JSON.parse(localStorage.getItem('vcg_applications')||'[]'); } catch(_){}
   const body = document.getElementById('tBody');
   if (!apps.length) body.innerHTML = '<div style="text-align:center;color:var(--faint);padding:30px">No applications yet.<br/>Apply to a role and it\'ll show here so you can track its progress stage by stage.</div>';

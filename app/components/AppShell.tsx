@@ -28,7 +28,7 @@ export function Logo() {
       </span>
       <span className="leading-tight">
         <span className="block font-bold text-[15px] tracking-tight">Emploi · Vitae</span>
-        <span className="block text-[10px] uppercase tracking-[0.18em] text-[#63637e]">Agentic AI for Hiring</span>
+        <span className="block text-[10px] uppercase tracking-[0.18em] text-[#949aa6]">Agentic AI for Hiring</span>
       </span>
     </Link>
   );
@@ -48,12 +48,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         href={m.href}
         onClick={() => setMenuOpen(false)}
         className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-          active ? "bg-[#181828] text-white" : "text-[#9a9ab2] hover:text-white hover:bg-[#12121e]"
+          active ? "bg-[#fff4ed] text-[#c2410c]" : "text-[#5a616e] hover:text-[#15171c] hover:bg-[#f3f4f6]"
         }`}
       >
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: m.color }} />
         <span>{m.label}</span>
-        <span className="hidden text-[10px] font-normal text-[#63637e] lg:inline">{m.sub}</span>
+        <span className="hidden text-[10px] font-normal text-[#949aa6] lg:inline">{m.sub}</span>
       </Link>
     );
   });
@@ -69,7 +69,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-[#23233a] bg-[#07070d]/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#e8eaed] bg-[#ffffff]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
           <Logo />
 
@@ -86,13 +86,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <div className="hidden items-center gap-2 sm:flex">
                   <span
                     className="grid h-8 w-8 place-items-center rounded-full text-xs font-bold text-white"
-                    style={{ background: "linear-gradient(135deg,#6c7cff,#38bdf8)" }}
+                    style={{ background: "linear-gradient(135deg,#fb923c,#ea580c)" }}
                   >
                     {initials}
                   </span>
                   <span className="leading-tight">
                     <span className="block max-w-[140px] truncate text-sm font-semibold">{user.name}</span>
-                    <span className="block text-[10px] uppercase tracking-wide text-[#63637e]">
+                    <span className="block text-[10px] uppercase tracking-wide text-[#949aa6]">
                       {ROLE_LABEL[user.role] || user.role}
                     </span>
                   </span>
@@ -113,7 +113,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/signup"
                   className="btn !py-2 text-sm"
-                  style={{ background: "linear-gradient(135deg,#6c7cff,#38bdf8)", color: "#06060c" }}
+                  style={{ background: "linear-gradient(135deg,#fb923c,#ea580c)", color: "#ffffff" }}
                 >
                   Get started
                 </Link>
@@ -122,7 +122,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* Mobile menu toggle */}
             <button
-              className="grid h-9 w-9 place-items-center rounded-lg border border-[#23233a] bg-[#12121e] md:hidden"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-[#e8eaed] bg-[#f3f4f6] md:hidden"
               onClick={() => setMenuOpen((o) => !o)}
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
@@ -136,15 +136,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Mobile nav drawer */}
         {menuOpen && (
-          <nav className="border-t border-[#23233a] bg-[#0a0a12] px-4 py-2 md:hidden">
+          <nav className="border-t border-[#e8eaed] bg-[#ffffff] px-4 py-2 md:hidden">
             <div className="flex flex-col gap-1">{moduleLinks}</div>
-            <div className="mt-2 border-t border-[#23233a] pt-2">
+            <div className="mt-2 border-t border-[#e8eaed] pt-2">
               {user ? (
                 <button onClick={logout} className="btn btn-ghost w-full">Sign out</button>
               ) : (
                 <div className="flex gap-2">
                   <Link href="/login" className="btn btn-ghost flex-1">Log in</Link>
-                  <Link href="/signup" className="btn flex-1" style={{ background: "linear-gradient(135deg,#6c7cff,#38bdf8)", color: "#06060c" }}>
+                  <Link href="/signup" className="btn flex-1" style={{ background: "linear-gradient(135deg,#fb923c,#ea580c)", color: "#ffffff" }}>
                     Get started
                   </Link>
                 </div>
@@ -156,17 +156,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
 
-      <footer className="border-t border-[#23233a]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-[#63637e] sm:flex-row sm:px-6">
+      <footer className="border-t border-[#e8eaed]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-[#949aa6] sm:flex-row sm:px-6">
           <span>© {new Date().getFullYear()} Vashistha Consulting Group · vashisthagroup.net</span>
           <span className="flex items-center gap-4">
-            <Link className="hover:text-[#9a9ab2]" href="/vitae">Vitae</Link>
-            <Link className="hover:text-[#9a9ab2]" href="/emploi">Emploi</Link>
+            <Link className="hover:text-[#5a616e]" href="/vitae">Vitae</Link>
+            <Link className="hover:text-[#5a616e]" href="/emploi">Emploi</Link>
             {user?.role === "admin" && (
-              <Link className="hover:text-[#9a9ab2]" href="/admin">Admin</Link>
+              <Link className="hover:text-[#5a616e]" href="/admin">Admin</Link>
             )}
-            <Link className="hover:text-[#9a9ab2]" href="/setup">Go live</Link>
-            <Link className="hover:text-[#9a9ab2]" href="https://www.vashisthagroup.net" target="_blank" rel="noopener">
+            <Link className="hover:text-[#5a616e]" href="/setup">Go live</Link>
+            <Link className="hover:text-[#5a616e]" href="https://www.vashisthagroup.net" target="_blank" rel="noopener">
               VCG ↗
             </Link>
           </span>
