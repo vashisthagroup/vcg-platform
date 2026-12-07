@@ -16,13 +16,23 @@ import { seedJobs, seedCandidates, seedApplications, seedApprovals, seedUsers, c
 // Accept the common Postgres connection-string env names so a one-click
 // Vercel/Neon integration works without renaming (it sets POSTGRES_URL).
 export function postgresUrl(): string | undefined {
-  return (
+  // Standard names first, then Vercel's native integration (any prefix it was
+  // given, e.g. POSTGRES_* or STORAGE_*), then a last-resort scan for any
+  // *_URL / *_POSTGRES_URL env var holding a postgres connection string.
+  const named =
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||
     process.env.POSTGRES_PRISMA_URL ||
     process.env.POSTGRES_URL_NON_POOLING ||
-    undefined
-  );
+    process.env.STORAGE_URL ||
+    process.env.STORAGE_PRISMA_URL ||
+    process.env.STORAGE_URL_NON_POOLING;
+  if (named) return named;
+  for (const [k, v] of Object.entries(process.env)) {
+    if (!v) continue;
+    if (/_URL$/.test(k) && /^postgres(ql)?:\/\//.test(v)) return v;
+  }
+  return undefined;
 }
 
 export const isPostgresConfigured = () => Boolean(postgresUrl());

@@ -1,5 +1,6 @@
 import { registerAllAgents, listAgents, detectProvider } from '@/lib/agents';
 import { data } from '@/lib/db';
+import { postgresUrl } from '@/lib/db-postgres';
 
 // Health / status — shows what's live without poking internals.
 export async function GET() {
@@ -14,12 +15,7 @@ export async function GET() {
   ]);
   // Which data backend is actually active, and whether a persistent store is
   // configured. Booleans only — never the secret values themselves.
-  const hasPostgres = !!(
-    process.env.DATABASE_URL ||
-    process.env.POSTGRES_URL ||
-    process.env.POSTGRES_PRISMA_URL ||
-    process.env.POSTGRES_URL_NON_POOLING
-  );
+  const hasPostgres = !!postgresUrl();
   const backend = hasPostgres
     ? 'postgres'
     : process.env.SUPABASE_URL
