@@ -306,14 +306,26 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
   <div class="login-card">
     <div class="login-top"><div class="badge">V</div><h2 class="t">Vitae<span class="o">.</span></h2><p id="loginSub">Applicant Tracking — Vitae internal sign-in</p></div>
 
-    <!-- Internal team login: domain email + password + OTP -->
+    <!-- Internal team login: company email + password -->
     <form id="teamForm" class="lform" autocomplete="on">
       <div class="field"><label>Work email (user ID)</label><input name="email" type="email" required placeholder="you@vashisthagroup.net" autocomplete="username" /></div>
       <div class="field"><label>Password</label><input name="password" type="password" required placeholder="••••••••" autocomplete="current-password" /></div>
       <div class="otp-err" id="teamErr" style="display:none"></div>
       <button class="btn btn-navy" type="submit" id="teamBtn">Sign in →</button>
       <div class="hintrow">Internal access for recruiters &amp; admins. One account works across <b>Vitae</b> &amp; <b>Emploi</b>.</div>
+      <div class="switchrow"><a href="#" id="toSignup">New to VCG? Create your account →</a></div>
       <div class="switchrow"><a href="#" id="toAgency">Agency partner? Sign in here →</a></div>
+    </form>
+
+    <!-- Internal team self-signup: company email only (@vashisthagroup.net) -->
+    <form id="teamSignupForm" class="lform" style="display:none" autocomplete="on">
+      <div class="field"><label>Full name</label><input name="name" type="text" required placeholder="Aarav Sharma" autocomplete="name" /></div>
+      <div class="field"><label>Work email</label><input name="email" type="email" required placeholder="you@vashisthagroup.net" autocomplete="username" /></div>
+      <div class="field"><label>Create a password</label><input name="password" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" /></div>
+      <div class="otp-err" id="suErr" style="display:none"></div>
+      <button class="btn btn-navy" type="submit" id="suBtn">Create account →</button>
+      <div class="hintrow">For VCG team members. Use your <b>@vashisthagroup.net</b> email — your account works across Vitae &amp; Emploi right away.</div>
+      <div class="switchrow"><a href="#" id="toTeamFromSignup">← Back to sign in</a></div>
     </form>
 
     <!-- Agency login: partner email + password (no agency names shown, isolated to own candidates) -->
@@ -995,14 +1007,40 @@ const hideErr=id=>{const e=el(id);if(e)e.style.display='none';};
 
 function resetTeam(){hideErr('teamErr');el('teamBtn').textContent='Sign in →';}
 function resetAgency(){hideErr('agErr');el('agBtn').textContent='Sign in →';}
+function resetSignup(){hideErr('suErr');el('suBtn').textContent='Create account →';}
 function showLoginForm(which){
   el('teamForm').style.display=which==='team'?'block':'none';
   el('agencyForm').style.display=which==='agency'?'block':'none';
-  el('loginSub').textContent=which==='agency'?'Applicant Tracking — agency partner sign-in':'Applicant Tracking — Vitae internal sign-in';
-  resetTeam();resetAgency();
+  el('teamSignupForm').style.display=which==='signup'?'block':'none';
+  const sub=which==='agency'?'Applicant Tracking — agency partner sign-in'
+    :which==='signup'?'Applicant Tracking — create your VCG account'
+    :'Applicant Tracking — Vitae internal sign-in';
+  el('loginSub').textContent=sub;
+  resetTeam();resetAgency();resetSignup();
 }
 el('toAgency').onclick=e=>{e.preventDefault();showLoginForm('agency');};
 el('toTeam').onclick=e=>{e.preventDefault();showLoginForm('team');};
+el('toSignup').onclick=e=>{e.preventDefault();showLoginForm('signup');};
+el('toTeamFromSignup').onclick=e=>{e.preventDefault();showLoginForm('team');};
+
+// Internal self-signup: company email only; creates a recruiter account and enters the ATS.
+el('teamSignupForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;const btn=el('suBtn');
+  const name=(f.name.value||'').trim();
+  const email=(f.email.value||'').trim();const password=f.password.value||'';
+  if(name.length<2){showErr('suErr','Enter your full name.');return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showErr('suErr','Enter a valid work email.');return;}
+  if(!email.toLowerCase().endsWith('@vashisthagroup.net')){showErr('suErr','Internal signup is for @vashisthagroup.net emails only. Agency partners are onboarded by VCG — contact your admin.');return;}
+  if(password.length<6){showErr('suErr','Password must be at least 6 characters.');return;}
+  hideErr('suErr');const orig=btn.textContent;btn.disabled=true;btn.textContent='Creating…';
+  try{
+    const r=await fetch('/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password,role:'recruiter'})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.user){showErr('suErr',j.error||'Could not create your account.');return;}
+    enterVitae('internal',j.user.name||email);
+  }catch(_){showErr('suErr','Network error — please try again.');}
+  finally{btn.disabled=false;btn.textContent=orig;}
+});
 
 // Authenticate against the shared auth backend (same accounts as Emploi).
 async function vitaeAuth(email,password,errId,btn){

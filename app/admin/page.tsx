@@ -27,6 +27,20 @@ interface Overview {
   audit: { id: string; actor: string; action: string; target: string; timestamp: string }[];
 }
 
+interface TeamUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+const ROLE_LABEL: Record<string, string> = {
+  admin: "Admin",
+  recruiter: "Recruiter",
+  employee: "Team member",
+  client: "Agency partner",
+};
+
 const REC_COLOR: Record<string, string> = {
   approve: "#34d399",
   reject: "#fb7185",
@@ -52,6 +66,36 @@ export default function Admin() {
     skip: !isAdmin,
   });
   const ov = useFetch<Overview>("/api/overview");
+
+  // Team & Agencies: onboard internal members and agency partners.
+  const team = useFetch<{ users: TeamUser[] }>("/api/admin/users", { skip: !isAdmin });
+  const [nu, setNu] = useState({ name: "", email: "", password: "", role: "client" });
+  const [nuBusy, setNuBusy] = useState(false);
+  const [nuMsg, setNuMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function createAccount(e: React.FormEvent) {
+    e.preventDefault();
+    setNuBusy(true);
+    setNuMsg(null);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nu),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not create account.");
+      setNuMsg({ ok: true, text: `Created ${ROLE_LABEL[json.user.role] || json.user.role} account for ${json.user.name}.` });
+      toast("Account created", "success");
+      setNu({ name: "", email: "", password: "", role: nu.role });
+      team.refresh();
+    } catch (err) {
+      setNuMsg({ ok: false, text: String(err instanceof Error ? err.message : err) });
+      toast("Could not create account", "error");
+    } finally {
+      setNuBusy(false);
+    }
+  }
 
   // Lock the panel to signed-in admins. The server independently enforces
   // this on every /api/approvals call — this is just the UX guard.
@@ -138,6 +182,102 @@ export default function Admin() {
       </div>
 
       {note && <div className="panel mt-4 border-[#d6d9de] p-4 text-sm text-[#34d399] fade-up">{note}</div>}
+
+      {/* Team & Agencies — onboard internal members and agency partners */}
+      <section className="mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="panel p-5 lg:col-span-1">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#949aa6]">Onboard an account</h2>
+          <p className="mt-1 text-xs text-[#5a616e]">
+            Create an <b>agency partner</b> or an <b>internal team member</b>. Agency partners sign in on Vitae and only
+            ever see their own candidates. Internal staff can also self-sign-up with a <b>@vashisthagroup.net</b> email.
+          </p>
+          <form onSubmit={createAccount} className="mt-4 space-y-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#5a616e]">Account type</label>
+              <select
+                className="input w-full"
+                value={nu.role}
+                onChange={(e) => setNu({ ...nu, role: e.target.value })}
+              >
+                <option value="client">Agency partner</option>
+                <option value="recruiter">Internal — Recruiter</option>
+                <option value="employee">Internal — Team member</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#5a616e]">
+                {nu.role === "client" ? "Agency / contact name" : "Full name"}
+              </label>
+              <input
+                className="input w-full"
+                required
+                placeholder={nu.role === "client" ? "TalentBridge Partners" : "Aarav Sharma"}
+                value={nu.name}
+                onChange={(e) => setNu({ ...nu, name: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#5a616e]">Email (their login)</label>
+              <input
+                className="input w-full"
+                type="email"
+                required
+                placeholder={nu.role === "client" ? "contact@agency.com" : "name@vashisthagroup.net"}
+                value={nu.email}
+                onChange={(e) => setNu({ ...nu, email: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#5a616e]">Temporary password</label>
+              <input
+                className="input w-full"
+                type="text"
+                required
+                minLength={6}
+                placeholder="Share this with them securely"
+                value={nu.password}
+                onChange={(e) => setNu({ ...nu, password: e.target.value })}
+              />
+            </div>
+            <button className="btn btn-primary w-full" disabled={nuBusy}>
+              {nuBusy ? "Creating…" : "Create account"}
+            </button>
+            {nuMsg && (
+              <div className={`text-xs ${nuMsg.ok ? "text-[#1c8a4e]" : "text-[#c0392b]"}`}>{nuMsg.text}</div>
+            )}
+          </form>
+        </div>
+
+        <div className="panel p-5 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#949aa6]">Team &amp; agencies</h2>
+            <span className="chip">{team.data?.users?.length ?? 0} accounts</span>
+          </div>
+          {team.loading ? (
+            <div className="mt-4"><ListSkeleton rows={3} /></div>
+          ) : (
+            <div className="mt-3 divide-y divide-[#e8eaed]">
+              {(team.data?.users || []).map((u) => (
+                <div key={u.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold">{u.name}</div>
+                    <div className="truncate text-xs text-[#949aa6]">{u.email}</div>
+                  </div>
+                  <span
+                    className="chip shrink-0"
+                    style={{ color: u.role === "client" ? "#b4791c" : u.role === "admin" ? "#141a35" : "#2f5bea" }}
+                  >
+                    {ROLE_LABEL[u.role] || u.role}
+                  </span>
+                </div>
+              ))}
+              {!team.data?.users?.length && (
+                <div className="py-6 text-sm text-[#5a616e]">No team or agency accounts yet. Create the first one.</div>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {/* Approvals queue */}
