@@ -100,20 +100,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   Sign out
                 </button>
               </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Link href="/login" className="btn btn-ghost !py-2 text-sm">
-                  Log in
-                </Link>
-                <Link
-                  href="/signup"
-                  className="btn !py-2 text-sm"
-                  style={{ background: "linear-gradient(135deg,#1e2748,#141a35)", color: "#ffffff" }}
-                >
-                  Get started
-                </Link>
-              </div>
-            )}
+            ) : null}
 
             {/* Mobile menu toggle */}
             <button
@@ -133,18 +120,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {menuOpen && (
           <nav className="border-t border-[#e8eaed] bg-[#ffffff] px-4 py-2 md:hidden">
             <div className="flex flex-col gap-1">{moduleLinks}</div>
-            <div className="mt-2 border-t border-[#e8eaed] pt-2">
-              {user ? (
+            {user && (
+              <div className="mt-2 border-t border-[#e8eaed] pt-2">
                 <button onClick={logout} className="btn btn-ghost w-full">Sign out</button>
-              ) : (
-                <div className="flex gap-2">
-                  <Link href="/login" className="btn btn-ghost flex-1">Log in</Link>
-                  <Link href="/signup" className="btn flex-1" style={{ background: "linear-gradient(135deg,#1e2748,#141a35)", color: "#ffffff" }}>
-                    Get started
-                  </Link>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </nav>
         )}
       </header>
