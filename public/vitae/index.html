@@ -480,7 +480,7 @@ const avaColor=n=>avaColors[n.charCodeAt(0)%avaColors.length];
 
 let state = {
   view:'dashboard', filter:'All', q:'', openId:null, openJobId:null, jobFilter:null, tab:'overview',
-  roleFilter:'All', expFilter:'All', locFilter:'All', page:1,
+  roleFilter:'All', expFilter:'All', locFilter:'All', ctcFilter:'All', npFilter:'All', srcFilter:'All', page:1,
   workspace:'internal', agencies:['TalentBridge Partners','HireEdge Agency'],
   jobs:[
     {id:'j1',title:'AI Engineer',department:'AI / ML',location:'Remote · Global',type:'Full-time',status:'active',openings:'20–40 / mo',
@@ -726,15 +726,21 @@ function viewApplicants(){
   const roleOpts=[...new Set(base.map(c=>c.role).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
   const locOpts=[...new Set(base.map(c=>c.location).filter(l=>l&&l!=='—'))].sort((a,b)=>String(a).localeCompare(String(b)));
   const expOpts=['0–2 yrs','3–5 yrs','6–10 yrs','10+ yrs'];
-  const rf=state.roleFilter||'All',ef=state.expFilter||'All',lf=state.locFilter||'All';
+  const srcOpts=[...new Set(base.map(c=>c.source||'Direct'))].sort((a,b)=>String(a).localeCompare(String(b)));
+  const ctcOpts=['0–3 LPA','3–6 LPA','6–10 LPA','10–20 LPA','20+ LPA'];
+  const npOpts=['Immediate','15 days','30 days','60 days','90+ days'];
+  const rf=state.roleFilter||'All',ef=state.expFilter||'All',lf=state.locFilter||'All',cf=state.ctcFilter||'All',nf=state.npFilter||'All',sf=state.srcFilter||'All';
   let list=base.filter(c=>state.filter==='All'||c.stage===state.filter);
   if(rf!=='All')list=list.filter(c=>c.role===rf);
   if(lf!=='All')list=list.filter(c=>(c.location||'—')===lf);
   if(ef!=='All')list=list.filter(c=>expBucket(c.exp)===ef);
+  if(cf!=='All')list=list.filter(c=>ctcBucket(c)===cf);
+  if(nf!=='All')list=list.filter(c=>npBucket(c)===nf);
+  if(sf!=='All')list=list.filter(c=>(c.source||'Direct')===sf);
   if(state.q)list=list.filter(c=>(c.name+c.email+c.role).toLowerCase().includes(state.q.toLowerCase()));
   state._filteredIds=list.map(c=>c.id);
-  const total=list.length;const PAGE=100;const pages=Math.max(1,Math.ceil(total/PAGE));const page=Math.min(Math.max(1,state.page||1),pages);const start=(page-1)*PAGE;const pageList=list.slice(start,start+PAGE);
-  const filtersActive=(rf!=='All'||ef!=='All'||lf!=='All'||state.filter!=='All'||!!state.q||!!jf);
+  const total=list.length;const PAGE=state.pageSize||100;const pages=Math.max(1,Math.ceil(total/PAGE));const page=Math.min(Math.max(1,state.page||1),pages);const start=(page-1)*PAGE;const pageList=list.slice(start,start+PAGE);
+  const filtersActive=(rf!=='All'||ef!=='All'||lf!=='All'||cf!=='All'||nf!=='All'||sf!=='All'||state.filter!=='All'||!!state.q||!!jf);
   const selOpt=(cur,arr)=>arr.map(o=>`<option ${o===cur?'selected':''}>${esc(String(o))}</option>`).join('');
   if(!state.sel)state.sel=new Set();const visIds=pageList.map(c=>c.id);state._visApp=visIds;const allSel=visIds.length>0&&visIds.every(id=>state.sel.has(id));
   const moveOpts=(state.jobs||[]).map(j=>'<option value="'+j.id+'">'+String(j.title||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'</option>').join('');
@@ -760,6 +766,14 @@ function viewApplicants(){
     <select class="stage-sel" onchange="setExpFilter(this.value)"><option ${ef==='All'?'selected':''}>All</option>${selOpt(ef,expOpts)}</select>
     <label style="font-size:.78rem;color:var(--faint);font-weight:700">Location</label>
     <select class="stage-sel" onchange="setLocFilter(this.value)"><option ${lf==='All'?'selected':''}>All</option>${selOpt(lf,locOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">CTC</label>
+    <select class="stage-sel" onchange="setCtcFilter(this.value)"><option ${cf==='All'?'selected':''}>All</option>${selOpt(cf,ctcOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Notice</label>
+    <select class="stage-sel" onchange="setNpFilter(this.value)"><option ${nf==='All'?'selected':''}>All</option>${selOpt(nf,npOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Source</label>
+    <select class="stage-sel" onchange="setSrcFilter(this.value)"><option ${sf==='All'?'selected':''}>All</option>${selOpt(sf,srcOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Per page</label>
+    <select class="stage-sel" onchange="setPageSize(this.value)">${[100,250,500,1000].map(n=>`<option ${(state.pageSize||100)===n?'selected':''} value="${n}">${n}</option>`).join('')}</select>
     <span style="color:var(--faint);font-size:.85rem">${total.toLocaleString()} match${total===1?'':'es'}</span>
     ${(state.workspace==='internal'&&total>0&&filtersActive)?`<button onclick="deleteFiltered()" style="margin-left:auto;background:#fff;color:#dc2626;border:1px solid #f0c3c3;border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:.82rem">Delete all ${total.toLocaleString()} in view</button>`:''}
   </div>
@@ -998,7 +1012,7 @@ function viewInterviews(){
   </div></div>`;
 }
 
-function go(v){state.view=v;state.openId=null;state.openJobId=null;state.jobFilter=null;state.filter='All';state.roleFilter='All';state.expFilter='All';state.locFilter='All';state.page=1;state.q='';if(el('search'))el('search').value='';closeMobileNav();render();}
+function go(v){state.view=v;state.openId=null;state.openJobId=null;state.jobFilter=null;state.filter='All';state.roleFilter='All';state.expFilter='All';state.locFilter='All';state.ctcFilter='All';state.npFilter='All';state.srcFilter='All';state.page=1;state.q='';if(el('search'))el('search').value='';closeMobileNav();render();}
 function openCand(id){state.openId=id;state.view='candidate';state.tab='overview';render();}
 function openJob(id){state.openJobId=id;state.view='job';render();}
 function closeMobileNav(){const s=el('sidebar');if(s)s.classList.remove('open');}
@@ -1083,9 +1097,17 @@ function setFilter(f){state.filter=f;state.page=1;render();}
 function setRoleFilter(v){state.roleFilter=v;state.page=1;render();}
 function setExpFilter(v){state.expFilter=v;state.page=1;render();}
 function setLocFilter(v){state.locFilter=v;state.page=1;render();}
+function setCtcFilter(v){state.ctcFilter=v;state.page=1;render();}
+function setNpFilter(v){state.npFilter=v;state.page=1;render();}
+function setSrcFilter(v){state.srcFilter=v;state.page=1;render();}
+function setPageSize(v){state.pageSize=Number(v)||100;state.page=1;render();}
+// Expected/current CTC in LPA, bucketed. Reads free-text screening answers.
+function ctcVal(c){const t=pickResp(c,/expected ctc|expected salary|expected compensation/i)||pickResp(c,/current ctc|present ctc|current salary|current compensation/i)||pickResp(c,/\bctc\b/i)||'';if(!t)return null;let m=t.match(/(\d+(?:\.\d+)?)\s*(?:lpa|lakh|lac|\bl\b)/i);if(m)return parseFloat(m[1]);m=t.match(/(\d[\d,]{5,})/);if(m){const n=parseFloat(m[1].replace(/,/g,''));if(n>=100000)return n/100000;}m=t.match(/(\d+(?:\.\d+)?)/);if(m){const n=parseFloat(m[1]);return n>100?n/100000:n;}return null;}
+function ctcBucket(c){const v=ctcVal(c);if(v==null)return '—';if(v<3)return '0–3 LPA';if(v<6)return '3–6 LPA';if(v<10)return '6–10 LPA';if(v<20)return '10–20 LPA';return '20+ LPA';}
+function npBucket(c){const t=(pickResp(c,/notice ?period|notice|availability|date of joining|when can you join/i)||'').toLowerCase();if(!t)return '—';if(/immediate|ready to join|asap|currently not working|serving notice/.test(t))return 'Immediate';const d=t.match(/(\d+)\s*(day|week|month)/);if(d){let n=parseInt(d[1],10);if(d[2]==='week')n*=7;if(d[2]==='month')n*=30;if(n<=7)return 'Immediate';if(n<=15)return '15 days';if(n<=30)return '30 days';if(n<=60)return '60 days';return '90+ days';}return '—';}
 function setPage(p){state.page=p;render();window.scrollTo(0,0);}
 function expBucket(exp){const m=(String(exp||'').match(/\d+/)||[])[0];if(m==null||exp==='—'||exp==='')return '—';const y=Number(m);if(y<=2)return '0–2 yrs';if(y<=5)return '3–5 yrs';if(y<=10)return '6–10 yrs';return '10+ yrs';}
-function describeFilter(){const p=[];if(state.jobFilter)p.push('role '+state.jobFilter);if(state.roleFilter&&state.roleFilter!=='All')p.push('role '+state.roleFilter);if(state.filter&&state.filter!=='All')p.push('stage '+state.filter);if(state.expFilter&&state.expFilter!=='All')p.push(state.expFilter);if(state.locFilter&&state.locFilter!=='All')p.push(state.locFilter);if(state.q)p.push('search "'+state.q+'"');return p.join(', ');}
+function describeFilter(){const p=[];if(state.jobFilter)p.push('role '+state.jobFilter);if(state.roleFilter&&state.roleFilter!=='All')p.push('role '+state.roleFilter);if(state.filter&&state.filter!=='All')p.push('stage '+state.filter);if(state.expFilter&&state.expFilter!=='All')p.push(state.expFilter);if(state.locFilter&&state.locFilter!=='All')p.push(state.locFilter);if(state.ctcFilter&&state.ctcFilter!=='All')p.push('CTC '+state.ctcFilter);if(state.npFilter&&state.npFilter!=='All')p.push('notice '+state.npFilter);if(state.srcFilter&&state.srcFilter!=='All')p.push('source '+state.srcFilter);if(state.q)p.push('search "'+state.q+'"');return p.join(', ');}
 async function deleteFiltered(){
   const ids=(state._filteredIds||[]).slice();
   if(!ids.length)return;
