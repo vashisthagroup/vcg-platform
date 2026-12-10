@@ -70,6 +70,7 @@ export async function GET() {
         rating: 0,
         exp: c?.yearsExperience != null ? `${c.yearsExperience} years` : '—',
         location: c?.location || '—',
+        linkedin: c?.linkedinUrl || '',
         applied: rel(a.createdAt),
         summary: c?.resumeSummary || a.screening?.reasoning || 'New application via Emploi.',
         candidateId: c?.id || '',
