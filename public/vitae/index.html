@@ -460,8 +460,7 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
       <div id="emailMsg" style="font-size:.82rem;color:var(--green-tx);font-weight:600;min-height:16px"></div>
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" id="emailCopy">Copy</button>
-        <button type="button" class="btn btn-navy" id="emailSend">Open in email app</button>
-        <button type="button" class="btn btn-orange" id="emailSendDirect">Send via Vitae</button>
+        <button type="button" class="btn btn-navy" id="emailSendDirect">Send email</button>
       </div>
     </div>
   </div>
@@ -979,7 +978,6 @@ function closeEmail(){el('emailOverlay').classList.remove('open');document.body.
 el('emailTpl').addEventListener('change',e=>applyEmailTpl(+e.target.value));
 el('emailClose').onclick=closeEmail;
 el('emailOverlay').addEventListener('click',e=>{if(e.target===el('emailOverlay'))closeEmail();});
-el('emailSend').onclick=()=>{if(!emailCtx)return;const to=encodeURIComponent(emailCtx.email||'');const s=encodeURIComponent(el('emailSubj').value);const b=encodeURIComponent(el('emailBody').value);window.location.href=`mailto:${to}?subject=${s}&body=${b}`;};
 el('emailSendDirect').onclick=async()=>{
   if(!emailCtx)return;
   if(!emailCtx.email){el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent='No email on file for this candidate.';return;}
