@@ -365,6 +365,7 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
     <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Dashboard</button>
     <button class="nav-item" data-view="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Jobs<span class="count" id="jobsCount">0</span></button>
     <button class="nav-item" data-view="applicants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>Applicants<span class="count" id="appCount">0</span></button>
+    <button class="nav-item" data-view="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>AI Search</button>
     <button class="nav-item" data-view="interviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Interviews</button>
     <button class="nav-item" data-view="offers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>Offers</button>
     <button class="nav-item" data-view="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Reports</button>
@@ -866,6 +867,103 @@ async function runDedupe(){
   }catch(e){alert('De-dupe failed: '+(e&&e.message||e));}
 }
 
+// ===== AI Search — boolean / JD relevancy ranking (Resdex-style) =====
+const SEARCH_STOP=new Set('the a an and or of to in for with on at as is are be by from your our you we role job jobs experience years year work working skill skills knowledge strong good excellent ability able must should will would required requirement requirements responsibilities responsibility candidate candidates looking join team company plus etc who what this that have has had who need needs'.split(' '));
+function candText(c){return ((c.name||'')+' '+(c.role||'')+' '+((c.skills||[]).join(' '))+' '+(c.title||'')+' '+(c.summary||'')+' '+((c.responses||[]).join(' '))).toLowerCase();}
+// Parse a boolean query (AND / OR / NOT, -term, "quoted phrase") OR a pasted JD.
+function parseQuery(q){
+  q=String(q||'');
+  const phrases=[]; q=q.replace(/"([^"]+)"/g,(m,p)=>{const s=p.toLowerCase().trim();if(s)phrases.push(s);return ' ';});
+  const toks=q.split(/[\s,;]+/).filter(Boolean);
+  const and=[],or=[],not=[]; let mode='or';
+  for(let k=0;k<toks.length;k++){let t=toks[k];const up=t.toUpperCase();
+    if(up==='AND'||up==='&&'){mode='and';continue;} if(up==='OR'||up==='||'){mode='or';continue;}
+    if(up==='NOT'){const nx=toks[++k];if(nx){const s=nx.toLowerCase().replace(/[^a-z0-9.+#]/g,'');if(s)not.push(s);}continue;}
+    if(t.startsWith('-')&&t.length>1){const s=t.slice(1).toLowerCase().replace(/[^a-z0-9.+#]/g,'');if(s)not.push(s);continue;}
+    const s=t.toLowerCase().replace(/[^a-z0-9.+#]/g,''); if(!s||SEARCH_STOP.has(s)||s.length<2)continue;
+    if(mode==='and')and.push(s); else or.push(s);
+  }
+  phrases.forEach(p=>and.push(p));
+  return {and:[...new Set(and)],or:[...new Set(or)],not:[...new Set(not)]};
+}
+function relScore(c,pq){
+  const t=candText(c); const has=x=>t.includes(x);
+  for(const x of pq.not){if(has(x))return -1;}
+  for(const x of pq.and){if(!has(x))return -1;}
+  const opt=pq.or; let m=0; for(const x of opt){if(has(x))m++;}
+  if(!pq.and.length&&!opt.length)return 0;
+  if(pq.and.length&&!opt.length)return 100;
+  const base=pq.and.length?55:0; const span=pq.and.length?45:100;
+  return Math.max(1,Math.min(100,Math.round(base+(opt.length?(m/opt.length)*span:0))));
+}
+function runJdSearch(){const v=(el('jdInput')&&el('jdInput').value||'').trim();state.jdQuery=v;state.jdParsed=v?parseQuery(v):null;state.page=1;render();}
+function clearJdSearch(){state.jdQuery='';state.jdParsed=null;state.page=1;if(el('jdInput'))el('jdInput').value='';render();}
+function viewSearch(){
+  const q=state.jdQuery||''; const pq=state.jdParsed;
+  const base=wsCands();
+  const locOpts=[...new Set(base.map(c=>c.location).filter(l=>l&&l!=='—'))].sort((a,b)=>String(a).localeCompare(String(b)));
+  const expOpts=['0–2 yrs','3–5 yrs','6–10 yrs','10+ yrs'];const ctcOpts=['0–3 LPA','3–6 LPA','6–10 LPA','10–20 LPA','20+ LPA'];const npOpts=['Immediate','15 days','30 days','60 days','90+ days'];
+  const ef=state.expFilter||'All',lf=state.locFilter||'All',cf=state.ctcFilter||'All',nf=state.npFilter||'All';
+  const selOpt=(cur,arr)=>arr.map(o=>`<option ${o===cur?'selected':''}>${esc(String(o))}</option>`).join('');
+  let list=pq?base.map(c=>({c,rel:relScore(c,pq)})).filter(o=>o.rel>0):[];
+  if(ef!=='All')list=list.filter(o=>expBucket(o.c.exp)===ef);
+  if(lf!=='All')list=list.filter(o=>(o.c.location||'—')===lf);
+  if(cf!=='All')list=list.filter(o=>ctcBucket(o.c)===cf);
+  if(nf!=='All')list=list.filter(o=>npBucket(o.c)===nf);
+  list.sort((a,b)=>b.rel-a.rel);
+  const total=list.length;const PAGE=state.pageSize||100;const pages=Math.max(1,Math.ceil(total/PAGE));const page=Math.min(Math.max(1,state.page||1),pages);const start=(page-1)*PAGE;const pageList=list.slice(start,start+PAGE);
+  state._filteredIds=list.map(o=>o.c.id);
+  if(!state.sel)state.sel=new Set();const visIds=pageList.map(o=>o.c.id);state._visApp=visIds;const allSel=visIds.length>0&&visIds.every(id=>state.sel.has(id));
+  const moveOpts=(state.jobs||[]).map(j=>'<option value="'+j.id+'">'+String(j.title||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'</option>').join('');
+  return `
+  ${(state.sel&&state.sel.size)?`<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:60;display:flex;align-items:center;gap:14px;background:#0f1b33;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28)"><span style="font-weight:600">${state.sel.size} selected</span><button onclick="clearSel()" style="background:transparent;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600">Clear</button><button onclick="bulkEmail()" style="background:#0ea5a3;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Email selected</button><select onclick="event.stopPropagation()" id="moveJobSel" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 10px;max-width:220px;font-size:.85rem">${moveOpts}</select><button onclick="bulkAddToJobs()" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Add to job</button><button onclick="bulkMove()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Move</button></div>`:''}
+  <div class="page-head"><div><h1>AI Search</h1><p>Boolean or JD search across every résumé. Use <b>AND</b> / <b>OR</b> / <b>NOT</b>, <b>-exclude</b>, "exact phrase" — or paste a full job description. Candidates are ranked by relevancy; shortlist and allocate to a job.</p></div></div>
+  <div class="panel" style="padding:16px;margin-bottom:14px">
+    <textarea id="jdInput" rows="4" placeholder='e.g.  python AND (aws OR azure) NOT intern   —  or paste the full JD here' style="width:100%;border:1px solid var(--border);border-radius:10px;padding:12px;font-family:inherit;font-size:.95rem;resize:vertical">${esc(q)}</textarea>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-orange" onclick="runJdSearch()">🔎 Search résumés</button>
+      ${pq?`<button class="btn btn-outline" onclick="clearJdSearch()">Clear</button><span style="color:var(--faint);font-size:.85rem">${total.toLocaleString()} relevant candidate${total===1?'':'s'} ${describeQuery(pq)}</span>`:'<span style="color:var(--faint);font-size:.85rem">Enter a query to rank candidates by relevancy.</span>'}
+    </div>
+  </div>
+  ${pq?`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px">
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Experience</label><select class="stage-sel" onchange="setExpFilter(this.value)"><option ${ef==='All'?'selected':''}>All</option>${selOpt(ef,expOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Location</label><select class="stage-sel" onchange="setLocFilter(this.value)"><option ${lf==='All'?'selected':''}>All</option>${selOpt(lf,locOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">CTC</label><select class="stage-sel" onchange="setCtcFilter(this.value)"><option ${cf==='All'?'selected':''}>All</option>${selOpt(cf,ctcOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Notice</label><select class="stage-sel" onchange="setNpFilter(this.value)"><option ${nf==='All'?'selected':''}>All</option>${selOpt(nf,npOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Per page</label><select class="stage-sel" onchange="setPageSize(this.value)">${[100,250,500,1000].map(n=>`<option ${(state.pageSize||100)===n?'selected':''} value="${n}">${n}</option>`).join('')}</select>
+  </div>
+  <div class="panel">
+    <div class="colhdr"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" title="Select all" onclick="toggleSelAll()" ${allSel?'checked':''} style="width:16px;height:16px;cursor:pointer;accent-color:#e8812b">Candidate</span><span>Role</span><span>Relevancy</span><span class="hide-m">Stage</span><span class="hide-m">Location</span></div>
+    <div class="rows">
+    ${pageList.length?pageList.map(({c,rel})=>{const col=avaColor(c.name);return `
+      <div class="row" ${state.sel.has(c.id)?'style="background:rgba(232,129,43,.08)"':''} onclick="openCand('${c.id}')">
+        <div class="cand"><input type="checkbox" class="selbox" ${state.sel.has(c.id)?'checked':''} onclick="event.stopPropagation();toggleSel('${c.id}')" style="width:16px;height:16px;flex:0 0 auto;cursor:pointer;accent-color:#e8812b;margin-right:2px"><span class="ava" style="background:${col[0]};color:${col[1]}">${initials(c.name)}</span>
+          <div style="min-width:0"><div class="nm">${c.name}</div><div class="em">${c.email}</div></div></div>
+        <div class="muted">${c.role||'—'}</div>
+        <div class="match ${rel>=70?'hi':rel>=40?'mid':'lo'}">${rel}%</div>
+        <div class="hide-m"><span class="stage ${stageClass(c.stage)}">${c.stage}</span></div>
+        <div class="hide-m muted">${c.location||'—'}</div>
+      </div>`}).join(''):'<div style="padding:40px;text-align:center;color:var(--faint)">No candidates match this search. Try broader terms or OR.</div>'}
+    </div>
+    ${pages>1?`<div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 20px;border-top:1px solid var(--border);font-size:.88rem;flex-wrap:wrap">
+      <button ${page<=1?'disabled':''} onclick="setPage(${page-1})" class="btn btn-outline" style="padding:6px 14px;${page<=1?'opacity:.45;cursor:not-allowed':''}">← Prev</button>
+      <span style="color:var(--body);font-weight:600">Page ${page} of ${pages}</span>
+      <button ${page>=pages?'disabled':''} onclick="setPage(${page+1})" class="btn btn-outline" style="padding:6px 14px;${page>=pages?'opacity:.45;cursor:not-allowed':''}">Next →</button>
+      <span style="color:var(--faint)">Showing ${(start+1).toLocaleString()}–${Math.min(start+PAGE,total).toLocaleString()} of ${total.toLocaleString()}</span>
+    </div>`:''}
+  </div>`:''}`;
+}
+function describeQuery(pq){const p=[];if(pq.and.length)p.push('must: '+pq.and.join(', '));if(pq.or.length)p.push('any: '+pq.or.slice(0,8).join(', ')+(pq.or.length>8?'…':''));if(pq.not.length)p.push('exclude: '+pq.not.join(', '));return p.length?'· '+p.join(' · '):'';}
+// Live per-job relevancy for the Applicants MATCH column when the server score
+// is blank: overlap of the candidate's text with their job's listed skills.
+function localMatch(c){
+  const job=(state.jobs||[]).find(j=>String(j.title||'').toLowerCase()===String(c.role||'').toLowerCase());
+  const js=(job&&job.skills)||[]; if(!js.length)return 0;
+  const t=candText(c); let m=0; for(const s of js){const k=String(s).toLowerCase();if(k&&k!=='your expertise'&&t.includes(k))m++;}
+  return Math.round((m/js.length)*100);
+}
+function fillMatches(){try{(state.cands||[]).forEach(c=>{if(!c.match){const lm=localMatch(c);if(lm>0)c.match=lm;}});}catch(_){}}
+
 function viewCandidate(){
   const c=appById(state.openId); if(!c)return viewApplicants();
   const col=avaColor(c.name);
@@ -1006,7 +1104,7 @@ function viewSimple(title,desc){return `<div class="page-head"><div><h1>${title}
   <div class="panel" style="padding:50px;text-align:center;color:var(--faint)">This section is part of the full ATS build — preview focuses on Jobs &amp; Applicants tracking.</div>`;}
 
 // ---------- Render + actions ----------
-const CRUMB={dashboard:'Dashboard',jobs:'Jobs',job:'Jobs <span>/ Detail</span>',applicants:'Applicants',interviews:'Interviews',offers:'Offers',reports:'Reports',candidate:'Applicants <span>/ Profile</span>'};
+const CRUMB={dashboard:'Dashboard',jobs:'Jobs',job:'Jobs <span>/ Detail</span>',applicants:'Applicants',search:'AI Search',interviews:'Interviews',offers:'Offers',reports:'Reports',candidate:'Applicants <span>/ Profile</span>'};
 function render(){
   counts();
   const navView=state.view==='candidate'?'applicants':state.view==='job'?'jobs':state.view;
@@ -1017,6 +1115,7 @@ function render(){
   else if(state.view==='jobs')html=viewJobs();
   else if(state.view==='job')html=viewJob();
   else if(state.view==='applicants')html=viewApplicants();
+  else if(state.view==='search')html=viewSearch();
   else if(state.view==='candidate')html=viewCandidate();
   else if(state.view==='offers')html=viewOffers();
   else if(state.view==='interviews')html=viewInterviews();
@@ -1370,7 +1469,7 @@ async function postImport(cands,onProg){
 async function reloadPipeline(){
   try{const r=await fetch('/api/vitae-pipeline',{headers:{'Accept':'application/json'}});const j=await r.json();
     if(j&&Array.isArray(j.candidates)){j.candidates.forEach(c=>{if(!c.source)c.source='Direct';c.name=cleanName(c.name);});state.cands=j.candidates;}
-    if(j&&Array.isArray(j.jobs)&&j.jobs.length)state.jobs=j.jobs;}catch(_){}
+    if(j&&Array.isArray(j.jobs)&&j.jobs.length)state.jobs=j.jobs;fillMatches();}catch(_){}
 }
 async function doImport(){
   const paste=el('csvPaste').value.trim();const csv=el('csvFile').files[0];const resumes=[...(el('resumeFile').files||[])];
@@ -1614,6 +1713,7 @@ function persistStage(c){
       j.candidates.forEach(c=>{ if(!c.source) c.source='Direct'; c.name=cleanName(c.name); });
       state.cands = j.candidates;
       if (Array.isArray(j.jobs) && j.jobs.length) state.jobs = j.jobs;
+      fillMatches();
     }
   }catch(_){}
   render();
