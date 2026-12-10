@@ -802,10 +802,28 @@ function renderTab(c){
         <div class="r"><span class="k">Applied</span><span class="v">${c.applied}</span></div>
       </div></div>
     </div>`;
-  if(state.tab==='resume')return `
+  if(state.tab==='resume'){
+    const rUrl=c.hasResume&&c.candidateId?`/api/candidate-resume?id=${encodeURIComponent(c.candidateId)}`:'';
+    const rType=(c.resumeType||'').toLowerCase();
+    const canPreview=rUrl&&(rType.includes('pdf')||rType.startsWith('image/'));
+    let fileBlock='';
+    if(rUrl){
+      fileBlock=`
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+        <span style="font-weight:600;color:var(--ink)">${c.resumeName||'Resume'}</span>
+        <a class="btn btn-navy btn-sm" href="${rUrl}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Open resume</a>
+        <a class="btn btn-outline btn-sm" href="${rUrl}" download="${c.resumeName||'resume'}">Download</a>
+      </div>`;
+      if(canPreview)fileBlock+=`<iframe src="${rUrl}" style="width:100%;height:560px;border:1px solid var(--border);border-radius:12px;background:#fff" title="Resume preview"></iframe>`;
+      else fileBlock+=`<div style="padding:16px;border:1px dashed var(--border);border-radius:12px;color:var(--faint);font-size:.9rem">Inline preview isn't available for this file type — use <b>Open resume</b> or <b>Download</b> above.</div>`;
+    }else{
+      fileBlock=`<div style="padding:16px;border:1px dashed var(--border);border-radius:12px;color:var(--faint);font-size:.9rem">No resume file was uploaded with this application.</div>`;
+    }
+    return `
     <div class="sub-h">Resume</div>
     <p style="color:var(--body);font-size:.95rem;margin-bottom:18px">${c.summary}</p>
-    <a class="btn btn-outline" href="#" onclick="alert('Preview — opens the resume stored in Google Drive');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Open resume (Google Drive)</a>`;
+    ${fileBlock}`;
+  }
   if(state.tab==='interviews'){
     if(!c.interviews.length)return `<div style="text-align:center;padding:30px;color:var(--faint)">No interviews yet. <br/><button class="btn btn-navy btn-sm" style="margin-top:12px" onclick="scheduleInterview('${c.id}')">Schedule interview</button></div>`;
     return c.interviews.map(iv=>`<div class="iv"><div class="l"><div class="r1">${iv.round}</div><div class="r2">${iv.date} · ${iv.who} · <b>${iv.status}</b></div></div><span class="stage ${iv.verdict==='Yes'?'st-hired':iv.verdict==='No'?'st-rejected':'st-tr1'}">${iv.verdict}</span></div>`).join('');
