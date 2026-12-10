@@ -39,6 +39,7 @@ export interface DataBackend {
     list(): Promise<Candidate[]>;
     get(id: string): Promise<Candidate | undefined>;
     add(c: Candidate): Promise<void>;
+    update(id: string, patch: Partial<Candidate>): Promise<void>;
   };
   applications: {
     list(): Promise<Application[]>;
@@ -197,6 +198,14 @@ class MemoryBackend implements DataBackend {
     add: async (c: Candidate): Promise<void> => {
       getStore().candidates.unshift(c);
       this.persist();
+    },
+    update: async (id: string, patch: Partial<Candidate>): Promise<void> => {
+      const s = getStore();
+      const i = s.candidates.findIndex((c) => c.id === id);
+      if (i >= 0) {
+        s.candidates[i] = { ...s.candidates[i], ...patch };
+        this.persist();
+      }
     },
   };
 

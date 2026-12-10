@@ -443,6 +443,16 @@ class PostgresBackend implements DataBackend {
         [c.id, c.name, c.email, c.phone, c.location, c.title, c.skills, c.resumeSummary, c.linkedinUrl, c.yearsExperience, c.resumeName ?? null, c.resumeType ?? null, c.resumeData ?? null],
       );
     },
+    update: async (id: string, patch: Partial<Candidate>): Promise<void> => {
+      await ensureSchema();
+      const cur = await this.candidates.get(id);
+      if (!cur) return;
+      const m = { ...cur, ...patch };
+      await getPool().query(
+        `update candidates set name=$2, phone=$3, location=$4, title=$5, skills=$6, resume_summary=$7, linkedin_url=$8, years_experience=$9 where id=$1`,
+        [id, m.name, m.phone ?? null, m.location ?? null, m.title ?? null, m.skills, m.resumeSummary ?? null, m.linkedinUrl ?? null, m.yearsExperience ?? null],
+      );
+    },
   };
 
   applications = {

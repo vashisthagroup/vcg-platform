@@ -434,7 +434,8 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
   <div class="modal">
     <div class="modal-h"><h3>Import candidates</h3><button class="x" id="impClose"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div style="padding:22px 26px">
-      <p style="color:var(--body);font-size:.9rem;margin-bottom:14px">Upload a <b>CSV</b> of your existing database (even ~1 lakh rows). First row = headers. Recognised columns: <code style="font-size:.82rem;color:var(--blue)">name, email, phone, role, location, experience, stage, skills</code>.</p>
+      <p style="color:var(--body);font-size:.9rem;margin-bottom:14px">Upload <b>any CSV</b> — our import agent auto-detects the columns (name, email, phone, LinkedIn, resume link, skills…) whatever they're called. First row must be headers. Every column it doesn't recognise is kept as a screening answer. Duplicates (same email or mobile) are merged, never doubled.</p>
+      <div class="field"><label>Role / job for these candidates <span style="color:var(--faint);font-weight:400">(recommended — one form = one role)</span></label><input type="text" id="impRole" placeholder="e.g. AI Engineer — leave blank to use a 'role' column if the file has one" /></div>
       <div class="field"><label>CSV file</label><input type="file" id="csvFile" accept=".csv,text/csv" /></div>
       <div style="text-align:center;color:var(--faint);font-size:.82rem;margin:10px 0">— or —</div>
       <div class="field"><label>Paste rows</label><textarea id="csvPaste" rows="4" placeholder="name,email,phone,role&#10;Asha Rao,asha@x.com,+91 90000 00000,AI Engineer"></textarea></div>
@@ -1061,7 +1062,7 @@ function closeJobModal(){el('jobOverlay').classList.remove('open');el('jobForm')
 el('jobClose').onclick=closeJobModal;el('jobCancel').onclick=closeJobModal;
 el('jobOverlay').addEventListener('click',e=>{if(e.target===el('jobOverlay'))closeJobModal();});
 // Import modal
-function openImport(){el('impMsg').textContent='';el('csvPaste').value='';el('csvFile').value='';if(el('resumeFile'))el('resumeFile').value='';el('impOverlay').classList.add('open');}
+function openImport(){el('impMsg').textContent='';el('csvPaste').value='';el('csvFile').value='';if(el('impRole'))el('impRole').value='';if(el('resumeFile'))el('resumeFile').value='';el('impOverlay').classList.add('open');}
 function closeImport(){el('impOverlay').classList.remove('open');}
 el('impClose').onclick=closeImport;el('impCancel').onclick=closeImport;
 el('impOverlay').addEventListener('click',e=>{if(e.target===el('impOverlay'))closeImport();});
@@ -1076,22 +1077,56 @@ function parseCSV(text){
   return rows.filter(r=>r.some(c=>c.trim()!==''));
 }
 const SKILL_BANK=['Python','Java','JavaScript','TypeScript','React','Node','SQL','AWS','Azure','GCP','Docker','Kubernetes','LLMs','RAG','Agents','Machine Learning','NLP','PyTorch','TensorFlow','Rust','Go','C++','Django','Spring','Databricks','Spark','Oncology','Litigation','Surveillance','Intelligence','Procurement','Auditing','Welding','Machining','CAM','Fusion 360'];
-// Turn CSV / pasted rows into candidate records for /api/candidates/import.
-function rowsToCands(text){
+// Internal import agent: map ANY CSV/form layout to candidate records.
+// Headers are matched by meaning (not exact names), the real name is caught
+// even from "First and last name" style columns, and every column we don't
+// recognize is kept as a screening answer so nothing is lost.
+function findCol(hdr,re){for(let i=0;i<hdr.length;i++){if(re.test(hdr[i]))return i;}return -1;}
+function rowsToCands(text,roleOverride){
   const rows=parseCSV(text);if(!rows.length)return [];
-  const hdr=rows[0].map(h=>h.trim().toLowerCase());const col=n=>hdr.indexOf(n);
-  const ci={name:col('name'),email:col('email'),phone:col('phone'),role:col('role'),location:col('location'),exp:col('experience')>=0?col('experience'):col('exp'),stage:col('stage'),skills:col('skills')};
+  const H=rows[0].map(h=>(h||'').trim());const h=H.map(x=>x.toLowerCase());
+  const idx={
+    name:findCol(h,/(full.?name|^name$|candidate.?name|first and last|applicant.?name|your name)/),
+    first:findCol(h,/first.?name/), last:findCol(h,/last.?name/),
+    email:findCol(h,/e.?mail/),
+    phone:findCol(h,/(phone|mobile|contact\s*(no|number|details)?|cell|whats.?app)/),
+    role:findCol(h,/(role|position|job title|applying for|designation|profile|vacancy)/),
+    location:findCol(h,/(location|city|current city|based|residence|place)/),
+    exp:findCol(h,/(experience|years|yoe|total exp)/),
+    skills:findCol(h,/(skills|tech.?stack|technolog|primary skill|expertise|key skill)/),
+    linkedin:findCol(h,/linked.?in/),
+    resume:findCol(h,/(resume|\bcv\b|cover letter|portfolio|upload your)/),
+  };
+  const claimed=new Set(Object.values(idx).filter(i=>i>=0));
   const out=[];
-  for(let i=1;i<rows.length;i++){const r=rows[i];const g=k=>ci[k]>=0?(r[ci[k]]||'').trim():'';
-    const name=g('name');const email=g('email');if(!name&&!email)continue;
-    const yrs=(g('exp').match(/\d+/)||[])[0];
-    out.push({name,email,phone:g('phone'),role:g('role')||'General',location:g('location'),stage:g('stage')||'Applied',
-      skills:g('skills')?g('skills').split(/[;|,]/).map(s=>s.trim()).filter(Boolean):[],yearsExperience:yrs?Number(yrs):undefined});}
+  for(let i=1;i<rows.length;i++){const r=rows[i];const g=j=>j>=0?((r[j]||'').trim()):'';
+    let name=g(idx.name);
+    if(!name&&(idx.first>=0||idx.last>=0))name=[g(idx.first),g(idx.last)].filter(Boolean).join(' ').trim();
+    const email=g(idx.email);const phone=g(idx.phone);
+    if(!name&&!email&&!phone)continue;
+    // Every unclaimed, non-empty column becomes a screening answer "Question: answer".
+    const responses=[];
+    for(let j=0;j<H.length;j++){if(claimed.has(j))continue;const v=(r[j]||'').trim();if(!v)continue;if(/^(timestamp|score|^#$)/i.test(H[j]))continue;responses.push(H[j]+': '+v);}
+    const resumeLink=g(idx.resume);
+    if(resumeLink)responses.unshift('Resume: '+resumeLink);
+    const yrs=(g(idx.exp).match(/\d+/)||[])[0];
+    out.push({
+      name:name||(email?email.split('@')[0]:'')||'Candidate',
+      email,phone,
+      role:roleOverride||g(idx.role)||'General',
+      location:g(idx.location),
+      stage:'Applied',
+      skills:g(idx.skills)?g(idx.skills).split(/[;|,\/\n]/).map(s=>s.trim()).filter(Boolean):[],
+      yearsExperience:yrs?Number(yrs):undefined,
+      linkedin:g(idx.linkedin),
+      resumeLink,
+      responses,
+    });}
   return out;
 }
 function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsDataURL(file);});}
 // Extract name/email/phone/skills from a resume and keep the file itself.
-async function parseResumeFile(file){
+async function parseResumeFile(file,roleOverride){
   let text='';try{text=await file.text();}catch(_){}
   const email=(text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)||[])[0]||'';
   const phone=(text.match(/(\+?\d[\d ()\-]{8,}\d)/)||[])[0]||'';
@@ -1100,7 +1135,7 @@ async function parseResumeFile(file){
   if(!/^[A-Za-z ]{3,}$/.test(name))name=(email?email.split('@')[0].replace(/[._]/g,' '):'New Candidate');
   name=name.replace(/\b\w/g,c=>c.toUpperCase());
   let dataUrl='';try{if(file.size<=3000000)dataUrl=await fileToDataUrl(file);}catch(_){}
-  return {name,email,phone,role:'General',stage:'Applied',summary:'Parsed from resume ('+file.name+').',
+  return {name,email,phone,role:roleOverride||'General',stage:'Applied',summary:'Parsed from resume ('+file.name+').',
     skills,resumeName:file.name,resumeType:file.type||'',resumeData:dataUrl};
 }
 function guessType(n){n=n.toLowerCase();if(n.endsWith('.pdf'))return 'application/pdf';if(n.endsWith('.txt'))return 'text/plain';if(n.endsWith('.rtf'))return 'application/rtf';if(n.endsWith('.docx'))return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';if(n.endsWith('.doc'))return 'application/msword';return 'application/octet-stream';}
@@ -1132,15 +1167,16 @@ async function filesFromZip(zipFile){
   return files;
 }
 // Persist candidates to the backend in size-bounded batches (Vercel body cap).
-async function postImport(cands){
-  let createdC=0,createdA=0,skipped=0,batch=[],size=0;
-  const flush=async()=>{if(!batch.length)return;
+async function postImport(cands,onProg){
+  let createdC=0,createdA=0,enriched=0,duplicates=0,skipped=0,done=0,batch=[],size=0;
+  const flush=async()=>{if(!batch.length)return;const n=batch.length;
     const r=await fetch('/api/candidates/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({candidates:batch})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Import failed ('+r.status+')'));
-    createdC+=j.createdCandidates||0;createdA+=j.createdApplications||0;skipped+=j.skipped||0;batch=[];size=0;};
-  for(const c of cands){const s=(c.resumeData?c.resumeData.length:0)+200;if(batch.length&&(batch.length>=400||size+s>3000000))await flush();batch.push(c);size+=s;}
+    createdC+=j.createdCandidates||0;createdA+=j.createdApplications||0;enriched+=j.enriched||0;duplicates+=j.duplicates||0;skipped+=j.skipped||0;
+    done+=n;batch=[];size=0;if(onProg)onProg(done,cands.length);};
+  for(const c of cands){const s=(c.resumeData?c.resumeData.length:0)+(c.responses?JSON.stringify(c.responses).length:0)+200;if(batch.length&&(batch.length>=300||size+s>3000000))await flush();batch.push(c);size+=s;}
   await flush();
-  return {createdC,createdA,skipped};
+  return {createdC,createdA,enriched,duplicates,skipped};
 }
 async function reloadPipeline(){
   try{const r=await fetch('/api/vitae-pipeline',{headers:{'Accept':'application/json'}});const j=await r.json();
@@ -1151,24 +1187,29 @@ async function doImport(){
   const paste=el('csvPaste').value.trim();const csv=el('csvFile').files[0];const resumes=[...(el('resumeFile').files||[])];
   const msg=el('impMsg');const btn=el('impDo');const setMsg=(c,t)=>{msg.style.color=c;msg.textContent=t;};
   if(!paste&&!csv&&!resumes.length){setMsg('var(--red-tx)','Choose a CSV, paste rows, or upload resumes first.');return;}
+  const roleOverride=(el('impRole')&&el('impRole').value.trim())||'';
   btn.disabled=true;const orig=btn.textContent;btn.textContent='Importing…';
   try{
     let cands=[];
     if(resumes.length){
       const flat=[];
       for(const f of resumes){
-        if(/\.zip$/i.test(f.name)){try{flat.push(...await filesFromZip(f));}catch(e){setMsg('var(--red-tx)','Could not read '+f.name+' — select the resumes directly (multi-select works).');btn.disabled=false;btn.textContent=orig;return;}}
+        if(/\.zip$/i.test(f.name)){try{flat.push(...await filesFromZip(f));}catch(e){setMsg('var(--red-tx)','Could not read '+f.name+' — '+(e&&e.message||'select the resumes directly (multi-select works).'));btn.disabled=false;btn.textContent=orig;return;}}
         else flat.push(f);
       }
-      let n=0;for(const f of flat){setMsg('var(--blue)',`Parsing resume ${++n} / ${flat.length}…`);cands.push(await parseResumeFile(f));}
+      let n=0;for(const f of flat){setMsg('var(--blue)',`Parsing resume ${++n} / ${flat.length}…`);cands.push(await parseResumeFile(f,roleOverride));}
     }
-    if(csv){cands=cands.concat(rowsToCands(await csv.text()));}
-    if(paste){cands=cands.concat(rowsToCands(paste));}
+    if(csv){cands=cands.concat(rowsToCands(await csv.text(),roleOverride));}
+    if(paste){cands=cands.concat(rowsToCands(paste,roleOverride));}
     if(!cands.length){setMsg('var(--red-tx)','Nothing to import — check the file has rows or resumes.');btn.disabled=false;btn.textContent=orig;return;}
     setMsg('var(--blue)',`Saving ${cands.length} candidate${cands.length===1?'':'s'}…`);
-    const res=await postImport(cands);
+    const res=await postImport(cands,(d,t)=>setMsg('var(--blue)',`Saving ${d} / ${t}…`));
     await reloadPipeline();
-    setMsg('var(--green-tx)',`✓ Imported ${res.createdC} new candidate${res.createdC===1?'':'s'}, ${res.createdA} application${res.createdA===1?'':'s'}${res.skipped?`, skipped ${res.skipped}`:''}.`);
+    const parts=[`✓ ${res.createdC} new`];
+    if(res.enriched)parts.push(`${res.enriched} enriched`);
+    if(res.duplicates)parts.push(`${res.duplicates} duplicate${res.duplicates===1?'':'s'} skipped`);
+    parts.push(`${res.createdA} application${res.createdA===1?'':'s'}`);
+    setMsg('var(--green-tx)',parts.join(' · '));
     state.view='applicants';setTimeout(()=>{closeImport();render();},1000);
   }catch(e){setMsg('var(--red-tx)','Import failed — '+(e&&e.message?e.message:'try again, or sign in as recruiter/admin.'));}
   finally{btn.disabled=false;btn.textContent=orig;}
