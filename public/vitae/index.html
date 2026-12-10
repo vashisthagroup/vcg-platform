@@ -461,6 +461,7 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" id="emailCopy">Copy</button>
         <button type="button" class="btn btn-navy" id="emailSend">Open in email app</button>
+        <button type="button" class="btn btn-orange" id="emailSendDirect">Send via Vitae</button>
       </div>
     </div>
   </div>
@@ -979,6 +980,19 @@ el('emailTpl').addEventListener('change',e=>applyEmailTpl(+e.target.value));
 el('emailClose').onclick=closeEmail;
 el('emailOverlay').addEventListener('click',e=>{if(e.target===el('emailOverlay'))closeEmail();});
 el('emailSend').onclick=()=>{if(!emailCtx)return;const to=encodeURIComponent(emailCtx.email||'');const s=encodeURIComponent(el('emailSubj').value);const b=encodeURIComponent(el('emailBody').value);window.location.href=`mailto:${to}?subject=${s}&body=${b}`;};
+el('emailSendDirect').onclick=async()=>{
+  if(!emailCtx)return;
+  if(!emailCtx.email){el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent='No email on file for this candidate.';return;}
+  const btn=el('emailSendDirect');btn.disabled=true;const o=btn.textContent;btn.textContent='Sending\u2026';
+  el('emailMsg').style.color='var(--body)';el('emailMsg').textContent='Sending via Vitae\u2026';
+  try{
+    const r=await fetch('/api/email-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({applicationId:emailCtx.id,subject:el('emailSubj').value,message:el('emailBody').value})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){el('emailMsg').style.color='var(--green-tx)';el('emailMsg').textContent='\u2713 Sent to '+(j.to||emailCtx.email)+'.';}
+    else{const err=j.error||('HTTP '+r.status);const hint=/403|domain|verif|not_configured|RESEND/i.test(err)?' \u2014 verify your domain in Resend (RESEND_FROM) to email candidates directly.':'';el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent='Could not send: '+err+hint;}
+  }catch(e){el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent='Could not send: '+(e&&e.message||e);}
+  btn.disabled=false;btn.textContent=o;
+};
 el('emailCopy').onclick=async()=>{const txt='Subject: '+el('emailSubj').value+'\n\n'+el('emailBody').value;try{await navigator.clipboard.writeText(txt);el('emailMsg').textContent='✓ Copied subject + message to clipboard.';}catch(_){el('emailMsg').textContent='Select the message text to copy.';}};
 function waCand(id){const c=appById(id);if(!c)return;const num=(c.phone||'').replace(/[^0-9]/g,'');if(!num){alert('No phone number on file for this candidate.');return;}const txt=encodeURIComponent(`Hi ${c.name.split(' ')[0]}, this is the Emploi talent team regarding your ${c.role} application.`);window.open(`https://wa.me/${num}?text=${txt}`,'_blank');}
 function scheduleInterview(id){const c=appById(id);if(!c)return;const round=prompt('Interview round name:','Technical Round '+((c.interviews?.length||0)+1));if(!round)return;const date=prompt('Date & time:','Thu 11 Dec 2026 · 12:00 PM IST');if(!date)return;const who=prompt('Interviewer:','');c.interviews=c.interviews||[];c.interviews.unshift({round,date,who:who||'TBD',status:'Scheduled',verdict:'Pending',scores:[0,0,0,0],strengths:[],improve:[]});c.timeline.unshift([`${round} scheduled`,'just now',`${date}${who?' · '+who:''}.`]);render();}
