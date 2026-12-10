@@ -672,7 +672,7 @@ function viewJobs(){
   return `
   ${agencyBanner()}
   <div class="page-head"><div><h1>${ag?'Roles open to you':'Jobs'}</h1><p>${ag?'Roles shared with your agency. Open one to submit or track your candidates.':'Create, pause and remove openings. Each appears on the Emploi careers site.'}</p></div>
-    ${ag?'':`<button class="btn btn-orange" id="addJobBtn">＋ Add job</button>`}</div>
+    ${ag?'':`<div style="display:flex;gap:10px"><button class="btn btn-outline" id="importRolesBtn">⬇ Import VCG Global roles</button><button class="btn btn-orange" id="addJobBtn">＋ Add job</button></div>`}</div>
   <div class="jobs-grid">
     ${jobs.map(j=>{const n=wsCands().filter(c=>c.role===j.title).length;return `
       <div class="job">
@@ -856,7 +856,7 @@ function render(){
   else if(state.view==='interviews')html=viewInterviews();
   else html=viewSimple(CRUMB[state.view],'');
   content.innerHTML=html;
-  if(state.view==='jobs'){const b=el('addJobBtn');if(b)b.onclick=openJobModal;}
+  if(state.view==='jobs'){const b=el('addJobBtn');if(b)b.onclick=openJobModal;const ib=el('importRolesBtn');if(ib)ib.onclick=importVcgRoles;}
   window.scrollTo(0,0);
 }
 function viewOffers(){
@@ -950,6 +950,20 @@ function isAgency(){return state.workspace!=='internal';}
 
 // Job modal
 function openJobModal(){el('jobOverlay').classList.add('open');}
+async function importVcgRoles(){
+  const btn=el('importRolesBtn'); if(btn){btn.disabled=true;btn.textContent='Importing…';}
+  try{
+    const r=await fetch('/api/jobs/import',{method:'POST',headers:{'Accept':'application/json'}});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){alert(j.error||'Import failed — sign in as a recruiter or admin and try again.');}
+    else{
+      alert(`Imported ${j.created} new role${j.created===1?'':'s'}, skipped ${j.skipped} already present (of ${j.total}). They now appear in Jobs and on Emploi.`);
+      try{const rr=await fetch('/api/vitae-pipeline',{headers:{'Accept':'application/json'}});const jj=await rr.json();if(jj&&Array.isArray(jj.jobs)&&jj.jobs.length)state.jobs=jj.jobs;}catch(_){}
+      render();
+    }
+  }catch(_){ alert('Import failed — network error.'); }
+  finally{ if(btn){btn.disabled=false;btn.textContent='⬇ Import VCG Global roles';} }
+}
 function closeJobModal(){el('jobOverlay').classList.remove('open');el('jobForm').reset();}
 el('jobClose').onclick=closeJobModal;el('jobCancel').onclick=closeJobModal;
 el('jobOverlay').addEventListener('click',e=>{if(e.target===el('jobOverlay'))closeJobModal();});

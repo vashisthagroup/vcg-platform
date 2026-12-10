@@ -1,0 +1,390 @@
+// Single source of truth for the VCG Global role catalogue (from
+// vcg-global.lovable.app). Used to (a) generate public/emploi/jobs-data.js
+// for the Emploi careers board and (b) seed the Vitae ATS via
+// POST /api/jobs/import. Keep this list as the roles change — regenerate the
+// board data with:  node scripts/gen-jobs-data.mjs
+//
+// pay is left null for roles quoted in LPA / "Competitive" so the Emploi card
+// shows "Competitive" rather than a wrong "$/hr" figure; pay detail lives in
+// the description instead.
+
+export interface VcgRole {
+  title: string;
+  category: string;
+  department: string;
+  location: string;
+  remote: boolean;
+  employmentType: 'Full-time' | 'Contract' | 'Part-time' | 'Internship';
+  openings: number;
+  high?: boolean;
+  exp: string;
+  payLo: number | null; // USD/hr for hourly expert roles, else null
+  payHi: number | null;
+  skills: string[];
+  requirements: string[];
+  description: string;
+}
+
+export const VCG_ROLES: VcgRole[] = [
+  // ---------------- AI & Technology ----------------
+  {
+    title: 'Production AI Engineer (Agentic AI)',
+    category: 'AI & Technology', department: 'Engineering',
+    location: 'Remote · Travel required', remote: true, employmentType: 'Full-time',
+    openings: 40, high: true, exp: 'AI Engineer I to AI Architect', payLo: null, payHi: null,
+    skills: ['Agentic AI', 'RAG', 'LLMs', 'Evals', 'GenAI', 'ML'],
+    requirements: [
+      'Hands-on experience with AI/ML, LLMs, GenAI, Agentic AI and RAG systems.',
+      'Real agents running in production, with evals and reliability built in.',
+      'Production experience — not POCs.',
+    ],
+    description: 'Build production-grade agentic AI that runs complex enterprise workflows for Fortune 500 clients across retail, CPG, manufacturing, automotive and life sciences. Competitive Fixed + Variable + ESOPs. Hiring drive Sat 19 Dec 2026 — all rounds in one day.',
+  },
+  {
+    title: 'Walk-In Drive: Developers (4–8 yrs)',
+    category: 'AI & Technology', department: 'Engineering',
+    location: 'Bengaluru · Walk-in', remote: false, employmentType: 'Full-time',
+    openings: 10, exp: '4–8 years', payLo: null, payHi: null,
+    skills: ['Python', 'UniVerse', 'UniBasic'],
+    requirements: ['4–8 years of development experience.', 'Hands-on Python, UniVerse and UniBasic.'],
+    description: 'Walk-in hiring drive for experienced developers (4–8 years) skilled in Python, UniVerse and UniBasic.',
+  },
+  {
+    title: 'M365 Engineer',
+    category: 'AI & Technology', department: 'IT',
+    location: 'Pune', remote: false, employmentType: 'Full-time',
+    openings: 2, exp: 'Experienced', payLo: null, payHi: null,
+    skills: ['Exchange Online', 'SharePoint', 'Intune', 'Azure AD'],
+    requirements: ['Microsoft 365 administration experience.', 'Exchange Online, SharePoint, Intune and Azure AD.'],
+    description: 'Administer and support Microsoft 365 across Exchange Online, SharePoint, Intune and Azure AD.',
+  },
+  {
+    title: 'Operations Engineer',
+    category: 'AI & Technology', department: 'IT',
+    location: 'Pune', remote: false, employmentType: 'Full-time',
+    openings: 2, exp: 'Experienced', payLo: null, payHi: null,
+    skills: ['Patch management', 'Vulnerability management', 'CrowdStrike', 'ITSM'],
+    requirements: ['Patch and vulnerability management experience.', 'CrowdStrike and ITSM tooling.'],
+    description: 'Own patch and vulnerability management, endpoint protection with CrowdStrike, and ITSM operations.',
+  },
+  {
+    title: 'Data Engineer Lead',
+    category: 'AI & Technology', department: 'Data',
+    location: 'Remote', remote: true, employmentType: 'Full-time',
+    openings: 1, exp: 'Lead', payLo: null, payHi: null,
+    skills: ['Azure Databricks', 'ADF', 'PySpark', 'dbt'],
+    requirements: ['Lead-level data engineering experience.', 'Azure Databricks, ADF, PySpark and dbt.'],
+    description: 'Lead data engineering on Azure Databricks, Azure Data Factory, PySpark and dbt.',
+  },
+  {
+    title: 'Data Quality Analyst',
+    category: 'AI & Technology', department: 'Data',
+    location: 'Remote', remote: true, employmentType: 'Full-time',
+    openings: 1, exp: 'Experienced', payLo: null, payHi: null,
+    skills: ['Databricks', 'SQL', 'Python', 'Unity Catalog'],
+    requirements: ['Data quality / analysis experience.', 'Databricks, SQL, Python and Unity Catalog.'],
+    description: 'Own data quality across Databricks using SQL, Python and Unity Catalog.',
+  },
+  {
+    title: 'D&C Operations Executive',
+    category: 'AI & Technology', department: 'Operations',
+    location: 'Pune', remote: false, employmentType: 'Full-time',
+    openings: 1, exp: 'Experienced', payLo: null, payHi: null,
+    skills: ['PO governance', 'Recruitment tracking', 'Reporting'],
+    requirements: ['Operations experience with PO governance.', 'Recruitment tracking and reporting.'],
+    description: 'Support delivery & capability operations: PO governance, recruitment tracking and reporting.',
+  },
+
+  // ---------------- Recruitment & HR ----------------
+  {
+    title: 'Senior Recruiter (IC)',
+    category: 'Recruitment & HR', department: 'Talent',
+    location: 'Bangalore · Work from office', remote: false, employmentType: 'Full-time',
+    openings: 1, exp: 'Senior', payLo: null, payHi: null,
+    skills: ['In-house recruiting', 'Talent mapping', 'Compensation benchmarking', 'Pipeline building'],
+    requirements: [
+      'In-house recruiting experience at a Series B or later startup.',
+      'Strong Product & Strategy and startup hiring track record.',
+      'Confidence to work independently with senior leaders.',
+    ],
+    description: "Own hiring end-to-end and partner directly with Business Heads and the HRBP across IT and Non-IT roles. Hire for Product, Strategy, Engineering and B2B Operations; build talent maps and compensation benchmarks; create hiring strategy decks; and build pipelines for new, experimental roles.",
+  },
+  {
+    title: 'Senior HR Business Partner (IC)',
+    category: 'Recruitment & HR', department: 'HR',
+    location: 'Bengaluru · Work from office', remote: false, employmentType: 'Full-time',
+    openings: 1, exp: '5–8 years', payLo: null, payHi: null,
+    skills: ['HRBP', 'Workforce planning', 'Performance management', 'Employee relations'],
+    requirements: ['5–8 years in HR with strong HRBP ownership.', 'MBA/PGDM in HR preferred.', 'Performance-management heavy.'],
+    description: 'Partner with leadership and own the people agenda end-to-end: workforce planning, performance and talent, manager coaching, employee relations and culture.',
+  },
+  {
+    title: 'Freelance Recruiter',
+    category: 'Recruitment & HR', department: 'Talent',
+    location: 'Remote · Commission per hire', remote: true, employmentType: 'Contract',
+    openings: 10, exp: 'Any', payLo: null, payHi: null,
+    skills: ['Sourcing', 'Hindi', 'English', 'Kannada', 'Telugu', 'Marathi', 'Tamil'],
+    requirements: ['Strong sourcing network.', 'Fluent in one or more of Hindi/English/Kannada/Telugu/Marathi/Tamil.'],
+    description: 'Source and place candidates on a commission-per-hire basis. Bring a strong sourcing network and multilingual reach.',
+  },
+
+  // ---------------- Childcare & Early Years ----------------
+  {
+    title: 'Revenue & Growth Executive',
+    category: 'Childcare & Early Years', department: 'Growth',
+    location: 'Bengaluru · Work from home', remote: true, employmentType: 'Full-time',
+    openings: 5, exp: '2–3+ years · No freshers', payLo: null, payHi: null,
+    skills: ['Inbound sales', 'Lead conversion', 'Customer relationship'],
+    requirements: [
+      '2+ years of relevant experience, ideally at a startup.',
+      'Able to join immediately, or notice already served.',
+      'Live in or near Whitefield, Bengaluru. 6 days a week, 11 AM–8 PM.',
+    ],
+    description: 'First contact for inbound leads for a fast-growing childcare-services startup: explain plans to premium families and close bookings. Up to 8 LPA.',
+  },
+  {
+    title: 'Supply & Sourcing Executive',
+    category: 'Childcare & Early Years', department: 'Operations',
+    location: 'Bengaluru · Work from home', remote: true, employmentType: 'Full-time',
+    openings: 5, exp: '2–3+ years · No freshers', payLo: null, payHi: null,
+    skills: ['Sourcing', 'Onboarding', 'Document verification'],
+    requirements: [
+      '2+ years of relevant experience, ideally at a startup.',
+      'Able to join immediately. Based in/near Whitefield, Bengaluru.',
+      '6 days a week, 11 AM–8 PM.',
+    ],
+    description: 'Source and onboard blue-collar nannies, verify documents and coordinate interviews. 5–5.5 LPA.',
+  },
+  {
+    title: 'Operations Executive (Childcare)',
+    category: 'Childcare & Early Years', department: 'Operations',
+    location: 'Bengaluru · Work from home', remote: true, employmentType: 'Full-time',
+    openings: 5, exp: '2–3+ years · No freshers', payLo: null, payHi: null,
+    skills: ['Customer experience', 'Account management', 'Coordination'],
+    requirements: [
+      '2+ years of relevant experience, ideally at a startup.',
+      'Able to join immediately. Based in/near Whitefield, Bengaluru.',
+      '6 days a week, 11 AM–8 PM.',
+    ],
+    description: 'Own the customer experience from nanny selection through the full subscription. 5–5.5 LPA.',
+  },
+
+  // ---------------- Remote Expert Roles (AI training) ----------------
+  {
+    title: 'Intelligence & Military Expert',
+    category: 'Remote Expert Roles', department: 'Expert Network',
+    location: 'UK · EU · South Korea', remote: true, employmentType: 'Contract',
+    openings: 2, exp: 'Domain expert', payLo: null, payHi: null,
+    skills: ['Intelligence & Surveillance', 'Military Operations'],
+    requirements: ['Deep domain expertise in intelligence, surveillance or military operations.', 'Fully remote AI-training engagement.'],
+    description: 'Specialist roles: Intelligence & Surveillance Expert, Military Operations Expert. Bring real-world expertise to train and evaluate next-generation AI.',
+  },
+  {
+    title: 'Medical & Healthcare Expert',
+    category: 'Remote Expert Roles', department: 'Expert Network',
+    location: 'Global · Inpatient Coder: US', remote: true, employmentType: 'Contract',
+    openings: 3, exp: 'Domain expert', payLo: null, payHi: null,
+    skills: ['Oncology', 'OB/GYN', 'Inpatient Coding'],
+    requirements: ['Clinical/coding expertise (Oncologist, OB/GYN Physician, or US Inpatient Coder).', 'Fully remote AI-training engagement.'],
+    description: 'Specialist roles: Oncologist, OB/GYN Physician, Inpatient Coder (US). Bring real-world medical expertise to train and evaluate next-generation AI.',
+  },
+  {
+    title: 'Government & Public Sector Expert',
+    category: 'Remote Expert Roles', department: 'Expert Network',
+    location: 'United States', remote: true, employmentType: 'Contract',
+    openings: 6, exp: 'Domain expert', payLo: null, payHi: null,
+    skills: ['Federal procurement', 'Program analysis', 'Budget analysis', 'Audit', 'EEO'],
+    requirements: ['US federal/state government expertise.', 'Fully remote AI-training engagement.'],
+    description: 'Specialist roles: Government Expert (Federal & State), Federal Procurement Specialist, Program Analyst, Federal Budget Analyst, Federal Government Auditor, State HR & EEO Specialist.',
+  },
+  {
+    title: 'Legal Expert',
+    category: 'Remote Expert Roles', department: 'Expert Network',
+    location: 'US · Canada · UK · France · Germany · Switzerland', remote: true, employmentType: 'Contract',
+    openings: 3, exp: 'Domain expert', payLo: null, payHi: null,
+    skills: ['Law', 'General Counsel', 'Transactional'],
+    requirements: ['Qualified legal professional (Lawyer, General Counsel, or Transactional Attorney).', 'Fully remote AI-training engagement.'],
+    description: 'Specialist roles: Lawyer, General Counsel, Transactional Attorney. Bring real-world legal expertise to train and evaluate next-generation AI.',
+  },
+  {
+    title: 'Engineering, Field & Trades Expert',
+    category: 'Remote Expert Roles', department: 'Expert Network',
+    location: 'Global', remote: true, employmentType: 'Contract',
+    openings: 4, exp: 'Domain expert', payLo: null, payHi: null,
+    skills: ['CAM (Autodesk Fusion)', 'Field service', 'Machining', 'Industrial quoting'],
+    requirements: ['Hands-on engineering / skilled-trades expertise.', 'Fully remote AI-training engagement.'],
+    description: 'Specialist roles: 5-Axis & Mill-Turn CAM Expert (Autodesk Fusion), Senior Field Service Technician, Senior Machinist / Construction & Field Ops Lead, Industrial Parts & Quoting Specialist.',
+  },
+  {
+    title: 'Claims & Inspection Expert',
+    category: 'Remote Expert Roles', department: 'Expert Network',
+    location: 'Global', remote: true, employmentType: 'Contract',
+    openings: 10, exp: 'Domain expert', payLo: null, payHi: null,
+    skills: ['Insurance claims', 'Property inspection', 'Vehicle damage', 'Cargo claims'],
+    requirements: ['Claims handling or inspection expertise.', 'Fully remote AI-training engagement.'],
+    description: 'Specialist roles: Insurance Claims Expert (Liability & Property), Property Claims & Disaster Inspector, Property Damage & Restoration Expert, Vehicle Damage Expert, Vehicle & Equipment Auction Inspector, Cargo & Parcel Claims Examiner, Loading Supervisor & Cargo Inspector, Specialty Inspection Expert, Parking Compliance Specialist, Fleet Safety / Dashcam Reviewer.',
+  },
+
+  // ---------------- Healthcare & Hospitals ----------------
+  {
+    title: 'Staff Nurse (ICU/OT/Ward)',
+    category: 'Healthcare & Hospitals', department: 'Nursing',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 20, exp: '0–6 years', payLo: null, payHi: null,
+    skills: ['GNM', 'B.Sc Nursing', 'ICU', 'OT', 'Ward'],
+    requirements: ['GNM or B.Sc Nursing.', '0–6 years of experience.'],
+    description: 'Staff nurse roles across ICU, OT and Ward. GNM/B.Sc Nursing, 0–6 years.',
+  },
+  {
+    title: 'Lab Technician / Radiographer',
+    category: 'Healthcare & Hospitals', department: 'Diagnostics',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 10, exp: '0–5 years', payLo: null, payHi: null,
+    skills: ['DMLT', 'B.Sc', 'Radiography', 'Lab'],
+    requirements: ['DMLT or B.Sc qualification.', '0–5 years of experience.'],
+    description: 'Lab Technician / Radiographer roles. DMLT/B.Sc, 0–5 years.',
+  },
+  {
+    title: 'Front Office & Patient Care Executive',
+    category: 'Healthcare & Hospitals', department: 'Patient Care',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 10, exp: '0–3 years', payLo: null, payHi: null,
+    skills: ['Front office', 'Patient care', 'Communication'],
+    requirements: ['Patient-facing front-office aptitude.', 'Good communication skills.'],
+    description: 'Patient-facing front office and patient-care role in hospitals.',
+  },
+  {
+    title: 'Hospital Administrator / Dept Manager',
+    category: 'Healthcare & Hospitals', department: 'Administration',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 3, exp: '5–12 years', payLo: null, payHi: null,
+    skills: ['Hospital administration', 'Operations', 'Team management'],
+    requirements: ['5–12 years in hospital administration or department management.'],
+    description: 'Hospital Administrator / Department Manager. 5–12 years.',
+  },
+  {
+    title: 'Doctor, Home Healthcare',
+    category: 'Healthcare & Hospitals', department: 'Clinical',
+    location: 'Bengaluru', remote: false, employmentType: 'Full-time',
+    openings: 2, exp: '3+ years post-PG', payLo: null, payHi: null,
+    skills: ['MBBS', 'MD/PG', 'Home healthcare'],
+    requirements: ['MBBS; MD/PG preferred.', '3+ years post-PG experience.'],
+    description: 'Doctor for home healthcare services. MBBS, MD/PG preferred, 3+ years post-PG.',
+  },
+
+  // ---------------- Hospitality & Hotels ----------------
+  {
+    title: 'Front Office Executive / Guest Relations',
+    category: 'Hospitality & Hotels', department: 'Front Office',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 10, exp: 'Freshers welcome', payLo: null, payHi: null,
+    skills: ['Guest relations', 'Front office', 'Hospitality'],
+    requirements: ['Freshers welcome.', 'Strong guest-facing communication.'],
+    description: 'Front Office Executive / Guest Relations in hotels. Freshers welcome.',
+  },
+  {
+    title: 'Chef / Kitchen Staff',
+    category: 'Hospitality & Hotels', department: 'Kitchen',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 10, exp: 'Commis to Sous Chef', payLo: null, payHi: null,
+    skills: ['Cooking', 'Kitchen operations', 'Food safety'],
+    requirements: ['Experience from Commis to Sous Chef level.'],
+    description: 'Chef / Kitchen Staff roles, Commis to Sous Chef.',
+  },
+  {
+    title: 'Steward / Waiter / F&B Service',
+    category: 'Hospitality & Hotels', department: 'F&B Service',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 15, exp: 'Freshers welcome', payLo: null, payHi: null,
+    skills: ['F&B service', 'Customer service', 'Hospitality'],
+    requirements: ['Freshers welcome.', 'Service-oriented attitude.'],
+    description: 'Steward / Waiter / F&B Service roles. Freshers welcome.',
+  },
+  {
+    title: 'F&B Manager / Hotel Operations Manager',
+    category: 'Hospitality & Hotels', department: 'Operations',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 3, exp: 'Experienced', payLo: null, payHi: null,
+    skills: ['F&B management', 'Hotel operations', 'Leadership'],
+    requirements: ['Hotel operations leadership experience.'],
+    description: 'F&B Manager / Hotel Operations Manager. Hotel operations leadership.',
+  },
+
+  // ---------------- Retail & Supermarkets ----------------
+  {
+    title: 'Store Manager',
+    category: 'Retail & Supermarkets', department: 'Retail',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 10, exp: 'Freshers welcome', payLo: null, payHi: null,
+    skills: ['Store operations', 'Team management', 'Retail'],
+    requirements: ['Freshers welcome.', 'Ownership of store operations.'],
+    description: 'Store Manager roles in retail & supermarkets. Freshers welcome.',
+  },
+  {
+    title: 'Cashier / Billing Executive',
+    category: 'Retail & Supermarkets', department: 'Retail',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 15, exp: 'Freshers welcome', payLo: null, payHi: null,
+    skills: ['Billing', 'POS', 'Cash handling'],
+    requirements: ['Freshers welcome.', 'Accuracy with billing and cash handling.'],
+    description: 'Cashier / Billing Executive roles. Freshers welcome.',
+  },
+  {
+    title: 'Retail Sales Associate',
+    category: 'Retail & Supermarkets', department: 'Retail',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 20, exp: 'Freshers welcome', payLo: null, payHi: null,
+    skills: ['Sales', 'Customer service', 'Retail'],
+    requirements: ['Freshers welcome.', 'Customer-first attitude.'],
+    description: 'Retail Sales Associate roles. Freshers welcome.',
+  },
+  {
+    title: 'Warehouse Executive',
+    category: 'Retail & Supermarkets', department: 'Supply Chain',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 10, exp: 'Freshers welcome', payLo: null, payHi: null,
+    skills: ['Warehouse', 'Inventory', 'Logistics'],
+    requirements: ['Freshers welcome.', 'Comfortable with inventory and logistics.'],
+    description: 'Warehouse Executive roles. Freshers welcome.',
+  },
+  {
+    title: 'Eyewear Associate (Fresher)',
+    category: 'Retail & Supermarkets', department: 'Retail',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 10, exp: 'Freshers welcome', payLo: null, payHi: null,
+    skills: ['Eyewear consulting', 'Store sales', 'Optometry basics'],
+    requirements: ['Freshers welcome.', 'Interest in eyewear retail / optometry.'],
+    description: 'Eyewear Associate (Fresher): Eyewear Consultant, Store Sales, Optometry.',
+  },
+  {
+    title: 'Optometrist / Eyewear Consultant / Store Manager',
+    category: 'Retail & Supermarkets', department: 'Retail',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 6, exp: 'Experienced', payLo: null, payHi: null,
+    skills: ['Optometry', 'Eyewear retail', 'Store management'],
+    requirements: ['Optometry or eyewear-retail experience.'],
+    description: 'Optometrist / Eyewear Consultant / Store Manager in eyewear retail.',
+  },
+
+  // ---------------- Sales ----------------
+  {
+    title: 'Business Development Associate (Field Sales)',
+    category: 'Sales', department: 'Sales',
+    location: 'Hyderabad', remote: false, employmentType: 'Full-time',
+    openings: 5, exp: 'Field sales', payLo: null, payHi: null,
+    skills: ['Field sales', 'Lead generation', 'Negotiation'],
+    requirements: ['Field sales aptitude.', 'Comfortable with on-ground client meetings.'],
+    description: 'Business Development Associate for field sales in Hyderabad.',
+  },
+
+  // ---------------- General ----------------
+  {
+    title: 'General application',
+    category: "Don't see your role?", department: 'General',
+    location: 'Any location', remote: true, employmentType: 'Full-time',
+    openings: 100, exp: 'Any', payLo: null, payHi: null,
+    skills: ['Your expertise'],
+    requirements: ['Tell us about your expertise and we will match you to the right role.'],
+    description: "Don't see your role? Tell us about your expertise and we'll match you to the right role.",
+  },
+];
