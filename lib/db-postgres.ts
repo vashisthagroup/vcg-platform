@@ -449,8 +449,8 @@ class PostgresBackend implements DataBackend {
       if (!cur) return;
       const m = { ...cur, ...patch };
       await getPool().query(
-        `update candidates set name=$2, phone=$3, location=$4, title=$5, skills=$6, resume_summary=$7, linkedin_url=$8, years_experience=$9 where id=$1`,
-        [id, m.name, m.phone ?? null, m.location ?? null, m.title ?? null, m.skills, m.resumeSummary ?? null, m.linkedinUrl ?? null, m.yearsExperience ?? null],
+        `update candidates set name=$2, phone=$3, location=$4, title=$5, skills=$6, resume_summary=$7, linkedin_url=$8, years_experience=$9, resume_name=$10, resume_type=$11, resume_data=$12 where id=$1`,
+        [id, m.name, m.phone ?? null, m.location ?? null, m.title ?? null, m.skills, m.resumeSummary ?? null, m.linkedinUrl ?? null, m.yearsExperience ?? null, m.resumeName ?? null, m.resumeType ?? null, m.resumeData ?? null],
       );
     },
   };
