@@ -208,6 +208,7 @@ alter table candidates add column if not exists years_experience integer;
 alter table candidates add column if not exists resume_name text;
 alter table candidates add column if not exists resume_type text;
 alter table candidates add column if not exists resume_data text;
+alter table candidates add column if not exists resume_text text;
 alter table candidates add column if not exists created_at timestamptz default now();
 alter table candidates add column if not exists updated_at timestamptz default now();
 alter table applications add column if not exists candidate_id text;
@@ -367,6 +368,7 @@ function mapCandidate(r: any): Candidate {
     linkedinUrl: r.linkedin_url ?? undefined, yearsExperience: r.years_experience ?? undefined,
     resumeName: r.resume_name ?? undefined, resumeType: r.resume_type ?? undefined,
     resumeData: r.resume_data ?? undefined,
+    resumeText: r.resume_text ?? undefined,
     createdAt: r.created_at,
   };
 }
@@ -438,6 +440,7 @@ class PostgresBackend implements DataBackend {
         `select id, name, email, phone, location, title, skills, resume_summary,
                 linkedin_url, years_experience, resume_name, resume_type,
                 (resume_data is not null and resume_data <> '') as has_resume,
+                left(resume_text, 1600) as resume_text,
                 created_at
          from candidates order by created_at desc`
       );
@@ -451,9 +454,9 @@ class PostgresBackend implements DataBackend {
     add: async (c: Candidate): Promise<void> => {
       await ensureSchema();
       await getPool().query(
-        `insert into candidates (id, name, email, phone, location, title, skills, resume_summary, linkedin_url, years_experience, resume_name, resume_type, resume_data)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-        [c.id, c.name, c.email, c.phone, c.location, c.title, c.skills, c.resumeSummary, c.linkedinUrl, c.yearsExperience, c.resumeName ?? null, c.resumeType ?? null, c.resumeData ?? null],
+        `insert into candidates (id, name, email, phone, location, title, skills, resume_summary, linkedin_url, years_experience, resume_name, resume_type, resume_data, resume_text)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+        [c.id, c.name, c.email, c.phone, c.location, c.title, c.skills, c.resumeSummary, c.linkedinUrl, c.yearsExperience, c.resumeName ?? null, c.resumeType ?? null, c.resumeData ?? null, c.resumeText ?? null],
       );
     },
     update: async (id: string, patch: Partial<Candidate>): Promise<void> => {
@@ -462,8 +465,8 @@ class PostgresBackend implements DataBackend {
       if (!cur) return;
       const m = { ...cur, ...patch };
       await getPool().query(
-        `update candidates set name=$2, phone=$3, location=$4, title=$5, skills=$6, resume_summary=$7, linkedin_url=$8, years_experience=$9, resume_name=$10, resume_type=$11, resume_data=$12 where id=$1`,
-        [id, m.name, m.phone ?? null, m.location ?? null, m.title ?? null, m.skills, m.resumeSummary ?? null, m.linkedinUrl ?? null, m.yearsExperience ?? null, m.resumeName ?? null, m.resumeType ?? null, m.resumeData ?? null],
+        `update candidates set name=$2, phone=$3, location=$4, title=$5, skills=$6, resume_summary=$7, linkedin_url=$8, years_experience=$9, resume_name=$10, resume_type=$11, resume_data=$12, resume_text=$13 where id=$1`,
+        [id, m.name, m.phone ?? null, m.location ?? null, m.title ?? null, m.skills, m.resumeSummary ?? null, m.linkedinUrl ?? null, m.yearsExperience ?? null, m.resumeName ?? null, m.resumeType ?? null, m.resumeData ?? null, m.resumeText ?? null],
       );
     },
   };

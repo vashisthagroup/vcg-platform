@@ -85,6 +85,7 @@ export async function GET() {
         hasResume: !!(c?.resumeData || c?.hasResume),
         responses: a.responses || [],
         skills: c?.skills || [],
+        resumeText: c?.resumeText || '',
         interviews: [],
         source,
         timeline,

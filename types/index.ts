@@ -49,6 +49,7 @@ export interface Candidate {
   resumeName?: string; // original filename, e.g. "jane-doe-cv.pdf"
   resumeType?: string; // MIME type, e.g. "application/pdf"
   resumeData?: string; // base64 data URL of the file
+  resumeText?: string; // extracted plain text of the résumé, for full-text search
   // Set by the lightweight candidates.list() (which omits the heavy resumeData
   // blob for speed) so callers can still tell a resume is on file. On full
   // reads via candidates.get() this is undefined and resumeData is populated.
