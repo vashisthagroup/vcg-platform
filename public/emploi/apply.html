@@ -258,7 +258,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
           </div>
         </div>
         <div class="grid2">
-          <div class="field"><label>LinkedIn profile</label><input name="linkedin" placeholder="linkedin.com/in/…" /></div>
+          <div class="field"><label>LinkedIn profile <span class="req">*</span></label><input name="linkedin" required pattern=".*[Ll]inked[Ii]n\.[Cc]om.*" title="Enter your LinkedIn profile URL (must include linkedin.com)" placeholder="linkedin.com/in/…" /></div>
           <div class="field"><label>Resume (PDF/DOC) <span class="req">*</span></label><input name="resume" type="file" accept=".pdf,.doc,.docx,.rtf,.txt" required /><div class="help" id="resumeHelp">Upload your resume — we'll auto-fill your details. Stored in Emploi's secure storage. Max ~5&nbsp;MB.</div></div>
         </div>
         <div class="field"><label>Why are you a great fit?</label><textarea name="message" placeholder="A few lines on your most relevant experience…"></textarea></div>

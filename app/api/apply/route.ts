@@ -100,6 +100,7 @@ export async function POST(request: Request) {
 
   // 2) Screening Agent (when responses supplied)
   const responses = asStringArray(body.responses, 20);
+  if (responses.length) application.responses = responses;
   if (responses.length) {
     const screening = await runAgent('screening', {
       candidateName: candidate.name,

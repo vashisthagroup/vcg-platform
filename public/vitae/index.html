@@ -87,6 +87,7 @@ button{font-family:inherit;cursor:pointer}
 .stage::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor}
 .st-applied{background:var(--bg-soft-2);color:#5a6176}
 .st-screening{background:var(--violet-bg);color:var(--violet-tx)}
+.st-assessment{background:#e2f5f1;color:#0f8a74}
 .st-tr1,.st-tr2{background:var(--amber-bg);color:var(--amber-tx)}
 .st-offer{background:var(--orange-soft);color:var(--orange-2)}
 .st-hired{background:var(--green-bg);color:var(--green-tx)}
@@ -452,7 +453,7 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
     <div style="padding:20px 26px">
       <div id="emailTo" style="font-size:.85rem;color:var(--body);margin-bottom:14px"></div>
       <div class="field"><label>Template</label>
-        <select id="emailTpl"></select>
+        <div style="display:flex;gap:8px;align-items:center"><select id="emailTpl" style="flex:1"></select><button type="button" class="btn btn-outline btn-sm" id="emailAddTpl" title="Save the current subject + message as a reusable template">+ Add template</button></div>
         <div style="font-size:.76rem;color:var(--faint);margin-top:6px">Pick a template, then edit freely. Merge fields like <code style="color:var(--blue)">{name}</code> and <code style="color:var(--blue)">{role}</code> are already filled in.</div>
       </div>
       <div class="field"><label>Subject</label><input id="emailSubj" /></div>
@@ -469,8 +470,8 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
 <script src="/emploi/jobs-data.js"></script>
 <script>
 // ---------- Sample data (mirrors the repo's seed + Nablon-style tracking) ----------
-const STAGES = ['Applied','Screening','TR1','TR2','Offer','Hired'];
-const stageClass = s => ({Applied:'st-applied',Screening:'st-screening',TR1:'st-tr1',TR2:'st-tr2',Offer:'st-offer',Hired:'st-hired',Rejected:'st-rejected'}[s]||'st-applied');
+const STAGES = ['Applied','Screening','Assessment','TR1','TR2','Offer','Hired'];
+const stageClass = s => ({Applied:'st-applied',Screening:'st-screening',Assessment:'st-assessment',TR1:'st-tr1',TR2:'st-tr2',Offer:'st-offer',Hired:'st-hired',Rejected:'st-rejected'}[s]||'st-applied');
 const avaColors=[['#eef0fe','#4a56c7'],['#e9f8ef','#1c8a4e'],['#fef3e7','#e8812b'],['#fdecec','#c0392b'],['#eef2fe','#2f5bea']];
 const initials=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -856,10 +857,17 @@ function renderTab(c){
     }else{
       fileBlock=`<div style="padding:16px;border:1px dashed var(--border);border-radius:12px;color:var(--faint);font-size:.9rem">No resume file was uploaded with this application.</div>`;
     }
+    const screeningBlock=(c.responses&&c.responses.length)?`<div class="sub-h" style="margin-top:28px">Screening responses</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <span style="font-weight:600;color:var(--ink)">Screening document \u00b7 ${c.responses.length} answer${c.responses.length===1?'':'s'}</span>
+        <button class="btn btn-outline btn-sm" onclick="downloadScreening('${c.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download screening doc</button>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:12px;padding:16px;background:#fff">${c.responses.map(r=>{const t=String(r);const i=t.indexOf(':');const q=i>0?t.slice(0,i):t;const a=i>0?t.slice(i+1).trim():'';return `<div style="margin-bottom:14px"><div style="font-weight:600;color:var(--ink);font-size:.9rem">${esc(q)}</div><div style="color:var(--body);font-size:.92rem;margin-top:3px;white-space:pre-wrap">${esc(a)||'\u2014'}</div></div>`}).join('')}</div>`:'';
     return `
     <div class="sub-h">Resume</div>
     <p style="color:var(--body);font-size:.95rem;margin-bottom:18px">${c.summary}</p>
-    ${fileBlock}`;
+    ${fileBlock}
+    ${screeningBlock}`;
   }
   if(state.tab==='interviews'){
     if(!c.interviews.length)return `<div style="text-align:center;padding:30px;color:var(--faint)">No interviews yet. <br/><button class="btn btn-navy btn-sm" style="margin-top:12px" onclick="scheduleInterview('${c.id}')">Schedule interview</button></div>`;
@@ -957,6 +965,7 @@ const EMAIL_TEMPLATES=[
   {k:'followup',name:'Follow-up / nudge',subj:'Following up — {role} role at Emploi',
    body:`Hi {first},\n\nJust following up on my previous note about the {role} role at Emploi. We're keen to move things forward and would love to hear from you.\n\nIs there a good time this week to connect?\n\nThanks,\n{recruiter}\nEmploi`},
 ];
+try{const _sv=JSON.parse(localStorage.getItem('vitae_email_tpls')||'[]');if(Array.isArray(_sv))_sv.forEach(t=>{if(t&&t.name&&t.body)EMAIL_TEMPLATES.push({k:'custom',name:t.name,subj:t.subj||'',body:t.body});});}catch(_e){}
 let emailCtx=null;
 function fillTpl(str,c){return str
   .replace(/{first}/g,(c.name||'there').split(' ')[0])
@@ -965,17 +974,34 @@ function fillTpl(str,c){return str
   .replace(/{recruiter}/g, state.workspace==='internal'?'Emploi Talent Team':state.workspace)
   .replace(/{link}/g,'https://emploi.vashisthagroup.net/screening')
   .replace(/{date}/g,'[date & time]');}
+function downloadScreening(id){
+  const c=appById(id);if(!c||!c.responses||!c.responses.length)return;
+  const lines=['Screening responses','Candidate: '+(c.name||''),'Role: '+(c.role||''),'Email: '+(c.email||''),'Applied: '+(c.applied||''),'',...c.responses,'','Downloaded from Vitae \u2014 VCG'];
+  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(c.name||'candidate').replace(/[^a-z0-9]+/gi,'_')+'_screening.txt';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
 function emailCand(id){
   const c=appById(id);if(!c)return;emailCtx=c;
   el('emailTo').innerHTML=`To: <b>${c.name}</b> &lt;${c.email||'no email on file'}&gt; · ${c.role||''}`;
-  el('emailTpl').innerHTML=EMAIL_TEMPLATES.map((t,i)=>`<option value="${i}">${t.name}</option>`).join('');
+  el('emailTpl').innerHTML=EMAIL_TEMPLATES.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('');
   applyEmailTpl(0);
   el('emailMsg').textContent='';
   el('emailOverlay').classList.add('open');document.body.style.overflow='hidden';
 }
 function applyEmailTpl(i){const t=EMAIL_TEMPLATES[i];if(!t||!emailCtx)return;el('emailSubj').value=fillTpl(t.subj,emailCtx);el('emailBody').value=fillTpl(t.body,emailCtx);}
 function closeEmail(){el('emailOverlay').classList.remove('open');document.body.style.overflow='';}
+function saveCurrentAsTemplate(){
+  const name=(prompt('Name this template (e.g. "Assessment reminder"). Tip: use {first}, {role}, {date}, {link} as merge fields:','')||'').trim();
+  if(!name)return;
+  const subj=el('emailSubj').value, body=el('emailBody').value;
+  EMAIL_TEMPLATES.push({k:'custom',name:name,subj:subj,body:body});
+  try{const sv=JSON.parse(localStorage.getItem('vitae_email_tpls')||'[]');sv.push({name:name,subj:subj,body:body});localStorage.setItem('vitae_email_tpls',JSON.stringify(sv));}catch(_e){}
+  el('emailTpl').innerHTML=EMAIL_TEMPLATES.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('');
+  el('emailTpl').value=String(EMAIL_TEMPLATES.length-1);
+  el('emailMsg').style.color='var(--green-tx)';el('emailMsg').textContent='\u2713 Template "'+name+'" saved \u2014 it will be here next time too.';
+}
 el('emailTpl').addEventListener('change',e=>applyEmailTpl(+e.target.value));
+el('emailAddTpl').onclick=saveCurrentAsTemplate;
 el('emailClose').onclick=closeEmail;
 el('emailOverlay').addEventListener('click',e=>{if(e.target===el('emailOverlay'))closeEmail();});
 el('emailSendDirect').onclick=async()=>{
@@ -987,7 +1013,7 @@ el('emailSendDirect').onclick=async()=>{
     const r=await fetch('/api/email-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({applicationId:emailCtx.id,subject:el('emailSubj').value,message:el('emailBody').value})});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){el('emailMsg').style.color='var(--green-tx)';el('emailMsg').textContent='\u2713 Sent to '+(j.to||emailCtx.email)+'.';}
-    else{const err=j.error||('HTTP '+r.status);const hint=/403|domain|verif|not_configured|RESEND/i.test(err)?' \u2014 verify your domain in Resend (RESEND_FROM) to email candidates directly.':'';el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent='Could not send: '+err+hint;}
+    else{let err=j.error||('HTTP '+r.status);let msg;if(/403|only send testing|verify (a )?domain|not_configured|RESEND|resend\.dev/i.test(err)){msg='Resend is still in test mode, so it can only email your own Resend inbox (gaurav@vashisthagroup.net) until the domain is verified. Verify vashisthagroup.net at resend.com/domains and set RESEND_FROM in Vercel \u2014 after that, Send email reaches any candidate.';}else{msg='Could not send: '+err;}el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent=msg;}
   }catch(e){el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent='Could not send: '+(e&&e.message||e);}
   btn.disabled=false;btn.textContent=o;
 };
