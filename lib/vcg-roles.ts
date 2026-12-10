@@ -376,6 +376,49 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: ['Field sales aptitude.', 'Comfortable with on-ground client meetings.'],
     description: 'Business Development Associate for field sales in Hyderabad.',
   },
+  {
+    title: 'Revenue & Growth Executive',
+    category: 'Sales', department: 'Sales',
+    location: 'Bengaluru · Whitefield (Hybrid)', remote: true, employmentType: 'Full-time',
+    openings: 5, high: true, exp: '2–3+ years inside / customer-facing sales', payLo: null, payHi: null,
+    skills: ['Inside Sales', 'Growth', 'Lead Conversion', 'Incentive-driven Sales', 'English'],
+    requirements: [
+      '2–3+ years in inside or customer-facing sales, with an incentive slab and a clear earnings history.',
+      'Strong spoken and written English.',
+      'Startup background preferred — edtech, consumer apps, D2C, home services or subscription businesses.',
+      'Experienced candidates only (no freshers); immediate joiners preferred.',
+    ],
+    description: 'Drive revenue and growth through inside / customer-facing sales. CTC up to ₹8 LPA. 6 days a week, 11 AM–8 PM. Work from home for now (own laptop required); hybrid at our Whitefield, Bengaluru office from January (3 days office, 3 days home). Candidates near Whitefield with strong startup backgrounds preferred.',
+  },
+
+  // ---------------- Operations ----------------
+  {
+    title: 'Supply & Sourcing Executive',
+    category: 'Operations', department: 'Operations',
+    location: 'Bengaluru · Whitefield (Hybrid)', remote: true, employmentType: 'Full-time',
+    openings: 5, exp: '2–3+ years vendor / blue-collar onboarding', payLo: null, payHi: null,
+    skills: ['Vendor Management', 'Sourcing', 'Onboarding', 'Marketplace Ops'],
+    requirements: [
+      '2–3+ years onboarding and managing blue-collar workers or vendors — ideally at on-demand home services marketplaces, quick-service domestic-help platforms, or in logistics vendor management.',
+      'English plus one regional language (Kannada, Hindi, Tamil or Telugu).',
+      'Experienced candidates only (no freshers); immediate joiners preferred.',
+    ],
+    description: 'Own supply and sourcing — onboard and manage blue-collar workers and vendors. CTC ₹5–5.5 LPA. 6 days a week, 11 AM–8 PM. Work from home for now (own laptop required); hybrid at our Whitefield, Bengaluru office from January (3 days office, 3 days home). Candidates near Whitefield with strong startup backgrounds preferred.',
+  },
+  {
+    title: 'Operations Executive (Customer Experience)',
+    category: 'Operations', department: 'Operations',
+    location: 'Bengaluru · Whitefield (Hybrid)', remote: true, employmentType: 'Full-time',
+    openings: 5, exp: '2–3+ years customer service / CX', payLo: null, payHi: null,
+    skills: ['Customer Experience', 'Escalation Handling', 'Customer Support'],
+    requirements: [
+      '2–3+ years in customer service or customer experience, with escalation handling.',
+      'English plus one regional language (Kannada, Hindi, Tamil or Telugu).',
+      'Customer-facing support experience at startups preferred.',
+      'Experienced candidates only (no freshers); immediate joiners preferred.',
+    ],
+    description: 'Run customer experience and escalations for our operations. CTC ₹5–5.5 LPA. 6 days a week, 11 AM–8 PM. Work from home for now (own laptop required); hybrid at our Whitefield, Bengaluru office from January (3 days office, 3 days home). Candidates near Whitefield with strong startup backgrounds preferred.',
+  },
 
   // ---------------- General ----------------
   {
