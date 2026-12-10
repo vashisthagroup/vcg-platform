@@ -144,7 +144,7 @@ export async function POST(request: Request) {
         patch.resumeSummary = [resumeLink ? `Resume: ${resumeLink}` : '', summary].filter(Boolean).join('\n');
       // Attach the uploaded resume file (e.g. from a ZIP) if the record has none.
       const newResume = asDataUrl(raw?.resumeData);
-      if (!candidate.resumeData && newResume) {
+      if (!candidate.resumeData && !candidate.hasResume && newResume) {
         patch.resumeData = newResume;
         patch.resumeName = asString(raw?.resumeName, 260) || candidate.resumeName;
         patch.resumeType = asString(raw?.resumeType, 120) || candidate.resumeType;

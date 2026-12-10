@@ -251,6 +251,10 @@ alter table users add column if not exists reset_expires bigint;
 alter table users add column if not exists reset_attempts integer not null default 0;
 alter table users add column if not exists created_at timestamptz default now();
 alter table users add column if not exists updated_at timestamptz default now();
+create index if not exists idx_candidates_created_at on candidates (created_at desc);
+create index if not exists idx_applications_created_at on applications (created_at desc);
+create index if not exists idx_applications_job_id on applications (job_id);
+create index if not exists idx_applications_candidate_id on applications (candidate_id);
 `;
 
 // Run the schema + seed + core-admin upsert once per process. Memoizing it
@@ -427,8 +431,17 @@ class PostgresBackend implements DataBackend {
   candidates = {
     list: async (): Promise<Candidate[]> => {
       await ensureSchema();
-      const { rows } = await getPool().query('select * from candidates order by created_at desc');
-      return rows.map(mapCandidate);
+      // Lightweight list: omit the heavy base64 resume_data blob (can be MBs per
+      // row) and return only whether a resume exists. This is the hot path for
+      // the Vitae pipeline; the full resume is fetched on demand via get().
+      const { rows } = await getPool().query(
+        `select id, name, email, phone, location, title, skills, resume_summary,
+                linkedin_url, years_experience, resume_name, resume_type,
+                (resume_data is not null and resume_data <> '') as has_resume,
+                created_at
+         from candidates order by created_at desc`
+      );
+      return rows.map((r: any) => ({ ...mapCandidate(r), resumeData: undefined, hasResume: !!r.has_resume }));
     },
     get: async (id: string): Promise<Candidate | undefined> => {
       await ensureSchema();
