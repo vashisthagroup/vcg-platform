@@ -854,19 +854,49 @@ function viewCandidate(){
   </div>`;
 }
 
+// Read a value out of a candidate's screening answers by matching the question.
+function pickResp(c,re){
+  const rs=(c&&c.responses)||[];
+  for(const r of rs){const t=String(r);const i=t.indexOf(':');if(i<0)continue;const k=t.slice(0,i);const v=t.slice(i+1).trim();if(re.test(k)&&v)return v;}
+  return '';
+}
 function renderTab(c){
-  if(state.tab==='overview')return `
+  if(state.tab==='overview'){
+    const cctc=pickResp(c,/current ctc|present ctc|current salary|current compensation/i)||pickResp(c,/\bctc\b/i);
+    const ectc=pickResp(c,/expected ctc|expected salary|expected compensation/i);
+    const notice=pickResp(c,/notice ?period|notice/i);
+    const edu=pickResp(c,/education|qualification|highest degree|degree|college|university|graduat/i);
+    const resumeLink=pickResp(c,/^resume$/i)||pickResp(c,/resume link|drive|portfolio/i);
+    const row=(k,v)=>v?`<div class="r"><span class="k">${k}</span><span class="v">${v}</span></div>`:'';
+    const link=(u,label)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">${label} ↗</a>`:'';
+    return `
     <div class="grid2">
-      <div><div class="sub-h">Summary</div><p style="color:var(--body);font-size:.95rem">${c.summary}</p>
-        <div class="sub-h" style="margin-top:22px">Skills</div><div>${c.skills.map(s=>`<span class="skill">${s}</span>`).join('')}</div></div>
-      <div><div class="sub-h">Details</div><div class="kv">
-        <div class="r"><span class="k">Match score</span><span class="v match ${matchCls(c.match)}">${c.match?c.match+'%':'—'}</span></div>
-        <div class="r"><span class="k">Stage</span><span class="v"><span class="stage ${stageClass(c.stage)}">${c.stage}</span></span></div>
-        <div class="r"><span class="k">Experience</span><span class="v">${c.exp}</span></div>
-        <div class="r"><span class="k">Location</span><span class="v">${c.location}</span></div>
-        <div class="r"><span class="k">Applied</span><span class="v">${c.applied}</span></div>
-      </div></div>
+      <div>
+        <div class="sub-h">Summary</div><p style="color:var(--body);font-size:.95rem;white-space:pre-wrap">${esc(c.summary)}</p>
+        <div class="sub-h" style="margin-top:22px">Skills</div>
+        <div>${c.skills.length?c.skills.map(s=>`<span class="skill">${esc(s)}</span>`).join(''):'<span style="color:var(--faint);font-size:.9rem">No skills parsed yet.</span>'}</div>
+      </div>
+      <div>
+        <div class="sub-h">Candidate details</div>
+        <div class="kv">
+          <div class="r"><span class="k">Match score</span><span class="v match ${matchCls(c.match)}">${c.match?c.match+'%':'—'}</span></div>
+          <div class="r"><span class="k">Stage</span><span class="v"><span class="stage ${stageClass(c.stage)}">${c.stage}</span></span></div>
+          <div class="r"><span class="k">Role</span><span class="v">${esc(c.role||'—')}</span></div>
+          <div class="r"><span class="k">Email</span><span class="v">${esc(c.email||'—')}</span></div>
+          <div class="r"><span class="k">Phone</span><span class="v">${esc(c.phone||'—')}</span></div>
+          <div class="r"><span class="k">Experience</span><span class="v">${esc(c.exp)}</span></div>
+          <div class="r"><span class="k">Location</span><span class="v">${esc(c.location)}</span></div>
+          ${row('Current CTC',esc(cctc))}
+          ${row('Expected CTC',esc(ectc))}
+          ${row('Notice period',esc(notice))}
+          ${row('Education',esc(edu))}
+          ${row('LinkedIn',link(c.linkedin,'View profile'))}
+          ${row('Resume link',link(/^https?:/i.test(resumeLink||'')?resumeLink:'','Open'))}
+          <div class="r"><span class="k">Applied</span><span class="v">${esc(c.applied)}</span></div>
+        </div>
+      </div>
     </div>`;
+  }
   if(state.tab==='resume'){
     const rUrl=c.hasResume&&c.candidateId?`/api/candidate-resume?id=${encodeURIComponent(c.candidateId)}`:'';
     const rType=(c.resumeType||'').toLowerCase();
