@@ -2,13 +2,14 @@
 // VCG Platform — shared domain types
 // ─────────────────────────────────────────────────────────────
 
-export type Role = 'recruiter' | 'candidate' | 'admin' | 'client' | 'employee';
+export type Role = 'recruiter' | 'candidate' | 'admin' | 'client' | 'employee' | 'employer';
 
 export interface User {
   id: string;
   email: string;
   name: string;
   role: Role;
+  company?: string; // employer accounts: their organization name
   avatarUrl?: string;
   password?: string; // demo-only; never returned by the API (see safeUser)
 }

@@ -21,6 +21,14 @@ const MODULES = [
     desc: "Personalized, agent-ranked job search plus reverse recruiting for clients and employee referrals.",
     points: ["Sourcing Agent", "Personalized feed", "Reverse recruiting"],
   },
+  {
+    href: "/employer",
+    label: "Employers",
+    tag: "Post a job — free",
+    color: "#1c8a4e",
+    desc: "Hiring? Post your roles on Emploi for free. Sign up with your work email and reach AI-screened candidates.",
+    points: ["Free job posting", "Work-email signup", "AI-screened applicants"],
+  },
 ];
 
 const STEPS = [

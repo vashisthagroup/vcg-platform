@@ -12,6 +12,7 @@ const ROLE_HINTS: Record<Role, string> = {
   client: "I want to post jobs and find talent",
   employee: "I want to refer great people",
   admin: "I manage approvals and governance",
+  employer: "I want to post jobs for free",
 };
 
 export default function Signup() {
