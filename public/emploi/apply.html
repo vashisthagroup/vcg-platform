@@ -283,7 +283,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
         <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
         <h2>Application received</h2>
         <p id="successMsg"></p>
-        <div class="note">Preview mode: saved to your browser only. In production, <code>/api/careers-apply</code> uploads your resume to <b>Google Drive</b>, appends a row to <b>Google Sheets</b>, and creates the applicant in <b>Vitae</b> for tracking.</div>
+        <div class="note">Your application and resume have been securely submitted and now appear in <b>Vitae</b> for our recruiters to review. You can log in to Emploi any time to track your status.</div>
         <button class="btn btn-md btn-navy" style="margin-top:20px" onclick="location.href='/emploi'">Back to all roles</button>
       </div>
     </div>
@@ -615,6 +615,9 @@ function finishApply(data){
         summary: data.message || '',
         yearsExperience: yrs ? Number(yrs) : undefined,
         responses,
+        resumeName: data.resumeFileName,
+        resumeType: data.resumeType,
+        resumeData: data.resumeBase64 ? `data:${data.resumeType||'application/octet-stream'};base64,${data.resumeBase64}` : undefined,
       }),
     }).catch(()=>{});
   } catch(_){}

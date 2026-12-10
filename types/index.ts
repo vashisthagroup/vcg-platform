@@ -44,6 +44,10 @@ export interface Candidate {
   resumeSummary?: string;
   linkedinUrl?: string;
   yearsExperience?: number;
+  // The actual uploaded resume, captured on apply (Emploi) so Vitae can show it.
+  resumeName?: string; // original filename, e.g. "jane-doe-cv.pdf"
+  resumeType?: string; // MIME type, e.g. "application/pdf"
+  resumeData?: string; // base64 data URL of the file
   createdAt: string;
 }
 

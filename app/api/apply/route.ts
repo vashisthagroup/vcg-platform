@@ -1,6 +1,6 @@
 import { registerAllAgents, runAgent } from '@/lib/agents';
 import { data } from '@/lib/db';
-import { isEmail, asString, asStringArray, asNumber } from '@/lib/validate';
+import { isEmail, asString, asStringArray, asNumber, asDataUrl } from '@/lib/validate';
 import { Application, Candidate, Job } from '@/types';
 
 // The application flow — this is where the platform's agents work together:
@@ -68,6 +68,9 @@ export async function POST(request: Request) {
       resumeSummary: asString(body.summary, 2000) || undefined,
       linkedinUrl: asString(body.linkedin, 200) || undefined,
       yearsExperience: asNumber(body.yearsExperience, 0, 60) || undefined,
+      resumeName: asString(body.resumeName, 260) || undefined,
+      resumeType: asString(body.resumeType, 120) || undefined,
+      resumeData: asDataUrl(body.resumeData) || undefined,
       createdAt: new Date().toISOString(),
     };
     await data.candidates.add(candidate);
