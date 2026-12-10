@@ -25,7 +25,7 @@ function normEmail(e?: string): string {
 
 function completeness(c: Candidate): number {
   let s = 0;
-  if ((c as { resumeData?: string }).resumeData) s += 8;
+  if ((c as { resumeData?: string }).resumeData || c.hasResume) s += 8;
   if (c.resumeName) s += 1;
   s += Math.min((c.skills || []).length, 10);
   if (c.phone) s += 2;
@@ -95,7 +95,13 @@ export async function POST(request: Request) {
       if (!pAny.linkedinUrl && dAny.linkedinUrl) patch.linkedinUrl = dAny.linkedinUrl;
       if (!pAny.resumeSummary && dAny.resumeSummary) patch.resumeSummary = dAny.resumeSummary;
       if (!pAny.yearsExperience && dAny.yearsExperience) patch.yearsExperience = dAny.yearsExperience;
-      if (!pAny.resumeData && dAny.resumeData) { patch.resumeData = dAny.resumeData; patch.resumeName = dAny.resumeName; patch.resumeType = dAny.resumeType; }
+      // Give the primary a resume if it has none and the duplicate does. The
+      // list omits resume_data for speed, so fetch the full duplicate on demand.
+      const primaryHasResume = !!patch.resumeData || !!pAny.resumeData || !!primary.hasResume;
+      if (!primaryHasResume && (dAny.resumeData || dup.hasResume)) {
+        const full = dAny.resumeData ? dup : await data.candidates.get(dup.id);
+        if (full && full.resumeData) { patch.resumeData = full.resumeData; patch.resumeName = full.resumeName; patch.resumeType = full.resumeType; }
+      }
       for (const s of (dup.skills || [])) { const k = s.toLowerCase(); if (!mergedSkills.has(k)) { mergedSkills.add(k); skillList.push(s); } }
 
       // Re-point the duplicate's applications to the primary; drop same-job dupes.
