@@ -50,6 +50,11 @@ export async function POST(request: Request) {
     notification = await notifyOnApproval(approval);
   }
 
+  // On rejection, take a pending employer job posting off the board.
+  if (body.status === 'rejected' && approval.type === 'job_posting' && approval.entityId) {
+    await data.jobs.update(approval.entityId, { status: 'closed' });
+  }
+
   // Ask the Approval Agent to sanity-check manual decisions (governance).
   const check = await runAgent('approval', {
     type: approval.type,

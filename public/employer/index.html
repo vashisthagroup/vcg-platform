@@ -62,6 +62,7 @@ textarea{resize:vertical}
 .job h4{font-size:1rem;font-weight:800}
 .job .meta{color:var(--body);font-size:.84rem;margin-top:3px}
 .pill{display:inline-block;background:#e9f8ef;color:var(--green-tx);font-weight:700;font-size:.73rem;padding:3px 9px;border-radius:999px}
+.pill.amber{background:#fef3e7;color:#b5641a}.pill.gray{background:#eef0f4;color:#6b7280}
 .empty{text-align:center;color:var(--faint);padding:26px;border:1px dashed var(--border);border-radius:12px;font-size:.9rem}
 .hide{display:none!important}
 .chk{display:flex;align-items:center;gap:9px;font-size:.9rem;font-weight:600;color:var(--ink);margin-top:26px}
@@ -113,12 +114,12 @@ textarea{resize:vertical}
   <div class="wrap">
     <div class="hdr">
       <h1>Post a job</h1>
-      <p>Your roles go live on <a href="/emploi" target="_blank" rel="noopener">Emploi</a> immediately — free. Candidates apply and are AI-screened automatically.</p>
+      <p>Post for free. Each role is reviewed by the VCG admin team, then goes live on <a href="/emploi" target="_blank" rel="noopener">Emploi</a>. Candidates apply and are AI-screened automatically.</p>
     </div>
 
     <div class="card">
       <h3>New job posting</h3>
-      <div class="sub">Fields marked <span style="color:var(--orange)">*</span> are required.</div>
+      <div class="sub">Fields marked <span style="color:var(--orange)">*</span> are required. New postings are sent to the VCG admin for approval before they appear on Emploi.</div>
       <form id="jobForm">
         <div class="field"><label>Job title <span class="req">*</span></label><input name="title" required placeholder="Senior Backend Engineer" /></div>
         <div class="row2">
@@ -145,7 +146,7 @@ textarea{resize:vertical}
           <div class="field"><label>Requirements</label><textarea name="requirements" rows="3" placeholder="One per line"></textarea></div>
         </div>
         <div class="msg" id="jobMsg"></div>
-        <button class="btn btn-green" type="submit" id="jobBtn">Publish job — free</button>
+        <button class="btn btn-green" type="submit" id="jobBtn">Submit for approval — free</button>
       </form>
     </div>
 
@@ -219,7 +220,7 @@ $('#jobForm').addEventListener('submit',async e=>{
     postedBy:ME.email,
   };
   const {ok,j}=await api('/api/jobs',payload);
-  if(ok){setMsg('#jobMsg','✓ Published — now live on Emploi.',true);f.reset();f.remote.checked=true;loadJobs();}
+  if(ok){setMsg('#jobMsg','✓ Submitted for admin approval — it goes live on Emploi once Gaurav approves it.',true);f.reset();f.remote.checked=true;loadJobs();}
   else{setMsg('#jobMsg',j.error||'Could not publish the job.',false);}
   b.disabled=false;
 });
@@ -231,11 +232,12 @@ async function loadJobs(){
     const j=await r.json().catch(()=>({jobs:[]}));
     const mine=(j.jobs||[]).filter(x=>x.postedBy&&ME&&x.postedBy.toLowerCase()===String(ME.email).toLowerCase());
     if(!mine.length){list.innerHTML='<div class="empty">No jobs yet — publish your first role above.</div>';return;}
+    const statusPill=st=>st==='pending_approval'?'<span class="pill amber">Pending approval</span>':(st==='closed'||st==='paused'?'<span class="pill gray">Not approved</span>':'<span class="pill">Live</span>');
     mine.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
     list.innerHTML=mine.map(x=>{
       const pay=(x.salaryMin||x.salaryMax)?`${x.salaryMin||''}${x.salaryMax?'–'+x.salaryMax:''} ${esc(x.currency||'')}`:'';
       const bits=[esc(x.department||''),esc(x.location||''),esc(x.employmentType||''),pay].filter(Boolean).join(' · ');
-      return `<div class="job"><div><h4>${esc(x.title)}</h4><div class="meta">${bits}</div></div><span class="pill">${esc(x.status||'active')}</span></div>`;
+      return `<div class="job"><div><h4>${esc(x.title)}</h4><div class="meta">${bits}</div></div>${statusPill(x.status)}</div>`;
     }).join('');
   }catch(e){list.innerHTML='<div class="empty">Could not load your jobs.</div>';}
 }
