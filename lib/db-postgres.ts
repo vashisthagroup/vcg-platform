@@ -123,6 +123,7 @@ create table if not exists applications (
   status text not null default 'applied',
   match_score integer not null default 0,
   screening jsonb,
+  responses jsonb,
   notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -214,6 +215,7 @@ alter table applications add column if not exists job_id text;
 alter table applications add column if not exists status text;
 alter table applications add column if not exists match_score integer;
 alter table applications add column if not exists screening jsonb;
+alter table applications add column if not exists responses jsonb;
 alter table applications add column if not exists notes text;
 alter table applications add column if not exists created_at timestamptz default now();
 alter table applications add column if not exists updated_at timestamptz default now();
@@ -368,6 +370,7 @@ function mapApplication(r: any): Application {
   return {
     id: r.id, candidateId: r.candidate_id, jobId: r.job_id, status: r.status,
     matchScore: r.match_score ?? 0, screening: r.screening ?? undefined,
+    responses: Array.isArray(r.responses) ? r.responses : undefined,
     notes: r.notes ?? undefined, createdAt: r.created_at, updatedAt: r.updated_at,
   };
 }
@@ -456,9 +459,9 @@ class PostgresBackend implements DataBackend {
     add: async (a: Application): Promise<void> => {
       await ensureSchema();
       await getPool().query(
-        `insert into applications (id, candidate_id, job_id, status, match_score, screening, notes)
-         values ($1,$2,$3,$4,$5,$6,$7)`,
-        [a.id, a.candidateId, a.jobId, a.status, a.matchScore, a.screening || null, a.notes],
+        `insert into applications (id, candidate_id, job_id, status, match_score, screening, responses, notes)
+         values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8)`,
+        [a.id, a.candidateId, a.jobId, a.status, a.matchScore, a.screening || null, a.responses ? JSON.stringify(a.responses) : null, a.notes],
       );
     },
     update: async (id: string, patch: Partial<Application>): Promise<void> => {

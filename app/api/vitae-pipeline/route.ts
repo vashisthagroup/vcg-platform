@@ -76,6 +76,7 @@ export async function GET() {
         resumeName: c?.resumeName || '',
         resumeType: c?.resumeType || '',
         hasResume: !!c?.resumeData,
+        responses: a.responses || [],
         skills: c?.skills || [],
         interviews: [],
         source: 'Direct',

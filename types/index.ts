@@ -69,6 +69,7 @@ export interface Application {
   status: ApplicationStatus;
   matchScore: number; // 0-100 from Matching Agent
   screening?: ScreeningResult;
+  responses?: string[]; // raw screening Q&A, stored as "Q: A" strings
   notes?: string;
   createdAt: string;
   updatedAt: string;
