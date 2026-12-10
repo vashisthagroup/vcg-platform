@@ -1218,7 +1218,7 @@ function rowsToCands(text,roleOverride){
     if(resumeLink)responses.unshift('Resume: '+resumeLink);
     const yrs=(g(idx.exp).match(/\d+/)||[])[0];
     out.push({
-      name:name||(email?email.split('@')[0]:'')||'Candidate',
+      name:cleanName(name)||(email?email.split('@')[0]:'')||'Candidate',
       email,phone,
       role:roleOverride||g(idx.role)||'General',
       location:g(idx.location),
@@ -1234,6 +1234,16 @@ function rowsToCands(text,roleOverride){
 function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsDataURL(file);});}
 // Pull a human name out of a messy resume filename, e.g.
 // "(E) Ankit Kamble - Data Scientist - Resume - Ankit Kamble.pdf" -> "Ankit Kamble".
+// Strip job-board / source labels that get glued onto a candidate's name on
+// import (e.g. "Hirist Bathini..." -> "Bathini...", "Naukri_Resume Priya" -> "Priya").
+const SRC_WORDS='hirist|naukri|indeed|linkedin|monster|shine|foundit|apna|cutshort|instahyre|internshala|timesjobs|iimjobs|updazz|hirect|resume|cv|curriculum vitae|profile';
+function cleanName(n){
+  if(!n) return n;
+  let s=String(n).replace(/[_]+/g,' ').replace(/\s{2,}/g,' ').trim();
+  let prev;
+  do{prev=s;s=s.replace(new RegExp('^(?:'+SRC_WORDS+')\\b[\\s\\-_:·.]*','i'),'').trim();}while(s&&s!==prev);
+  return s||String(n).trim();
+}
 const NAME_NOISE=/(resume|cv|curriculum vitae|final|updated|new|copy|data scientist|scientist|engineer|developer|analyst|manager|consultant|associate|lead|intern|profile|years?|yrs?|experience|exp|\d)/i;
 function nameFromFilename(fn){
   let s=(fn||'').replace(/\.[^.]+$/,'').replace(/\([^)]*\)/g,' ').replace(/\[[^\]]*\]/g,' ');
@@ -1305,7 +1315,7 @@ async function postImport(cands,onProg){
 }
 async function reloadPipeline(){
   try{const r=await fetch('/api/vitae-pipeline',{headers:{'Accept':'application/json'}});const j=await r.json();
-    if(j&&Array.isArray(j.candidates)){j.candidates.forEach(c=>{if(!c.source)c.source='Direct';});state.cands=j.candidates;}
+    if(j&&Array.isArray(j.candidates)){j.candidates.forEach(c=>{if(!c.source)c.source='Direct';c.name=cleanName(c.name);});state.cands=j.candidates;}
     if(j&&Array.isArray(j.jobs)&&j.jobs.length)state.jobs=j.jobs;}catch(_){}
 }
 async function doImport(){
@@ -1542,7 +1552,7 @@ function persistStage(c){
     const r = await fetch('/api/vitae-pipeline', { headers:{ 'Accept':'application/json' } });
     const j = await r.json();
     if (j && Array.isArray(j.candidates) && j.candidates.length){
-      j.candidates.forEach(c=>{ if(!c.source) c.source='Direct'; });
+      j.candidates.forEach(c=>{ if(!c.source) c.source='Direct'; c.name=cleanName(c.name); });
       state.cands = j.candidates;
       if (Array.isArray(j.jobs) && j.jobs.length) state.jobs = j.jobs;
     }
