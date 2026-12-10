@@ -1289,7 +1289,7 @@ async function filesFromZip(zipFile){
     off+=46+nameLen+extraLen+commentLen;
     const base=fname.split('/').pop();
     if(fname.endsWith('/')||/(^|\/)__MACOSX\//.test(fname)||base.startsWith('.'))continue;
-    if(!/\.(pdf|docx?|rtf|txt)$/i.test(base))continue;
+    if(!/\.(pdf|docx?|rtf|txt|csv|tsv)$/i.test(base))continue;
     const lnameLen=dv.getUint16(localOff+26,true);const lextraLen=dv.getUint16(localOff+28,true);
     const dataStart=localOff+30+lnameLen+lextraLen;const comp=buf.subarray(dataStart,dataStart+compSize);
     let bytes;
@@ -1298,7 +1298,7 @@ async function filesFromZip(zipFile){
     else continue;
     files.push(new File([bytes],base,{type:guessType(base)}));
   }
-  if(!files.length)throw new Error('no PDF/DOC/TXT resumes found inside the ZIP');
+  if(!files.length)throw new Error('no resumes or CSV found inside the ZIP');
   return files;
 }
 // Persist candidates to the backend in size-bounded batches (Vercel body cap).
@@ -1332,7 +1332,12 @@ async function doImport(){
         if(/\.zip$/i.test(f.name)){try{flat.push(...await filesFromZip(f));}catch(e){setMsg('var(--red-tx)','Could not read '+f.name+' — '+(e&&e.message||'select the resumes directly (multi-select works).'));btn.disabled=false;btn.textContent=orig;return;}}
         else flat.push(f);
       }
-      let n=0;for(const f of flat){setMsg('var(--blue)',`Parsing resume ${++n} / ${flat.length}…`);cands.push(await parseResumeFile(f,roleOverride));}
+      // A ZIP (or selection) may hold CSV/TSV data files as well as resumes —
+      // route data files through the row parser, resumes through the resume parser.
+      const dataFiles=flat.filter(f=>/\.(csv|tsv)$/i.test(f.name));
+      const resumeFiles=flat.filter(f=>!/\.(csv|tsv)$/i.test(f.name));
+      for(const df of dataFiles){try{cands=cands.concat(rowsToCands(await df.text(),roleOverride));}catch(_){}}
+      let n=0;for(const f of resumeFiles){setMsg('var(--blue)',`Parsing resume ${++n} / ${resumeFiles.length}…`);cands.push(await parseResumeFile(f,roleOverride));}
     }
     if(csv){cands=cands.concat(rowsToCands(await csv.text(),roleOverride));}
     if(paste){cands=cands.concat(rowsToCands(paste,roleOverride));}
