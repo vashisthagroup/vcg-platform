@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Post a job — Vashistha Consulting Group</title>
+<meta name="description" content="Employers: post your jobs on Emploi for free. Sign up with your work email and reach AI-screened candidates." />
+<style>
+:root{
+  --navy:#141a35; --navy-2:#1b2347; --orange:#e8812b; --green:#1c8a4e; --green-tx:#116a3b;
+  --ink:#141a35; --body:#48506b; --faint:#8b93ad; --border:#e6e8f0; --bg:#f6f7fb; --red-tx:#c0392b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+a{color:var(--orange);text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:10px;padding:11px 18px;font-size:.92rem;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy-2)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{filter:brightness(1.05)}
+.btn-outline{background:#fff;border:1px solid var(--border);color:var(--ink)}.btn-outline:hover{border-color:#c9cde0}
+.btn-sm{padding:8px 13px;font-size:.84rem;border-radius:9px}
+.btn:disabled{opacity:.6;cursor:default}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.82rem;font-weight:700;color:var(--ink);margin-bottom:6px}
+.field .req{color:var(--orange)}
+input,select,textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:.92rem;font-family:inherit;color:var(--ink);background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,129,43,.12)}
+textarea{resize:vertical}
+.hint{font-size:.76rem;color:var(--faint);margin-top:6px}
+.msg{font-size:.85rem;font-weight:600;min-height:18px;margin-top:4px}
+.msg.err{color:var(--red-tx)}.msg.ok{color:var(--green-tx)}
+
+/* ---- Auth gate ---- */
+.gate{position:fixed;inset:0;display:grid;place-items:center;padding:22px;background:linear-gradient(130deg,#0f1430,#1b2347 55%,#141a35)}
+.gate::before{content:"";position:absolute;inset:0;opacity:.6;background:radial-gradient(50% 90% at 12% 0%,rgba(245,146,62,.22),transparent 55%),radial-gradient(50% 90% at 100% 100%,rgba(47,91,234,.4),transparent 55%)}
+.gate-card{position:relative;background:#fff;border-radius:20px;box-shadow:0 30px 70px -25px rgba(0,0,0,.55);width:100%;max-width:440px;overflow:hidden}
+.gate-top{padding:26px 30px 0;text-align:center}
+.gate-logo{height:46px;width:46px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;margin:0 auto 12px;font-size:1.05rem}
+.gate-top h2{font-size:1.35rem;font-weight:800}.gate-top h2 .o{color:var(--orange)}
+.gate-top p{color:var(--body);font-size:.86rem;margin-top:5px}
+.gate-tabs{display:flex;gap:6px;padding:16px 30px 0}
+.gate-tab{flex:1;text-align:center;padding:10px;border-radius:10px 10px 0 0;font-weight:700;font-size:.9rem;color:var(--faint);cursor:pointer;border-bottom:2px solid transparent}
+.gate-tab.active{color:var(--navy);border-bottom-color:var(--orange)}
+.gate-body{padding:20px 30px 28px}
+.free-badge{display:inline-flex;align-items:center;gap:6px;background:#e9f8ef;color:var(--green-tx);font-weight:700;font-size:.78rem;padding:5px 11px;border-radius:999px;margin-bottom:14px}
+
+/* ---- App ---- */
+.topbar{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between}
+.topbar .brand{display:flex;align-items:center;gap:11px;font-weight:800}
+.topbar .brand .b{height:34px;width:34px;border-radius:9px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800}
+.topbar .who{font-size:.85rem;color:#c7cbe0;display:flex;align-items:center;gap:14px}
+.wrap{max-width:900px;margin:0 auto;padding:26px 20px 60px}
+.hdr h1{font-size:1.5rem;font-weight:800}
+.hdr p{color:var(--body);font-size:.92rem;margin-top:4px}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;margin-top:20px}
+.card h3{font-size:1.05rem;font-weight:800;margin-bottom:4px}
+.card .sub{color:var(--faint);font-size:.85rem;margin-bottom:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:640px){.row2,.row3{grid-template-columns:1fr}}
+.jobs{display:flex;flex-direction:column;gap:12px}
+.job{border:1px solid var(--border);border-radius:12px;padding:15px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.job h4{font-size:1rem;font-weight:800}
+.job .meta{color:var(--body);font-size:.84rem;margin-top:3px}
+.pill{display:inline-block;background:#e9f8ef;color:var(--green-tx);font-weight:700;font-size:.73rem;padding:3px 9px;border-radius:999px}
+.empty{text-align:center;color:var(--faint);padding:26px;border:1px dashed var(--border);border-radius:12px;font-size:.9rem}
+.hide{display:none!important}
+.chk{display:flex;align-items:center;gap:9px;font-size:.9rem;font-weight:600;color:var(--ink);margin-top:26px}
+.chk input{width:auto}
+</style>
+</head>
+<body>
+
+<!-- ===== Auth gate ===== -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-top">
+      <div class="gate-logo">VCG</div>
+      <h2>Hire with <span class="o">Emploi</span></h2>
+      <p>Post your jobs free and reach AI-screened candidates.</p>
+    </div>
+    <div class="gate-tabs">
+      <div class="gate-tab active" id="tabSignup" onclick="setTab('signup')">Create account</div>
+      <div class="gate-tab" id="tabLogin" onclick="setTab('login')">Sign in</div>
+    </div>
+    <div class="gate-body">
+      <!-- Signup -->
+      <form id="signupForm">
+        <div class="free-badge">✓ Free job posting · work email only</div>
+        <div class="field"><label>Your name <span class="req">*</span></label><input name="name" required placeholder="Priya Sharma" /></div>
+        <div class="field"><label>Company <span class="req">*</span></label><input name="company" required placeholder="Acme Technologies Pvt Ltd" /></div>
+        <div class="field"><label>Work email <span class="req">*</span></label><input name="email" type="email" required placeholder="priya@yourcompany.com" /><div class="hint">Use your company domain — Gmail, Yahoo, Outlook and other free inboxes aren't accepted.</div></div>
+        <div class="field"><label>Password <span class="req">*</span></label><input name="password" type="password" required minlength="6" placeholder="At least 6 characters" /></div>
+        <div class="msg" id="signupMsg"></div>
+        <button class="btn btn-green" style="width:100%;justify-content:center" type="submit" id="signupBtn">Create employer account</button>
+      </form>
+      <!-- Login -->
+      <form id="loginForm" class="hide">
+        <div class="field"><label>Work email</label><input name="email" type="email" required placeholder="priya@yourcompany.com" /></div>
+        <div class="field"><label>Password</label><input name="password" type="password" required placeholder="Your password" /></div>
+        <div class="msg" id="loginMsg"></div>
+        <button class="btn btn-navy" style="width:100%;justify-content:center" type="submit" id="loginBtn">Sign in</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== App ===== -->
+<div id="app" class="hide">
+  <div class="topbar">
+    <div class="brand"><span class="b">V</span>Emploi · Employers</div>
+    <div class="who"><span id="whoTxt"></span><button class="btn btn-outline btn-sm" onclick="logout()">Log out</button></div>
+  </div>
+  <div class="wrap">
+    <div class="hdr">
+      <h1>Post a job</h1>
+      <p>Your roles go live on <a href="/emploi" target="_blank" rel="noopener">Emploi</a> immediately — free. Candidates apply and are AI-screened automatically.</p>
+    </div>
+
+    <div class="card">
+      <h3>New job posting</h3>
+      <div class="sub">Fields marked <span style="color:var(--orange)">*</span> are required.</div>
+      <form id="jobForm">
+        <div class="field"><label>Job title <span class="req">*</span></label><input name="title" required placeholder="Senior Backend Engineer" /></div>
+        <div class="row2">
+          <div class="field"><label>Department</label><input name="department" placeholder="Engineering" /></div>
+          <div class="field"><label>Location</label><input name="location" placeholder="Bengaluru · Hybrid" /></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Employment type</label>
+            <select name="employmentType">
+              <option>Full-time</option><option>Contract</option><option>Part-time</option><option>Internship</option>
+            </select>
+          </div>
+          <div class="field"><label>Salary range (optional)</label>
+            <div style="display:flex;gap:8px"><input name="salaryMin" type="number" min="0" placeholder="Min" /><input name="salaryMax" type="number" min="0" placeholder="Max" /></div>
+          </div>
+          <div class="field"><label>Currency / unit</label>
+            <select name="currency"><option>LPA</option><option>USD/yr</option><option>USD/hr</option><option>INR/mo</option></select>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" name="remote" checked /> Remote-friendly</label>
+        <div class="field" style="margin-top:14px"><label>Description <span class="req">*</span></label><textarea name="description" rows="6" required placeholder="What the role does, who you're looking for, and what makes it exciting."></textarea></div>
+        <div class="row2">
+          <div class="field"><label>Key skills</label><input name="skills" placeholder="python, postgres, aws (comma-separated)" /></div>
+          <div class="field"><label>Requirements</label><textarea name="requirements" rows="3" placeholder="One per line"></textarea></div>
+        </div>
+        <div class="msg" id="jobMsg"></div>
+        <button class="btn btn-green" type="submit" id="jobBtn">Publish job — free</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Your posted jobs</h3>
+      <div class="sub">Live roles you've published.</div>
+      <div class="jobs" id="jobsList"><div class="empty">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ME=null;
+
+function setTab(t){
+  const su=t==='signup';
+  $('#tabSignup').classList.toggle('active',su);
+  $('#tabLogin').classList.toggle('active',!su);
+  $('#signupForm').classList.toggle('hide',!su);
+  $('#loginForm').classList.toggle('hide',su);
+}
+function setMsg(id,txt,ok){const e=$(id);e.className='msg '+(ok?'ok':'err');e.textContent=txt;}
+
+async function api(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  return {ok:r.ok,status:r.status,j};
+}
+
+// ---- Auth ----
+$('#signupForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,b=$('#signupBtn');b.disabled=true;setMsg('#signupMsg','Creating your account…',true);
+  const d=Object.fromEntries(new FormData(f));
+  const {ok,j}=await api('/api/auth/employer-signup',{name:d.name,company:d.company,email:d.email,password:d.password});
+  if(ok){ME=j.user;enterApp();}else{setMsg('#signupMsg',j.error||'Could not create account.',false);b.disabled=false;}
+});
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,b=$('#loginBtn');b.disabled=true;setMsg('#loginMsg','Signing in…',true);
+  const d=Object.fromEntries(new FormData(f));
+  const {ok,j}=await api('/api/auth/login',{email:d.email,password:d.password});
+  if(ok){ME=j.user;enterApp();}else{setMsg('#loginMsg',j.error||'Could not sign in.',false);b.disabled=false;}
+});
+async function logout(){await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});location.reload();}
+
+function enterApp(){
+  $('#gate').classList.add('hide');
+  $('#app').classList.remove('hide');
+  $('#whoTxt').textContent=(ME.company?ME.company+' · ':'')+(ME.name||ME.email||'');
+  loadJobs();
+}
+
+// ---- Jobs ----
+$('#jobForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,b=$('#jobBtn');b.disabled=true;setMsg('#jobMsg','Publishing…',true);
+  const d=Object.fromEntries(new FormData(f));
+  const payload={
+    title:d.title,
+    company:ME.company||'Employer',
+    department:d.department||'General',
+    location:d.location||'Remote',
+    remote:f.remote.checked,
+    employmentType:d.employmentType||'Full-time',
+    salaryMin:d.salaryMin?Number(d.salaryMin):undefined,
+    salaryMax:d.salaryMax?Number(d.salaryMax):undefined,
+    currency:d.currency||'LPA',
+    description:d.description||'',
+    skills:(d.skills||'').split(',').map(s=>s.trim()).filter(Boolean),
+    requirements:(d.requirements||'').split('\n').map(s=>s.trim()).filter(Boolean),
+    postedBy:ME.email,
+  };
+  const {ok,j}=await api('/api/jobs',payload);
+  if(ok){setMsg('#jobMsg','✓ Published — now live on Emploi.',true);f.reset();f.remote.checked=true;loadJobs();}
+  else{setMsg('#jobMsg',j.error||'Could not publish the job.',false);}
+  b.disabled=false;
+});
+
+async function loadJobs(){
+  const list=$('#jobsList');
+  try{
+    const r=await fetch('/api/jobs',{credentials:'same-origin'});
+    const j=await r.json().catch(()=>({jobs:[]}));
+    const mine=(j.jobs||[]).filter(x=>x.postedBy&&ME&&x.postedBy.toLowerCase()===String(ME.email).toLowerCase());
+    if(!mine.length){list.innerHTML='<div class="empty">No jobs yet — publish your first role above.</div>';return;}
+    mine.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+    list.innerHTML=mine.map(x=>{
+      const pay=(x.salaryMin||x.salaryMax)?`${x.salaryMin||''}${x.salaryMax?'–'+x.salaryMax:''} ${esc(x.currency||'')}`:'';
+      const bits=[esc(x.department||''),esc(x.location||''),esc(x.employmentType||''),pay].filter(Boolean).join(' · ');
+      return `<div class="job"><div><h4>${esc(x.title)}</h4><div class="meta">${bits}</div></div><span class="pill">${esc(x.status||'active')}</span></div>`;
+    }).join('');
+  }catch(e){list.innerHTML='<div class="empty">Could not load your jobs.</div>';}
+}
+
+// ---- Boot: resume session if already signed in ----
+(async()=>{
+  try{
+    const r=await fetch('/api/session',{credentials:'same-origin'});
+    const j=await r.json().catch(()=>({}));
+    if(j.user){ME=j.user;enterApp();}
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

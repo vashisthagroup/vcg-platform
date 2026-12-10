@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/emploi", destination: "/emploi/index.html" },
       { source: "/vitae", destination: "/vitae/index.html" },
+      { source: "/employer", destination: "/employer/index.html" },
     ];
   },
 };
