@@ -220,6 +220,10 @@ class SupabaseBackend implements DataBackend {
       const { error } = await this.sb.from('applications').update({ ...applicationToRow(patch as Application), updated_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
     },
+    remove: async (id: string): Promise<void> => {
+      const { error } = await this.sb.from('applications').delete().eq('id', id);
+      if (error) throw error;
+    },
     byJob: async (jobId: string): Promise<Application[]> => {
       const { data, error } = await this.sb.from('applications').select('*').eq('job_id', jobId);
       if (error) throw error;

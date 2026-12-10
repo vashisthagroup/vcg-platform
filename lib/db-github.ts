@@ -179,6 +179,11 @@ class GitHubBackend implements DataBackend {
         await this.commit();
       }
     },
+    remove: async (id: string): Promise<void> => {
+      const s = await ensure();
+      const i = s.applications.findIndex((a) => a.id === id);
+      if (i >= 0) { s.applications.splice(i, 1); await this.commit(); }
+    },
     byJob: async (jobId: string): Promise<Application[]> => (await ensure()).applications.filter((a) => a.jobId === jobId),
   };
 
