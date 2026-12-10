@@ -767,7 +767,7 @@ function viewApplicants(){
   ${agencyBanner()}
   <div class="page-head"><div><h1>${heading}</h1><p>${sub}</p></div>
     <div style="display:flex;gap:8px">
-      ${state.workspace==='internal'?`<button class="btn btn-outline" onclick="runDedupe()" title="Merge duplicate candidates (same email or phone) into one record">🧹 Run de-dupe</button>`:''}
+      ${state.workspace==='internal'?`<button class="btn btn-outline" onclick="backfillResumeText()" title="Extract text from stored résumés so they become full-text searchable">📄 Index résumés</button><button class="btn btn-outline" onclick="runDedupe()" title="Merge duplicate candidates (same email or phone) into one record">🧹 Run de-dupe</button>`:''}
       <button class="btn btn-outline" onclick="openImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Import CSV</button>
       <button class="btn btn-orange" onclick="openImport()">+ Add candidates</button>
     </div></div>
@@ -1001,6 +1001,26 @@ function localMatch(c){
 }
 function fillMatches(){try{(state.cands||[]).forEach(c=>{if(!c.match){const lm=localMatch(c);if(lm>0)c.match=lm;}});}catch(_){}}
 
+// One-time résumé-text backfill: loops the server endpoint until every stored
+// résumé has been indexed for full-text search. Shows live progress.
+async function backfillResumeText(){
+  if(!await uiConfirm('Index résumé text for all existing résumés so they become full-text searchable? This runs now and may take a few minutes for a large database.',{ok:'Start indexing'}))return;
+  let offset=0,updated=0,total=0,done=false,guard=0;
+  const t=toast('Indexing résumés…','info',true);
+  try{
+    while(!done&&guard++<5000){
+      const r=await fetch('/api/candidates/backfill-resume-text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offset,limit:25})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){if(t._close)t._close();toast('Indexing failed: '+(j.error||('HTTP '+r.status)),'error');return;}
+      offset=j.nextOffset;updated+=j.updated||0;total=j.total||total;done=!!j.done;
+      if(t._set)t._set('Indexing résumés… '+Math.min(offset,total).toLocaleString()+' / '+total.toLocaleString()+' ('+updated+' indexed)');
+    }
+    if(t._close)t._close();
+    toast('Résumé indexing complete — '+updated+' résumé'+(updated===1?'':'s')+' now full-text searchable.','success');
+    await reloadPipeline();render();
+  }catch(e){if(t._close)t._close();toast('Indexing failed: '+(e&&e.message||e),'error');}
+}
+
 function viewCandidate(){
   const c=appById(state.openId); if(!c)return viewApplicants();
   const col=avaColor(c.name);
@@ -1181,13 +1201,14 @@ function viewInterviews(){
 }
 
 // In-app notifications — replace native browser dialogs with on-site UI.
-function toast(msg,type){
+function toast(msg,type,sticky){
   let w=document.getElementById('toastWrap'); if(!w){w=document.createElement('div');w.id='toastWrap';document.body.appendChild(w);}
   const t=document.createElement('div'); t.className='toast '+(type||'info');
   t.innerHTML='<span class="tx"></span><button aria-label="Dismiss">×</button>';
   t.querySelector('.tx').textContent=String(msg==null?'':msg);
   const close=()=>{t.style.opacity='0';t.style.transform='translateX(16px)';setTimeout(()=>t.remove(),180);};
-  t.querySelector('button').onclick=close; w.appendChild(t); setTimeout(close,4500); return t;
+  t._close=close; t._set=(m)=>{const x=t.querySelector('.tx');if(x)x.textContent=String(m);};
+  t.querySelector('button').onclick=close; w.appendChild(t); if(!sticky)setTimeout(close,4500); return t;
 }
 function uiConfirm(msg,opts){
   opts=opts||{};
