@@ -480,6 +480,7 @@ const avaColor=n=>avaColors[n.charCodeAt(0)%avaColors.length];
 
 let state = {
   view:'dashboard', filter:'All', q:'', openId:null, openJobId:null, jobFilter:null, tab:'overview',
+  roleFilter:'All', expFilter:'All', locFilter:'All', page:1,
   workspace:'internal', agencies:['TalentBridge Partners','HireEdge Agency'],
   jobs:[
     {id:'j1',title:'AI Engineer',department:'AI / ML',location:'Remote · Global',type:'Full-time',status:'active',openings:'20–40 / mo',
@@ -722,17 +723,27 @@ function viewApplicants(){
   const jf=state.jobFilter;
   let base=wsCands();
   if(jf)base=base.filter(c=>(c.role||'').toLowerCase()===jf.toLowerCase());
+  const roleOpts=[...new Set(base.map(c=>c.role).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+  const locOpts=[...new Set(base.map(c=>c.location).filter(l=>l&&l!=='—'))].sort((a,b)=>String(a).localeCompare(String(b)));
+  const expOpts=['0–2 yrs','3–5 yrs','6–10 yrs','10+ yrs'];
+  const rf=state.roleFilter||'All',ef=state.expFilter||'All',lf=state.locFilter||'All';
   let list=base.filter(c=>state.filter==='All'||c.stage===state.filter);
+  if(rf!=='All')list=list.filter(c=>c.role===rf);
+  if(lf!=='All')list=list.filter(c=>(c.location||'—')===lf);
+  if(ef!=='All')list=list.filter(c=>expBucket(c.exp)===ef);
   if(state.q)list=list.filter(c=>(c.name+c.email+c.role).toLowerCase().includes(state.q.toLowerCase()));
-  const total=list.length;const CAP=200;const capped=list.length>CAP;list=list.slice(0,CAP);
-  if(!state.sel)state.sel=new Set();const visIds=list.map(c=>c.id);state._visApp=visIds;const allSel=visIds.length>0&&visIds.every(id=>state.sel.has(id));
+  state._filteredIds=list.map(c=>c.id);
+  const total=list.length;const PAGE=100;const pages=Math.max(1,Math.ceil(total/PAGE));const page=Math.min(Math.max(1,state.page||1),pages);const start=(page-1)*PAGE;const pageList=list.slice(start,start+PAGE);
+  const filtersActive=(rf!=='All'||ef!=='All'||lf!=='All'||state.filter!=='All'||!!state.q||!!jf);
+  const selOpt=(cur,arr)=>arr.map(o=>`<option ${o===cur?'selected':''}>${esc(String(o))}</option>`).join('');
+  if(!state.sel)state.sel=new Set();const visIds=pageList.map(c=>c.id);state._visApp=visIds;const allSel=visIds.length>0&&visIds.every(id=>state.sel.has(id));
   const moveOpts=(state.jobs||[]).map(j=>'<option value="'+j.id+'">'+String(j.title||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'</option>').join('');
   const heading=jf?`${esc(jf)} — Applicants`:'Applicants';
   const sub=jf
     ? `Showing only applicants for <b>${esc(jf)}</b> — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'}. <a href="#" onclick="clearJobFilter();return false" style="color:var(--accent-strong,#e8812b);font-weight:600">View all applicants →</a>`
     : (state.workspace==='internal'?`Track every candidate stage by stage. ${base.length.toLocaleString()} in the database.`:`Agency view — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'} submitted by <b>${state.workspace}</b>.`);
   return `
-  ${(state.sel&&state.sel.size)?`<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:60;display:flex;align-items:center;gap:14px;background:#0f1b33;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28)"><span style="font-weight:600">${state.sel.size} selected</span><button onclick="clearSel()" style="background:transparent;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600">Clear</button><select onclick="event.stopPropagation()" id="moveJobSel" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 10px;max-width:220px;font-size:.85rem">${moveOpts}</select><button onclick="bulkMove()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Move</button><button onclick="bulkDelete()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Delete selected</button></div>`:''}
+  ${(state.sel&&state.sel.size)?`<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:60;display:flex;align-items:center;gap:14px;background:#0f1b33;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28)"><span style="font-weight:600">${state.sel.size} selected</span><button onclick="clearSel()" style="background:transparent;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600">Clear</button><button onclick="bulkEmail()" style="background:#0ea5a3;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Email selected</button><select onclick="event.stopPropagation()" id="moveJobSel" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 10px;max-width:220px;font-size:.85rem">${moveOpts}</select><button onclick="bulkMove()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Move</button><button onclick="bulkDelete()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Delete selected</button></div>`:''}
   ${agencyBanner()}
   <div class="page-head"><div><h1>${heading}</h1><p>${sub}</p></div>
     <div style="display:flex;gap:8px">
@@ -742,10 +753,20 @@ function viewApplicants(){
   <div class="list-head"><div class="filters">
     ${filters.map(f=>{const n=f==='All'?base.length:base.filter(c=>c.stage===f).length;return `<button class="chip ${state.filter===f?'active':''}" onclick="setFilter('${f}')">${f}${n?` · ${n}`:''}</button>`}).join('')}
   </div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 2px">
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Role</label>
+    <select class="stage-sel" onchange="setRoleFilter(this.value)"><option ${rf==='All'?'selected':''}>All</option>${selOpt(rf,roleOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Experience</label>
+    <select class="stage-sel" onchange="setExpFilter(this.value)"><option ${ef==='All'?'selected':''}>All</option>${selOpt(ef,expOpts)}</select>
+    <label style="font-size:.78rem;color:var(--faint);font-weight:700">Location</label>
+    <select class="stage-sel" onchange="setLocFilter(this.value)"><option ${lf==='All'?'selected':''}>All</option>${selOpt(lf,locOpts)}</select>
+    <span style="color:var(--faint);font-size:.85rem">${total.toLocaleString()} match${total===1?'':'es'}</span>
+    ${(state.workspace==='internal'&&total>0&&filtersActive)?`<button onclick="deleteFiltered()" style="margin-left:auto;background:#fff;color:#dc2626;border:1px solid #f0c3c3;border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:.82rem">Delete all ${total.toLocaleString()} in view</button>`:''}
+  </div>
   <div class="panel">
     <div class="colhdr"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" title="Select all" onclick="toggleSelAll()" ${allSel?'checked':''} style="width:16px;height:16px;cursor:pointer;accent-color:#e8812b">Candidate</span><span>Role</span><span class="hide-m">Stage</span><span class="hide-m">Match</span><span class="hide-m">Updated</span><span>Rating</span></div>
     <div class="rows">
-    ${list.length?list.map(c=>{const col=avaColor(c.name);return `
+    ${pageList.length?pageList.map(c=>{const col=avaColor(c.name);return `
       <div class="row" ${state.sel.has(c.id)?'style="background:rgba(232,129,43,.08)"':''} onclick="openCand('${c.id}')">
         <div class="cand"><input type="checkbox" class="selbox" ${state.sel.has(c.id)?'checked':''} onclick="event.stopPropagation();toggleSel('${c.id}')" style="width:16px;height:16px;flex:0 0 auto;cursor:pointer;accent-color:#e8812b;margin-right:2px"><span class="ava" style="background:${col[0]};color:${col[1]}">${initials(c.name)}</span>
           <div style="min-width:0"><div class="nm">${c.name}</div><div class="em">${c.email}</div></div></div>
@@ -754,9 +775,14 @@ function viewApplicants(){
         <div class="hide-m match ${matchCls(c.match)}">${c.match?c.match+'%':'—'}</div>
         <div class="hide-m muted">${c.applied}</div>
         <div>${starsHTML(c.rating)}</div>
-      </div>`}).join(''):'<div style="padding:40px;text-align:center;color:var(--faint)">No candidates in this stage.</div>'}
+      </div>`}).join(''):'<div style="padding:40px;text-align:center;color:var(--faint)">No candidates match these filters.</div>'}
     </div>
-    ${capped?`<div style="padding:14px 20px;text-align:center;color:var(--faint);font-size:.85rem;border-top:1px solid var(--border)">Showing first ${CAP} of ${total.toLocaleString()} — use search or a stage filter to narrow down.</div>`:''}
+    ${pages>1?`<div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 20px;border-top:1px solid var(--border);font-size:.88rem;flex-wrap:wrap">
+      <button ${page<=1?'disabled':''} onclick="setPage(${page-1})" class="btn btn-outline" style="padding:6px 14px;${page<=1?'opacity:.45;cursor:not-allowed':''}">← Prev</button>
+      <span style="color:var(--body);font-weight:600">Page ${page} of ${pages}</span>
+      <button ${page>=pages?'disabled':''} onclick="setPage(${page+1})" class="btn btn-outline" style="padding:6px 14px;${page>=pages?'opacity:.45;cursor:not-allowed':''}">Next →</button>
+      <span style="color:var(--faint)">Showing ${(start+1).toLocaleString()}–${Math.min(start+PAGE,total).toLocaleString()} of ${total.toLocaleString()}</span>
+    </div>`:''}
   </div>`;
 }
 
@@ -942,7 +968,7 @@ function viewInterviews(){
   </div></div>`;
 }
 
-function go(v){state.view=v;state.openId=null;state.openJobId=null;state.jobFilter=null;state.filter='All';state.q='';if(el('search'))el('search').value='';closeMobileNav();render();}
+function go(v){state.view=v;state.openId=null;state.openJobId=null;state.jobFilter=null;state.filter='All';state.roleFilter='All';state.expFilter='All';state.locFilter='All';state.page=1;state.q='';if(el('search'))el('search').value='';closeMobileNav();render();}
 function openCand(id){state.openId=id;state.view='candidate';state.tab='overview';render();}
 function openJob(id){state.openJobId=id;state.view='job';render();}
 function closeMobileNav(){const s=el('sidebar');if(s)s.classList.remove('open');}
@@ -989,7 +1015,7 @@ function emailCand(id){
   el('emailMsg').textContent='';
   el('emailOverlay').classList.add('open');document.body.style.overflow='hidden';
 }
-function applyEmailTpl(i){const t=EMAIL_TEMPLATES[i];if(!t||!emailCtx)return;el('emailSubj').value=fillTpl(t.subj,emailCtx);el('emailBody').value=fillTpl(t.body,emailCtx);}
+function applyEmailTpl(i){const t=EMAIL_TEMPLATES[i];if(!t||!emailCtx)return;if(emailCtx.bulk){el('emailSubj').value=t.subj;el('emailBody').value=t.body;}else{el('emailSubj').value=fillTpl(t.subj,emailCtx);el('emailBody').value=fillTpl(t.body,emailCtx);}}
 function closeEmail(){el('emailOverlay').classList.remove('open');document.body.style.overflow='';}
 function saveCurrentAsTemplate(){
   const name=(prompt('Name this template (e.g. "Assessment reminder"). Tip: use {first}, {role}, {date}, {link} as merge fields:','')||'').trim();
@@ -1007,6 +1033,7 @@ el('emailClose').onclick=closeEmail;
 el('emailOverlay').addEventListener('click',e=>{if(e.target===el('emailOverlay'))closeEmail();});
 el('emailSendDirect').onclick=async()=>{
   if(!emailCtx)return;
+  if(emailCtx.bulk){return bulkEmailSend();}
   if(!emailCtx.email){el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent='No email on file for this candidate.';return;}
   const btn=el('emailSendDirect');btn.disabled=true;const o=btn.textContent;btn.textContent='Sending\u2026';
   el('emailMsg').style.color='var(--body)';el('emailMsg').textContent='Sending via Vitae\u2026';
@@ -1022,7 +1049,57 @@ el('emailCopy').onclick=async()=>{const txt='Subject: '+el('emailSubj').value+'\
 function waCand(id){const c=appById(id);if(!c)return;const num=(c.phone||'').replace(/[^0-9]/g,'');if(!num){alert('No phone number on file for this candidate.');return;}const txt=encodeURIComponent(`Hi ${c.name.split(' ')[0]}, this is the Emploi talent team regarding your ${c.role} application.`);window.open(`https://wa.me/${num}?text=${txt}`,'_blank');}
 function scheduleInterview(id){const c=appById(id);if(!c)return;const round=prompt('Interview round name:','Technical Round '+((c.interviews?.length||0)+1));if(!round)return;const date=prompt('Date & time:','Thu 11 Dec 2026 · 12:00 PM IST');if(!date)return;const who=prompt('Interviewer:','');c.interviews=c.interviews||[];c.interviews.unshift({round,date,who:who||'TBD',status:'Scheduled',verdict:'Pending',scores:[0,0,0,0],strengths:[],improve:[]});c.timeline.unshift([`${round} scheduled`,'just now',`${date}${who?' · '+who:''}.`]);render();}
 function setTab(t){state.tab=t;render();}
-function setFilter(f){state.filter=f;render();}
+function setFilter(f){state.filter=f;state.page=1;render();}
+function setRoleFilter(v){state.roleFilter=v;state.page=1;render();}
+function setExpFilter(v){state.expFilter=v;state.page=1;render();}
+function setLocFilter(v){state.locFilter=v;state.page=1;render();}
+function setPage(p){state.page=p;render();window.scrollTo(0,0);}
+function expBucket(exp){const m=(String(exp||'').match(/\d+/)||[])[0];if(m==null||exp==='—'||exp==='')return '—';const y=Number(m);if(y<=2)return '0–2 yrs';if(y<=5)return '3–5 yrs';if(y<=10)return '6–10 yrs';return '10+ yrs';}
+function describeFilter(){const p=[];if(state.jobFilter)p.push('role '+state.jobFilter);if(state.roleFilter&&state.roleFilter!=='All')p.push('role '+state.roleFilter);if(state.filter&&state.filter!=='All')p.push('stage '+state.filter);if(state.expFilter&&state.expFilter!=='All')p.push(state.expFilter);if(state.locFilter&&state.locFilter!=='All')p.push(state.locFilter);if(state.q)p.push('search "'+state.q+'"');return p.join(', ');}
+async function deleteFiltered(){
+  const ids=(state._filteredIds||[]).slice();
+  if(!ids.length)return;
+  const desc=describeFilter();
+  if(!confirm('Permanently delete ALL '+ids.length+' candidate'+(ids.length===1?'':'s')+' in this view'+(desc?' ('+desc+')':'')+'?\n\nThis removes their applications and cannot be undone.'))return;
+  if(ids.length>50&&!confirm('Final check — really delete '+ids.length+' records?'))return;
+  const msgEl=null;
+  try{
+    for(let i=0;i<ids.length;i+=500){
+      const chunk=ids.slice(i,i+500);
+      const r=await fetch('/api/applications/bulk-delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:chunk})});
+      if(!r.ok){const j=await r.json().catch(()=>({}));alert('Delete failed after '+i+': '+(j.error||('HTTP '+r.status)));break;}
+    }
+    if(state.sel)state.sel.clear();
+    await reloadPipeline();render();
+  }catch(e){alert('Delete failed: '+(e&&e.message||e));}
+}
+function bulkEmail(){
+  if(!state.sel||!state.sel.size)return;
+  const ids=[...state.sel];
+  emailCtx={bulk:ids};
+  el('emailTo').innerHTML='To: <b>'+ids.length+' selected candidate'+(ids.length===1?'':'s')+'</b> · each one is personalised with {first} / {name} / {role}';
+  el('emailTpl').innerHTML=EMAIL_TEMPLATES.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('');
+  const t=EMAIL_TEMPLATES[0];el('emailSubj').value=t?t.subj:'';el('emailBody').value=t?t.body:'';
+  el('emailMsg').textContent='';el('emailOverlay').classList.add('open');document.body.style.overflow='hidden';
+}
+async function bulkEmailSend(){
+  const ids=(emailCtx&&emailCtx.bulk)||[];if(!ids.length)return;
+  const subjT=el('emailSubj').value,bodyT=el('emailBody').value;
+  const btn=el('emailSendDirect');btn.disabled=true;const o=btn.textContent;btn.textContent='Sending…';
+  let sent=0,fail=0,testmode=false;
+  for(let k=0;k<ids.length;k++){
+    const c=appById(ids[k]);if(!c||!c.email){fail++;continue;}
+    el('emailMsg').style.color='var(--body)';el('emailMsg').textContent='Sending '+(k+1)+' / '+ids.length+'…';
+    try{
+      const r=await fetch('/api/email-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({applicationId:c.id,subject:fillTpl(subjT,c),message:fillTpl(bodyT,c)})});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.ok)sent++;else{fail++;const err=j.error||('HTTP '+r.status);if(/403|only send testing|verify (a )?domain|not_configured|RESEND|resend\.dev/i.test(err))testmode=true;}
+    }catch(_){fail++;}
+  }
+  btn.disabled=false;btn.textContent=o;
+  if(testmode){el('emailMsg').style.color='#b5641a';el('emailMsg').textContent='ℹ Resend is still in test mode — emails only reach gaurav@vashisthagroup.net until you verify vashisthagroup.net at resend.com/domains and set RESEND_FROM in Vercel. ('+sent+' sent, '+fail+' blocked.)';}
+  else{el('emailMsg').style.color=sent?'var(--green-tx)':'var(--red-tx)';el('emailMsg').textContent='✓ Sent '+sent+' / '+ids.length+(fail?(' · '+fail+' failed'):'')+'.';}
+}
 function setStage(id,s){const c=appById(id);if(c){c.stage=s;c.timeline.unshift([`Moved to ${s}`,'just now','Stage updated by recruiter.']);persistStage(c);}render();}
 function advance(id){const c=appById(id);if(!c)return;const i=STAGES.indexOf(c.stage);if(i>=0&&i<STAGES.length-1){c.stage=STAGES[i+1];c.timeline.unshift([`Moved to ${c.stage}`,'just now','Advanced to next stage.']);persistStage(c);}render();}
 function extendOffer(id){const c=appById(id);if(c){c.offer={ctc:'₹— LPA + ESOPs',status:'Extended',sent:'just now'};c.stage='Offer';c.timeline.unshift(['Offer extended','just now','Draft offer created.']);}render();}
@@ -1144,10 +1221,11 @@ async function filesFromZip(zipFile){
   const buf=new Uint8Array(await zipFile.arrayBuffer());const dv=new DataView(buf.buffer);
   let eocd=-1;for(let i=buf.length-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
   if(eocd<0)throw new Error('not a valid ZIP');
-  const cnt=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);
+  let off=dv.getUint32(eocd+16,true);
   const files=[];const dec=new TextDecoder();
-  for(let k=0;k<cnt;k++){
-    if(dv.getUint32(off,true)!==0x02014b50)break;
+  // Walk the central directory by offset up to the EOCD — robust to wrong/zip64
+  // entry counts that previously made us stop after a single file.
+  while(off+46<=eocd && dv.getUint32(off,true)===0x02014b50){
     const method=dv.getUint16(off+10,true);const compSize=dv.getUint32(off+20,true);
     const nameLen=dv.getUint16(off+28,true);const extraLen=dv.getUint16(off+30,true);const commentLen=dv.getUint16(off+32,true);
     const localOff=dv.getUint32(off+42,true);
@@ -1164,6 +1242,7 @@ async function filesFromZip(zipFile){
     else continue;
     files.push(new File([bytes],base,{type:guessType(base)}));
   }
+  if(!files.length)throw new Error('no PDF/DOC/TXT resumes found inside the ZIP');
   return files;
 }
 // Persist candidates to the backend in size-bounded batches (Vercel body cap).
