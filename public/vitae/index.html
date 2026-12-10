@@ -1202,15 +1202,31 @@ function rowsToCands(text,roleOverride){
   return out;
 }
 function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsDataURL(file);});}
+// Pull a human name out of a messy resume filename, e.g.
+// "(E) Ankit Kamble - Data Scientist - Resume - Ankit Kamble.pdf" -> "Ankit Kamble".
+const NAME_NOISE=/(resume|cv|curriculum vitae|final|updated|new|copy|data scientist|scientist|engineer|developer|analyst|manager|consultant|associate|lead|intern|profile|years?|yrs?|experience|exp|\d)/i;
+function nameFromFilename(fn){
+  let s=(fn||'').replace(/\.[^.]+$/,'').replace(/\([^)]*\)/g,' ').replace(/\[[^\]]*\]/g,' ');
+  const parts=s.split(/[-_–—|,]+/).map(p=>p.trim()).filter(Boolean);
+  for(const p of parts){const w=p.split(/\s+/).filter(Boolean);if(w.length>=1&&w.length<=4&&/^[A-Za-z][A-Za-z. ]{1,40}$/.test(p)&&!NAME_NOISE.test(p))return p;}
+  return '';
+}
+// First plausible "Firstname Lastname" line near the top of a plain-text resume.
+function nameFromResumeTop(text){
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,8);
+  for(const l of lines){if(/@|\d|http|resume|curriculum/i.test(l))continue;const w=l.split(/\s+/);if(w.length>=2&&w.length<=4&&/^[A-Z][a-zA-Z.]+( [A-Z][a-zA-Z.]+){1,3}$/.test(l))return l;}
+  return '';
+}
 // Extract name/email/phone/skills from a resume and keep the file itself.
 async function parseResumeFile(file,roleOverride){
   let text='';try{text=await file.text();}catch(_){}
   const email=(text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)||[])[0]||'';
   const phone=(text.match(/(\+?\d[\d ()\-]{8,}\d)/)||[])[0]||'';
   const skills=SKILL_BANK.filter(s=>new RegExp('\\b'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(text));
-  let name=file.name.replace(/\.[^.]+$/,'').replace(/[_\-]+/g,' ').replace(/\b(resume|cv|final|updated|new)\b/gi,'').trim();
-  if(!/^[A-Za-z ]{3,}$/.test(name))name=(email?email.split('@')[0].replace(/[._]/g,' '):'New Candidate');
-  name=name.replace(/\b\w/g,c=>c.toUpperCase());
+  let name=nameFromFilename(file.name)||'';
+  if(!name&&text){name=nameFromResumeTop(text);}
+  if(!name)name=(email?email.split('@')[0].replace(/[._0-9]/g,' ').trim():'New Candidate');
+  name=name.replace(/\s+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase());
   let dataUrl='';try{if(file.size<=3000000)dataUrl=await fileToDataUrl(file);}catch(_){}
   return {name,email,phone,role:roleOverride||'General',stage:'Applied',summary:'Parsed from resume ('+file.name+').',
     skills,resumeName:file.name,resumeType:file.type||'',resumeData:dataUrl};

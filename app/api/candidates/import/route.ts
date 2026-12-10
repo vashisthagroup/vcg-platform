@@ -142,6 +142,13 @@ export async function POST(request: Request) {
       if (!candidate.linkedinUrl && linkedin) patch.linkedinUrl = linkedin;
       if (!candidate.resumeSummary && (resumeLink || summary))
         patch.resumeSummary = [resumeLink ? `Resume: ${resumeLink}` : '', summary].filter(Boolean).join('\n');
+      // Attach the uploaded resume file (e.g. from a ZIP) if the record has none.
+      const newResume = asDataUrl(raw?.resumeData);
+      if (!candidate.resumeData && newResume) {
+        patch.resumeData = newResume;
+        patch.resumeName = asString(raw?.resumeName, 260) || candidate.resumeName;
+        patch.resumeType = asString(raw?.resumeType, 120) || candidate.resumeType;
+      }
       const merged = Array.from(new Set([...(candidate.skills || []), ...skills]));
       if (merged.length !== (candidate.skills || []).length) patch.skills = merged;
       if (Object.keys(patch).length) {
