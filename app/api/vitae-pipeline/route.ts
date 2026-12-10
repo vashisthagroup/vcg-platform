@@ -46,6 +46,12 @@ export async function GET() {
       const c = candById.get(a.candidateId);
       const j = jobById.get(a.jobId);
       const stage = STAGE[a.status] || 'Applied';
+      // Distinguish bulk-imported/sourced candidates from people who applied via
+      // Emploi, so the Source filter and the row tag are meaningful.
+      const em = (c?.email || '').toLowerCase();
+      const isImported = em.endsWith('@imported.local') || em.includes('@import') ||
+        /parsed from resume|imported/i.test(c?.resumeSummary || '');
+      const source = isImported ? 'Imported' : 'Direct';
       const timeline: [string, string, string][] = [
         ['Applied', rel(a.createdAt), `via Emploi → ${j?.title || 'role'}`],
       ];
@@ -80,7 +86,7 @@ export async function GET() {
         responses: a.responses || [],
         skills: c?.skills || [],
         interviews: [],
-        source: 'Direct',
+        source,
         timeline,
         _real: true,
         createdAt: a.createdAt,
