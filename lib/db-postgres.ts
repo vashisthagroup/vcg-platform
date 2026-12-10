@@ -471,6 +471,10 @@ class PostgresBackend implements DataBackend {
         [id, m.status, m.matchScore],
       );
     },
+    remove: async (id: string): Promise<void> => {
+      await ensureSchema();
+      await getPool().query('delete from applications where id = $1', [id]);
+    },
     byJob: async (jobId: string): Promise<Application[]> => {
       await ensureSchema();
       const { rows } = await getPool().query('select * from applications where job_id = $1', [jobId]);

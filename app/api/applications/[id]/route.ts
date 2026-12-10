@@ -1,4 +1,5 @@
 import { data } from '@/lib/db';
+import { getSessionUser } from '@/lib/auth';
 import { ApplicationStatus } from '@/types';
 import { asString } from '@/lib/validate';
 
@@ -41,4 +42,19 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const updated = await data.applications.get(id);
   return Response.json({ application: updated });
+}
+
+// Delete a single application (recruiter/admin). Used by the Applicants
+// bulk-select → Delete action and single-row delete.
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getSessionUser(request);
+  if (!user || !['admin', 'recruiter', 'employee'].includes(user.role)) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const { id } = await params;
+  const existing = await data.applications.get(id);
+  if (!existing) return Response.json({ error: 'Application not found' }, { status: 404 });
+  await data.applications.remove(id);
+  await data.audit.log(user.email || 'recruiter', 'application:delete', id);
+  return Response.json({ ok: true, deleted: id });
 }

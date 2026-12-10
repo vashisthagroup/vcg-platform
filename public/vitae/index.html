@@ -723,11 +723,13 @@ function viewApplicants(){
   let list=base.filter(c=>state.filter==='All'||c.stage===state.filter);
   if(state.q)list=list.filter(c=>(c.name+c.email+c.role).toLowerCase().includes(state.q.toLowerCase()));
   const total=list.length;const CAP=200;const capped=list.length>CAP;list=list.slice(0,CAP);
+  if(!state.sel)state.sel=new Set();const visIds=list.map(c=>c.id);state._visApp=visIds;const allSel=visIds.length>0&&visIds.every(id=>state.sel.has(id));
   const heading=jf?`${esc(jf)} — Applicants`:'Applicants';
   const sub=jf
     ? `Showing only applicants for <b>${esc(jf)}</b> — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'}. <a href="#" onclick="clearJobFilter();return false" style="color:var(--accent-strong,#e8812b);font-weight:600">View all applicants →</a>`
     : (state.workspace==='internal'?`Track every candidate stage by stage. ${base.length.toLocaleString()} in the database.`:`Agency view — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'} submitted by <b>${state.workspace}</b>.`);
   return `
+  ${(state.sel&&state.sel.size)?`<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:60;display:flex;align-items:center;gap:14px;background:#0f1b33;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28)"><span style="font-weight:600">${state.sel.size} selected</span><button onclick="clearSel()" style="background:transparent;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600">Clear</button><button onclick="bulkDelete()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Delete selected</button></div>`:''}
   ${agencyBanner()}
   <div class="page-head"><div><h1>${heading}</h1><p>${sub}</p></div>
     <div style="display:flex;gap:8px">
@@ -738,11 +740,11 @@ function viewApplicants(){
     ${filters.map(f=>{const n=f==='All'?base.length:base.filter(c=>c.stage===f).length;return `<button class="chip ${state.filter===f?'active':''}" onclick="setFilter('${f}')">${f}${n?` · ${n}`:''}</button>`}).join('')}
   </div></div>
   <div class="panel">
-    <div class="colhdr"><span>Candidate</span><span>Role</span><span class="hide-m">Stage</span><span class="hide-m">Match</span><span class="hide-m">Updated</span><span>Rating</span></div>
+    <div class="colhdr"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" title="Select all" onclick="toggleSelAll()" ${allSel?'checked':''} style="width:16px;height:16px;cursor:pointer;accent-color:#e8812b">Candidate</span><span>Role</span><span class="hide-m">Stage</span><span class="hide-m">Match</span><span class="hide-m">Updated</span><span>Rating</span></div>
     <div class="rows">
     ${list.length?list.map(c=>{const col=avaColor(c.name);return `
-      <div class="row" onclick="openCand('${c.id}')">
-        <div class="cand"><span class="ava" style="background:${col[0]};color:${col[1]}">${initials(c.name)}</span>
+      <div class="row" ${state.sel.has(c.id)?'style="background:rgba(232,129,43,.08)"':''} onclick="openCand('${c.id}')">
+        <div class="cand"><input type="checkbox" class="selbox" ${state.sel.has(c.id)?'checked':''} onclick="event.stopPropagation();toggleSel('${c.id}')" style="width:16px;height:16px;flex:0 0 auto;cursor:pointer;accent-color:#e8812b;margin-right:2px"><span class="ava" style="background:${col[0]};color:${col[1]}">${initials(c.name)}</span>
           <div style="min-width:0"><div class="nm">${c.name}</div><div class="em">${c.email}</div></div></div>
         <div class="muted">${c.role}${c.source&&c.source!=='Direct'?`<br><span class="src agency" style="margin-top:4px">${c.source}</span>`:''}</div>
         <div class="hide-m"><span class="stage ${stageClass(c.stage)}">${c.stage}</span></div>
@@ -753,6 +755,23 @@ function viewApplicants(){
     </div>
     ${capped?`<div style="padding:14px 20px;text-align:center;color:var(--faint);font-size:.85rem;border-top:1px solid var(--border)">Showing first ${CAP} of ${total.toLocaleString()} — use search or a stage filter to narrow down.</div>`:''}
   </div>`;
+}
+
+function toggleSel(id){if(!state.sel)state.sel=new Set();if(state.sel.has(id))state.sel.delete(id);else state.sel.add(id);render();}
+function toggleSelAll(){if(!state.sel)state.sel=new Set();const vis=state._visApp||[];const allSel=vis.length>0&&vis.every(id=>state.sel.has(id));if(allSel)vis.forEach(id=>state.sel.delete(id));else vis.forEach(id=>state.sel.add(id));render();}
+function clearSel(){if(state.sel)state.sel.clear();render();}
+async function bulkDelete(){
+  if(!state.sel||!state.sel.size)return;
+  const ids=[...state.sel];
+  if(!confirm('Delete '+ids.length+' candidate'+(ids.length===1?'':'s')+' from the pipeline? This permanently removes their application and cannot be undone.'))return;
+  try{
+    const r=await fetch('/api/applications/bulk-delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){alert('Delete failed: '+(j.error||('HTTP '+r.status)));return;}
+    state.sel.clear();
+    await reloadPipeline();
+    render();
+  }catch(e){alert('Delete failed: '+(e&&e.message||e));}
 }
 
 function viewCandidate(){

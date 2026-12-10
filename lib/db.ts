@@ -45,6 +45,8 @@ export interface DataBackend {
     get(id: string): Promise<Application | undefined>;
     add(a: Application): Promise<void>;
     update(id: string, patch: Partial<Application>): Promise<void>;
+    remove(id: string): Promise<void>;
+    update(id: string, patch: Partial<Application>): Promise<void>;
     byJob(jobId: string): Promise<Application[]>;
   };
   approvals: {
@@ -212,6 +214,11 @@ class MemoryBackend implements DataBackend {
         s.applications[i] = { ...s.applications[i], ...patch, updatedAt: new Date().toISOString() };
         this.persist();
       }
+    },
+    remove: async (id: string): Promise<void> => {
+      const s = getStore();
+      const i = s.applications.findIndex((a) => a.id === id);
+      if (i >= 0) { s.applications.splice(i, 1); this.persist(); }
     },
     byJob: async (jobId: string): Promise<Application[]> => getStore().applications.filter((a) => a.jobId === jobId),
   };
