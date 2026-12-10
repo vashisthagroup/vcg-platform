@@ -60,6 +60,8 @@ export default function Admin() {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
   const isAdmin = user?.role === "admin";
 
   const { data, loading, refresh } = useFetch<{ approvals: Approval[] }>("/api/approvals", {
@@ -139,6 +141,45 @@ export default function Admin() {
     } finally {
       setBusyId(null);
     }
+  }
+
+  // Bulk decide a set of approvals (select-all / multi-select). Runs the same
+  // /api/approvals POST per id, sequentially so the server isn't hammered, then
+  // refreshes once at the end.
+  async function decideMany(ids: string[], status: "approved" | "rejected") {
+    if (!ids.length) return;
+    setBulkBusy(true);
+    setNote(null);
+    let ok = 0;
+    let fail = 0;
+    for (const id of ids) {
+      try {
+        const res = await fetch("/api/approvals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, status }),
+        });
+        if (res.ok) ok++;
+        else fail++;
+      } catch {
+        fail++;
+      }
+    }
+    setNote(`✅ ${status === "approved" ? "Approved" : "Rejected"} ${ok} item${ok === 1 ? "" : "s"}${fail ? ` · ${fail} failed` : ""}.`);
+    toast(`${status === "approved" ? "Approved" : "Rejected"} ${ok} item${ok === 1 ? "" : "s"}`, status === "approved" ? "success" : "error");
+    setSelected(new Set());
+    setBulkBusy(false);
+    refresh();
+    ov.refresh();
+  }
+
+  function toggleOne(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   // While the session hydrates, don't flash the panel.
@@ -297,15 +338,58 @@ export default function Admin() {
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {/* Approvals queue */}
         <section className="lg:col-span-2">
-          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-[#949aa6]">Approval queue</h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#949aa6]">
+              Approval queue {pending.length > 0 && <span className="text-[#5a616e]">({pending.length})</span>}
+            </h2>
+            {pending.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#5a616e]">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-[#141a35]"
+                    checked={selected.size === pending.length && pending.length > 0}
+                    ref={(el) => {
+                      if (el) el.indeterminate = selected.size > 0 && selected.size < pending.length;
+                    }}
+                    onChange={(e) =>
+                      setSelected(e.target.checked ? new Set(pending.map((p) => p.id)) : new Set())
+                    }
+                  />
+                  Select all
+                </label>
+                <button
+                  className="btn btn-primary !py-1.5 text-xs"
+                  disabled={bulkBusy || selected.size === 0}
+                  onClick={() => decideMany([...selected], "approved")}
+                >
+                  {bulkBusy ? "Working…" : `Approve selected${selected.size ? ` (${selected.size})` : ""}`}
+                </button>
+                <button
+                  className="btn btn-danger !py-1.5 text-xs"
+                  disabled={bulkBusy || selected.size === 0}
+                  onClick={() => decideMany([...selected], "rejected")}
+                >
+                  Reject selected
+                </button>
+              </div>
+            )}
+          </div>
           {loading ? (
             <ListSkeleton rows={3} />
           ) : (
             <div className="space-y-3">
               {pending.map((a) => (
-                <div key={a.id} className="panel p-4">
+                <div key={a.id} className={`panel p-4 ${selected.has(a.id) ? "ring-2 ring-[#141a35]" : ""}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#141a35]"
+                        checked={selected.has(a.id)}
+                        onChange={() => toggleOne(a.id)}
+                        aria-label={`Select ${a.title}`}
+                      />
                       <span className="text-xl">{TYPE_ICON[a.type] || "📋"}</span>
                       <div>
                         <div className="font-semibold">{a.title}</div>
