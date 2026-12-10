@@ -118,21 +118,25 @@ form{padding:24px 28px 28px}
 .screen-pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:var(--orange-soft);color:var(--orange-2);margin-bottom:12px}
 .screen-head h2{font-size:1.35rem;font-weight:800;color:var(--ink)}
 .screen-head p{color:var(--body);font-size:.92rem;margin-top:6px;line-height:1.55}
-#screenQs .field{margin-bottom:16px}
+#screenQs .field{margin-bottom:24px}
+#screenQs .field>label{display:block;font-weight:700;font-size:.95rem;color:var(--navy-ink);margin-bottom:10px;line-height:1.45}
 #screenQs .screen-section{font-weight:800;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:var(--orange-2);margin:26px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
 #screenQs .screen-section:first-child{margin-top:4px}
 #screenQs input[type=text],#screenQs input[type=number]{width:100%}
-.check-grid{display:grid;gap:9px;margin-top:4px}
+.check-grid{display:grid;gap:10px;margin-top:6px}
 @media(min-width:560px){.check-grid{grid-template-columns:1fr 1fr}}
-.chk{display:flex;align-items:flex-start;gap:9px;font-size:.86rem;line-height:1.35;color:var(--body);cursor:pointer;padding:9px 11px;border:1px solid var(--border-2);border-radius:9px;background:#fff;transition:border-color .12s,background .12s}
-.chk:hover{border-color:var(--orange)}
+.chk{display:flex;align-items:center;gap:12px;font-size:.9rem;line-height:1.4;color:var(--navy-ink);font-weight:600;cursor:pointer;padding:13px 15px;border:1.5px solid var(--border);border-radius:12px;background:#fff;transition:border-color .14s,background .14s,box-shadow .14s;min-height:54px}
+.chk:hover{border-color:var(--orange);box-shadow:0 6px 16px -10px rgba(232,129,43,.55)}
 .chk:has(input:checked){border-color:var(--orange);background:var(--orange-soft)}
-.chk input{width:16px;height:16px;margin-top:1px;flex:none;accent-color:var(--orange);cursor:pointer}
-.rating-row{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}
-.rate{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:9px 0;border:1px solid var(--border-2);border-radius:9px;background:#fff;font-weight:700;color:var(--body);cursor:pointer;transition:border-color .12s,background .12s,color .12s}
-.rate:hover{border-color:var(--orange)}
-.rate:has(input:checked){border-color:var(--orange);background:var(--orange);color:#fff}
+.chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;border:2px solid #cfd4e4;border-radius:7px;background:#fff;cursor:pointer;position:relative;transition:.14s}
+.chk input[type=checkbox]:checked{background:var(--orange);border-color:var(--orange)}
+.chk input[type=checkbox]:checked::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.rating-row{display:flex;gap:8px;margin-top:6px;flex-wrap:nowrap}
+.rate{display:inline-flex;align-items:center;justify-content:center;height:48px;border:1.5px solid var(--border);border-radius:12px;background:#fff;font-weight:800;font-size:1.05rem;color:var(--body);cursor:pointer;transition:.14s;flex:1 1 0;min-width:0}
+.rate:hover{border-color:var(--orange);color:var(--orange)}
+.rate:has(input:checked){border-color:var(--orange);background:var(--orange);color:#fff;box-shadow:0 8px 18px -9px rgba(232,129,43,.75)}
 .rate input{position:absolute;opacity:0;width:0;height:0}
+.rate-ends{display:flex;justify-content:space-between;font-size:.74rem;color:var(--faint);margin-top:7px;font-weight:600}
 .success{padding:48px 32px;text-align:center}
 .success .ok{height:66px;width:66px;border-radius:999px;background:var(--green-bg);color:var(--green-tx);display:grid;place-items:center;margin:0 auto}
 .success .ok svg{width:32px;height:32px}
@@ -678,7 +682,7 @@ function showScreening(data){
     } else if(item.type==='number'){
       field = `<input type="number" step="0.1" min="0" inputmode="decimal" name="q${i}"${req} placeholder="e.g. 18.5">`;
     } else if(item.type==='rating'){
-      field = `<div class="rating-row">`+[1,2,3,4,5].map(n=>`<label class="rate"><input type="radio" name="q${i}" value="${n}"${req}><span>${n}</span></label>`).join('')+`</div>`;
+      field = `<div class="rating-row">`+[1,2,3,4,5].map(n=>`<label class="rate"><input type="radio" name="q${i}" value="${n}"${req}><span>${n}</span></label>`).join('')+`</div><div class="rate-ends"><span>1 · Beginner</span><span>5 · Expert</span></div>`;
     } else if(item.type==='multi'){
       field = `<div class="check-grid">`+item.opts.map(o=>`<label class="chk"><input type="checkbox" name="q${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')+`</div>`;
     } else {
