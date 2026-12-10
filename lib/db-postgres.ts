@@ -401,7 +401,7 @@ class PostgresBackend implements DataBackend {
       await getPool().query(
         `insert into jobs (id, title, company, department, location, remote, employment_type, salary_min, salary_max, currency, description, requirements, skills, status, posted_by)
          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
-        [j.id, j.title, j.company, j.department, j.location, j.remote, j.employmentType, j.salaryMin, j.salaryMax, j.currency, j.description, j.requirements, j.skills, j.status, j.postedBy],
+        [j.id, j.title, j.company || 'VCG', j.department, j.location, j.remote ?? true, j.employmentType || 'Full-time', j.salaryMin ?? null, j.salaryMax ?? null, j.currency || 'LPA', j.description, j.requirements || [], j.skills || [], j.status || 'active', j.postedBy],
       );
     },
     update: async (id: string, patch: Partial<Job>): Promise<void> => {

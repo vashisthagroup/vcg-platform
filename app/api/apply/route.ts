@@ -37,6 +37,7 @@ export async function POST(request: Request) {
           location: asString(body.location, 120) || 'Remote',
           remote: true,
           employmentType: 'Full-time',
+          currency: 'LPA',
           description: '',
           requirements: [],
           skills: [],
