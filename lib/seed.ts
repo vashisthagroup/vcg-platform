@@ -201,32 +201,9 @@ export const seedApprovals: Approval[] = [
     riskScore: 18,
     createdAt: daysAgo(1),
   },
-  {
-    id: 'apr-2',
-    type: 'offer',
-    title: 'Offer approval — Priya Nair (ML Engineer)',
-    description: 'Extend offer at 62 LPA for the ML Engineer — Agents role. Budget for role is 70 LPA.',
-    entityId: 'app-2',
-    submittedBy: 'recruiter@vcg.com',
-    status: 'pending',
-    agentRecommendation: 'review',
-    agentReasoning: 'High-value offer — recommend senior admin confirmation.',
-    riskScore: 55,
-    createdAt: daysAgo(1),
-  },
-  {
-    id: 'apr-3',
-    type: 'outreach',
-    title: 'Approve outreach — interview invite to Aarav Mehta',
-    description: 'Drafted interview invitation for Senior Frontend Engineer.',
-    entityId: 'app-1',
-    submittedBy: 'recruiter@vcg.com',
-    status: 'pending',
-    agentRecommendation: 'approve',
-    agentReasoning: 'Standard outreach draft — safe to approve for sending.',
-    riskScore: 12,
-    createdAt: daysAgo(2),
-  },
+  // Only job-posting (and new-account) approvals belong in the admin queue —
+  // offers, outreach and interview invites are automated and need no admin
+  // sign-off, so no offer/outreach seed approvals are created.
 ];
 
 export const seedUsers: User[] = [
