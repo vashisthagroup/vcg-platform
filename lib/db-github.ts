@@ -161,6 +161,14 @@ class GitHubBackend implements DataBackend {
       s.candidates.unshift(c);
       await this.commit();
     },
+    update: async (id: string, patch: Partial<Candidate>): Promise<void> => {
+      const s = await ensure();
+      const i = s.candidates.findIndex((c) => c.id === id);
+      if (i >= 0) {
+        s.candidates[i] = { ...s.candidates[i], ...patch };
+        await this.commit();
+      }
+    },
   };
 
   applications = {

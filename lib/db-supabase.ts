@@ -199,6 +199,12 @@ class SupabaseBackend implements DataBackend {
       const { error } = await this.sb.from('candidates').insert(candidateToRow(c));
       if (error) throw error;
     },
+    update: async (id: string, patch: Partial<Candidate>): Promise<void> => {
+      const cur = await this.candidates.get(id);
+      if (!cur) return;
+      const { error } = await this.sb.from('candidates').update(candidateToRow({ ...cur, ...patch } as Candidate)).eq('id', id);
+      if (error) throw error;
+    },
   };
 
   applications = {

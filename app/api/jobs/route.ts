@@ -21,7 +21,12 @@ export async function POST(request: Request) {
   if (!title) return Response.json({ error: 'Missing title' }, { status: 400 });
 
   const user = await getSessionUser(request);
-  const isEmployer = user?.role === 'employer';
+  // Security: posting a job requires a signed-in account with a posting role.
+  // (Previously an anonymous request could create a live job.)
+  if (!user || !['admin', 'recruiter', 'employee', 'employer'].includes(user.role)) {
+    return Response.json({ error: 'Sign in as a recruiter, admin or employer to post a job.' }, { status: 401 });
+  }
+  const isEmployer = user.role === 'employer';
 
   const job: Job = {
     id: `job-${crypto.randomUUID().slice(0, 8)}`,
