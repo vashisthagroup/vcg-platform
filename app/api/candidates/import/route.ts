@@ -1,6 +1,7 @@
 import { data } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
 import { isEmail, asString, asStringArray, asNumber, asDataUrl } from '@/lib/validate';
+import { extractResumeText } from '@/lib/resume-text';
 import { Application, ApplicationStatus, Candidate, Job } from '@/types';
 
 // Bulk candidate import used by Vitae's "Import candidates" modal (CSV, pasted
@@ -148,6 +149,8 @@ export async function POST(request: Request) {
         patch.resumeData = newResume;
         patch.resumeName = asString(raw?.resumeName, 260) || candidate.resumeName;
         patch.resumeType = asString(raw?.resumeType, 120) || candidate.resumeType;
+        const rt = extractResumeText(newResume);
+        if (rt) patch.resumeText = rt;
       }
       const merged = Array.from(new Set([...(candidate.skills || []), ...skills]));
       if (merged.length !== (candidate.skills || []).length) patch.skills = merged;
@@ -176,6 +179,7 @@ export async function POST(request: Request) {
         resumeName: asString(raw?.resumeName, 260) || undefined,
         resumeType: asString(raw?.resumeType, 120) || undefined,
         resumeData: asDataUrl(raw?.resumeData) || undefined,
+        resumeText: extractResumeText(asDataUrl(raw?.resumeData) || undefined) || undefined,
         createdAt: now(),
       };
       await data.candidates.add(candidate);
