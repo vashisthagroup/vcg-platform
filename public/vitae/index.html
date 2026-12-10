@@ -1013,7 +1013,7 @@ el('emailSendDirect').onclick=async()=>{
     const r=await fetch('/api/email-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({applicationId:emailCtx.id,subject:el('emailSubj').value,message:el('emailBody').value})});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){el('emailMsg').style.color='var(--green-tx)';el('emailMsg').textContent='\u2713 Sent to '+(j.to||emailCtx.email)+'.';}
-    else{let err=j.error||('HTTP '+r.status);let msg;if(/403|only send testing|verify (a )?domain|not_configured|RESEND|resend\.dev/i.test(err)){msg='Resend is still in test mode, so it can only email your own Resend inbox (gaurav@vashisthagroup.net) until the domain is verified. Verify vashisthagroup.net at resend.com/domains and set RESEND_FROM in Vercel \u2014 after that, Send email reaches any candidate.';}else{msg='Could not send: '+err;}el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent=msg;}
+    else{let err=j.error||('HTTP '+r.status);const testmode=/403|only send testing|verify (a )?domain|not_configured|RESEND|resend\.dev/i.test(err);if(testmode){el('emailMsg').style.color='#b5641a';el('emailMsg').textContent='\u2139 One-time setup (not an error): email sending is in Resend test mode. Verify vashisthagroup.net at resend.com/domains and set RESEND_FROM in Vercel \u2014 then Send email reaches any candidate. Until then it only reaches gaurav@vashisthagroup.net.';}else{el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent='Could not send: '+err;}}
   }catch(e){el('emailMsg').style.color='var(--red-tx)';el('emailMsg').textContent='Could not send: '+(e&&e.message||e);}
   btn.disabled=false;btn.textContent=o;
 };
