@@ -204,6 +204,9 @@ alter table candidates add column if not exists skills text[] default '{}';
 alter table candidates add column if not exists resume_summary text;
 alter table candidates add column if not exists linkedin_url text;
 alter table candidates add column if not exists years_experience integer;
+alter table candidates add column if not exists resume_name text;
+alter table candidates add column if not exists resume_type text;
+alter table candidates add column if not exists resume_data text;
 alter table candidates add column if not exists created_at timestamptz default now();
 alter table candidates add column if not exists updated_at timestamptz default now();
 alter table applications add column if not exists candidate_id text;
@@ -356,6 +359,8 @@ function mapCandidate(r: any): Candidate {
     location: r.location ?? undefined, title: r.title ?? undefined,
     skills: r.skills ?? [], resumeSummary: r.resume_summary ?? undefined,
     linkedinUrl: r.linkedin_url ?? undefined, yearsExperience: r.years_experience ?? undefined,
+    resumeName: r.resume_name ?? undefined, resumeType: r.resume_type ?? undefined,
+    resumeData: r.resume_data ?? undefined,
     createdAt: r.created_at,
   };
 }
@@ -430,9 +435,9 @@ class PostgresBackend implements DataBackend {
     add: async (c: Candidate): Promise<void> => {
       await ensureSchema();
       await getPool().query(
-        `insert into candidates (id, name, email, phone, location, title, skills, resume_summary, linkedin_url, years_experience)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-        [c.id, c.name, c.email, c.phone, c.location, c.title, c.skills, c.resumeSummary, c.linkedinUrl, c.yearsExperience],
+        `insert into candidates (id, name, email, phone, location, title, skills, resume_summary, linkedin_url, years_experience, resume_name, resume_type, resume_data)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+        [c.id, c.name, c.email, c.phone, c.location, c.title, c.skills, c.resumeSummary, c.linkedinUrl, c.yearsExperience, c.resumeName ?? null, c.resumeType ?? null, c.resumeData ?? null],
       );
     },
   };

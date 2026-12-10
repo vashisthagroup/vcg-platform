@@ -12,6 +12,17 @@ export function asString(v: unknown, max = 2000): string | null {
   return s.slice(0, max);
 }
 
+// A base64 data URL (e.g. an uploaded resume). Unlike asString we never
+// truncate — a sliced data URL is a corrupt file — so oversize input is
+// rejected (returns null). Default cap ~7MB base64 ≈ a 5MB file.
+export function asDataUrl(v: unknown, max = 7_000_000): string | null {
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  if (!s.startsWith('data:')) return null;
+  if (s.length > max) return null;
+  return s;
+}
+
 export function asStringArray(v: unknown, maxItems = 50): string[] {
   if (!Array.isArray(v)) return [];
   return v

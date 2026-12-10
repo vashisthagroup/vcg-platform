@@ -207,6 +207,17 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
           <p class="hint">Takes ~2 minutes · AI-led short interview follows</p>
+          <button class="btn btn-md btn-outline" style="margin-top:10px;width:100%" id="shareJob" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51 8.59 10.49"/></svg>
+            Share this job
+          </button>
+          <div id="shareMenu" style="display:none;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button type="button" id="shareCopy" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;cursor:pointer">Copy link</button>
+            <a id="shareWa" target="_blank" rel="noopener" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;text-align:center;text-decoration:none">WhatsApp</a>
+            <a id="shareLi" target="_blank" rel="noopener" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;text-align:center;text-decoration:none">LinkedIn</a>
+            <a id="shareEmail" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;text-align:center;text-decoration:none">Email</a>
+          </div>
+          <div id="shareMsg" style="font-size:.78rem;color:var(--green-tx);margin-top:6px;min-height:14px"></div>
           <div class="apply-rows" id="asideRows"></div>
         </div>
       </div>
@@ -283,7 +294,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
         <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
         <h2>Application received</h2>
         <p id="successMsg"></p>
-        <div class="note">Preview mode: saved to your browser only. In production, <code>/api/careers-apply</code> uploads your resume to <b>Google Drive</b>, appends a row to <b>Google Sheets</b>, and creates the applicant in <b>Vitae</b> for tracking.</div>
+        <div class="note">Your application and resume have been securely submitted and now appear in <b>Vitae</b> for our recruiters to review. You can log in to Emploi any time to track your status.</div>
         <button class="btn btn-md btn-navy" style="margin-top:20px" onclick="location.href='/emploi'">Back to all roles</button>
       </div>
     </div>
@@ -568,6 +579,30 @@ const overlay = el('overlay');
 function openModal(){ overlay.classList.add('open'); document.body.style.overflow='hidden'; }
 function closeModal(){ overlay.classList.remove('open'); document.body.style.overflow=''; }
 el('openApply').addEventListener('click', openModal);
+
+// ---------- Share this job ----------
+(function(){
+  const btn=el('shareJob'); if(!btn) return;
+  const menu=el('shareMenu'), msg=el('shareMsg');
+  const jobName=()=> (el('jobTitle')&&el('jobTitle').textContent||'this role').trim();
+  const shareUrl=()=> location.href;
+  const shareText=()=> `Check out this ${jobName()} role at VCG — apply here:`;
+  btn.addEventListener('click', async ()=>{
+    const url=shareUrl();
+    if(navigator.share){ try{ await navigator.share({title:jobName()+' · Emploi', text:shareText(), url}); return; }catch(_){} }
+    const open = menu.style.display==='flex';
+    if(open){ menu.style.display='none'; return; }
+    el('shareWa').href = 'https://wa.me/?text='+encodeURIComponent(shareText()+' '+url);
+    el('shareLi').href = 'https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(url);
+    el('shareEmail').href = 'mailto:?subject='+encodeURIComponent(jobName()+' — VCG / Emploi')+'&body='+encodeURIComponent(shareText()+'\n\n'+url);
+    menu.style.display='flex';
+  });
+  el('shareCopy').addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(shareUrl()); msg.textContent='✓ Link copied'; }
+    catch(_){ msg.style.userSelect='all'; msg.textContent=shareUrl(); }
+    setTimeout(()=>{ msg.textContent=''; }, 2800);
+  });
+})();
 el('closeApply').addEventListener('click', closeModal);
 el('cancelApply').addEventListener('click', closeModal);
 overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
@@ -615,6 +650,9 @@ function finishApply(data){
         summary: data.message || '',
         yearsExperience: yrs ? Number(yrs) : undefined,
         responses,
+        resumeName: data.resumeFileName,
+        resumeType: data.resumeType,
+        resumeData: data.resumeBase64 ? `data:${data.resumeType||'application/octet-stream'};base64,${data.resumeBase64}` : undefined,
       }),
     }).catch(()=>{});
   } catch(_){}
