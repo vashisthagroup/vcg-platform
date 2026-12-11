@@ -19,6 +19,30 @@ function fromAddress(): string {
   return process.env.RESEND_FROM || 'VCG <onboarding@resend.dev>';
 }
 
+const DEFAULT_FROM = 'VCG <onboarding@resend.dev>';
+
+async function sendVia(from: string, opts: { to: string; subject: string; html: string; text?: string }) {
+  const res = await fetch(RESEND_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [opts.to],
+      subject: opts.subject,
+      html: opts.html,
+      ...(opts.text ? { text: opts.text } : {}),
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    return { ok: false as const, status: res.status, error: `resend_${res.status}: ${body.slice(0, 200)}` };
+  }
+  return { ok: true as const, status: res.status };
+}
+
 export async function sendEmail(opts: {
   to: string;
   subject: string;
@@ -27,24 +51,15 @@ export async function sendEmail(opts: {
 }): Promise<{ ok: boolean; configured: boolean; error?: string }> {
   if (!isEmailConfigured()) return { ok: false, configured: false, error: 'email_not_configured' };
   try {
-    const res = await fetch(RESEND_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: fromAddress(),
-        to: [opts.to],
-        subject: opts.subject,
-        html: opts.html,
-        ...(opts.text ? { text: opts.text } : {}),
-      }),
-    });
-    if (!res.ok) {
-      const body = await res.text().catch(() => '');
-      return { ok: false, configured: true, error: `resend_${res.status}: ${body.slice(0, 200)}` };
+    const from = fromAddress();
+    let r = await sendVia(from, opts);
+    // If a custom sender is rejected (403 = domain not verified / test mode), fall
+    // back once to Resend's default sender so test-mode mail can still go out (it
+    // delivers to the Resend account's own address). Pure reliability — no bypass.
+    if (!r.ok && r.status === 403 && from !== DEFAULT_FROM) {
+      r = await sendVia(DEFAULT_FROM, opts);
     }
+    if (!r.ok) return { ok: false, configured: true, error: r.error };
     return { ok: true, configured: true };
   } catch (e) {
     return { ok: false, configured: true, error: String((e as Error)?.message || e).slice(0, 200) };
