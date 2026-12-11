@@ -280,9 +280,17 @@ async function doEnsureSchema(): Promise<void> {
     await cq(SCHEMA);
     // Upgrade any pre-existing tables that predate the current schema
     // (e.g. a `users` table created by another app without a `name` column).
-    await cq(MIGRATE);
+    // Best-effort: a column that already exists or a migration quirk must never
+    // crash the whole init (and therefore every login) — the base tables above
+    // are what auth needs.
+    try {
+      await cq(MIGRATE);
+    } catch (e) {
+      console.error('[db] MIGRATE step failed (continuing):', (e as Error)?.message);
+    }
 
-    // Seed demo data on first run (when tables are empty).
+    // Seed demo data on first run (when tables are empty). Best-effort.
+    try {
     const { rows } = await cq('select count(*)::int as n from users');
     if (rows[0].n === 0) {
       for (const u of seedUsers) {
@@ -320,17 +328,25 @@ async function doEnsureSchema(): Promise<void> {
         );
       }
     }
+    } catch (e) {
+      console.error('[db] seed step failed (continuing):', (e as Error)?.message);
+    }
 
     // Always ensure core admin accounts exist with the admin role — even on an
     // already-seeded database, and even if the person self-signed-up first
     // (then this just promotes them to admin and keeps their password).
-    for (const u of coreAdmins) {
-      await cq(
-        `insert into users (id, email, name, role, password)
-         values ($1,$2,$3,$4,$5)
-         on conflict (email) do update set role = 'admin'`,
-        [u.id, u.email, u.name, u.role, u.password || null],
-      );
+    // Best-effort so it can never block login.
+    try {
+      for (const u of coreAdmins) {
+        await cq(
+          `insert into users (id, email, name, role, password)
+           values ($1,$2,$3,$4,$5)
+           on conflict (email) do update set role = 'admin'`,
+          [u.id, u.email, u.name, u.role, u.password || null],
+        );
+      }
+    } catch (e) {
+      console.error('[db] core-admin upsert failed (continuing):', (e as Error)?.message);
     }
   } finally {
     client.release();
