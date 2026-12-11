@@ -366,6 +366,13 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
         <div class="field"><label>6-digit code <span style="color:var(--faint,#94a3b8);font-weight:400">(from your email)</span></label><input name="code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" /></div>
         <div class="field"><label>New password</label><input name="password" type="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password" /></div>
       </div>
+      <div id="vAdminWrap" style="margin:2px 0 4px">
+        <a href="#" id="vAdminToggle" style="font-size:.78rem;color:var(--faint,#94a3b8);text-decoration:none">Admin override (no email yet)</a>
+        <div id="vAdminBox" style="display:none;margin-top:8px">
+          <div class="field"><label>Admin reset secret</label><input name="adminSecret" type="password" placeholder="Set in Vercel as ADMIN_RESET_SECRET" autocomplete="off" /></div>
+          <div style="font-size:.74rem;color:var(--faint,#94a3b8)">Lets an owner get the code without email. Only works if the exact secret is set in the environment.</div>
+        </div>
+      </div>
       <div class="otp-err" id="vResetErr" style="display:none"></div>
       <div class="otp-err" id="vResetOk" style="display:none;color:#065f46;background:#ecfdf5;border-color:#a7f3d0"></div>
       <button class="btn btn-navy" type="submit" id="vResetBtn">Send reset code →</button>
@@ -1710,6 +1717,7 @@ function vResetReset(){
   if(typed) el('vResetForm').querySelector('[name=email]').value=typed;
   setTimeout(()=>{const em=el('vResetForm').querySelector('[name=email]');if(em)em.focus();},30);
 }
+if(el('vAdminToggle'))el('vAdminToggle').addEventListener('click',e=>{e.preventDefault();const b=el('vAdminBox');if(b){const show=b.style.display==='none';b.style.display=show?'block':'none';if(show){const i=b.querySelector('[name=adminSecret]');if(i)i.focus();}}});
 el('vResetForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;const btn=el('vResetBtn');
   const email=(f.email.value||'').trim();
@@ -1718,15 +1726,18 @@ el('vResetForm').addEventListener('submit',async e=>{
   const orig=btn.textContent;btn.disabled=true;btn.textContent='Please wait…';
   try{
     if(!vResetSent){
-      const r=await fetch('/api/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,app:'Vitae'})});
+      const adminSecret=(f.adminSecret&&f.adminSecret.value||'').trim();
+      const r=await fetch('/api/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,app:'Vitae',adminSecret})});
       const j=await r.json().catch(()=>({}));
       if(!r.ok){showErr('vResetErr',j.error||'Could not send a code. Try again.');btn.disabled=false;btn.textContent=orig;return;}
       vResetSent=true; el('vResetStep2').style.display='block'; btn.textContent='Reset password →';
       const ok=el('vResetOk');
-      if(j.emailConfigured===false){ ok.innerHTML='Email delivery isn’t set up yet. Please ask your VCG admin, or try again shortly.'; }
-      else if(j.delivered===false){ ok.innerHTML='Email sending isn’t fully set up yet (the sender domain needs verifying). Your VCG admin can finish this in the Resend dashboard — until then, ask them to reset your password directly.'; }
+      if(j.bootstrapCode){ ok.innerHTML='Admin override accepted — code filled in. Set your new password below.'; }
+      else if(j.emailConfigured===false){ ok.innerHTML='Email delivery isn’t set up yet. Please ask your VCG admin, or try again shortly.'; }
+      else if(j.delivered===false){ ok.innerHTML='Email sending isn’t fully set up yet (the sender domain needs verifying). Your VCG admin can finish this in the Resend dashboard — until then, use the Admin override above with the secret set in Vercel.'; }
       else { ok.innerHTML='If an account exists for <b>'+esc(email)+'</b>, a 6-digit code is on its way. Enter it below.'; }
-      if(j.debugCode){ f.code.value=j.debugCode; }
+      if(j.bootstrapCode){ f.code.value=j.bootstrapCode; }
+      else if(j.debugCode){ f.code.value=j.debugCode; }
       ok.style.display='block';
       setTimeout(()=>{if(f.code)f.code.focus();},30);
       btn.disabled=false;return;
