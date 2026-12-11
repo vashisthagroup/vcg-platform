@@ -66,6 +66,31 @@ export function getPool(): Pool {
       connectionString: postgresUrl(),
       ssl: process.env.DATABASE_SSL !== 'false' ? { rejectUnauthorized: false } : undefined,
       max: 5,
+      // Fail fast instead of hanging forever when the database is unreachable
+      // (e.g. paused/restarting). Without this, connect() blocks until the
+      // serverless function itself times out, which surfaces as an opaque 503.
+      connectionTimeoutMillis: 8000,
+      // Recycle idle connections so a client that died while the DB was away
+      // (paused, restarted) is dropped rather than handed out dead on the next
+      // request. This is what makes a warm serverless container recover on its
+      // own after the database comes back.
+      idleTimeoutMillis: 10000,
+      keepAlive: true,
+    });
+    // CRITICAL: node-postgres emits 'error' on idle clients when the backend or
+    // network drops (exactly what happens when Supabase pauses/restarts). With
+    // no listener, that error is thrown and can take down the whole process —
+    // and every subsequent request with it. Here we swallow it and tear the
+    // pool down so the very next call rebuilds a fresh one against the (now
+    // healthy) database. This is the self-heal that avoids a manual redeploy.
+    p.on('error', (err) => {
+      console.error('[db] idle pool client error, resetting pool:', (err as Error)?.message);
+      if (pool === p) {
+        pool = null;
+        schemaReady = null; // re-run schema/seed against the rebuilt pool
+      }
+      // Best-effort drain of the dead pool; ignore errors.
+      p.end().catch(() => {});
     });
     // Transparently schema-qualify every statement run through the pool.
     const orig = p.query.bind(p);
@@ -78,6 +103,18 @@ export function getPool(): Pool {
     pool = p;
   }
   return pool;
+}
+
+// Force the next getPool() to build a brand-new pool. Call this after a
+// connection failure so a warm serverless container recovers on the next
+// request instead of reusing a dead pool.
+export function resetPool(): void {
+  if (pool) {
+    const p = pool;
+    pool = null;
+    schemaReady = null;
+    p.end().catch(() => {});
+  }
 }
 
 // ── Schema (idempotent) ───────────────────────────────────────
