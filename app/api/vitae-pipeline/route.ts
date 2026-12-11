@@ -80,6 +80,8 @@ export async function GET() {
         applied: rel(a.createdAt),
         summary: c?.resumeSummary || a.screening?.reasoning || 'New application via Emploi.',
         candidateId: c?.id || '',
+        jobId: a.jobId || '',
+        screening: a.screening || null,
         resumeName: c?.resumeName || '',
         resumeType: c?.resumeType || '',
         hasResume: !!(c?.resumeData || c?.hasResume),

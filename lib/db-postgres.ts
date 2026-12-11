@@ -496,8 +496,16 @@ class PostgresBackend implements DataBackend {
       if (!cur) return;
       const m = { ...cur, ...patch };
       await getPool().query(
-        `update applications set status=$2, match_score=$3, job_id=$4, updated_at=now() where id=$1`,
-        [id, m.status, m.matchScore, m.jobId],
+        `update applications set status=$2, match_score=$3, job_id=$4, screening=$5, responses=$6, notes=$7, updated_at=now() where id=$1`,
+        [
+          id,
+          m.status,
+          m.matchScore,
+          m.jobId,
+          m.screening ? JSON.stringify(m.screening) : null,
+          m.responses ? JSON.stringify(m.responses) : null,
+          m.notes ?? null,
+        ],
       );
     },
     remove: async (id: string): Promise<void> => {
