@@ -60,7 +60,7 @@ function qualify(sql: string): string {
     .replace(new RegExp(`\\btable\\s+(if\\s+not\\s+exists\\s+)?(${names})\\b`, 'gi'), (_m, ine, t) => `table ${ine || ''}${DB_SCHEMA}.${t}`);
 }
 
-function getPool(): Pool {
+export function getPool(): Pool {
   if (!pool) {
     const p = new Pool({
       connectionString: postgresUrl(),
@@ -265,7 +265,10 @@ function ensureSchema(): Promise<void> {
   if (!schemaReady) {
     schemaReady = doEnsureSchema().catch((e) => {
       schemaReady = null; // allow a later retry if the first init failed
-      throw e;
+      // Do NOT rethrow: schema setup is DDL/writes. If the database is slow,
+      // read-only (over quota) or a step fails, reads like login must still be
+      // attempted against the existing tables rather than crashing every call.
+      console.error('[db] ensureSchema failed (continuing):', (e as Error)?.message);
     });
   }
   return schemaReady;

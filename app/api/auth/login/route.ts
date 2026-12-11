@@ -23,19 +23,24 @@ export async function POST(request: Request) {
   // empty body — the client then failed on res.json(). Retry once, then always
   // return JSON so the UI can show a readable, retryable message.
   let user;
-  try {
-    user = await data.users.byEmail(email);
-  } catch (e1) {
-    await new Promise((r) => setTimeout(r, 600));
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
       user = await data.users.byEmail(email);
-    } catch (e2) {
-      console.error('[login] lookup failed:', (e2 as Error)?.message || e1);
-      return Response.json(
-        { error: 'Sign-in is temporarily unavailable. Please try again in a moment.' },
-        { status: 503 },
-      );
+      lastErr = undefined;
+      break;
+    } catch (e) {
+      lastErr = e;
+      // Serverless Postgres can take a few seconds to wake from idle; back off.
+      await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
     }
+  }
+  if (lastErr) {
+    console.error('[login] lookup failed:', (lastErr as Error)?.message);
+    return Response.json(
+      { error: 'Sign-in is temporarily unavailable. Please try again in a moment.' },
+      { status: 503 },
+    );
   }
 
   if (!user) return Response.json({ error: 'No account found with that email.' }, { status: 401 });
