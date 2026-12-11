@@ -147,8 +147,8 @@ export function Providers({ children }: { children: ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const json = await res.json();
-      if (!res.ok) return { ok: false, error: json.error || "Login failed" };
+      const json = await res.json().catch(() => ({} as { error?: string; user?: unknown }));
+      if (!res.ok) return { ok: false, error: json.error || "Sign-in is temporarily unavailable. Please try again." };
       persistUser(json.user);
       return { ok: true, user: json.user };
     } catch (e) {
@@ -163,7 +163,7 @@ export function Providers({ children }: { children: ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password, role }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({} as { error?: string; user?: unknown }));
       if (!res.ok) return { ok: false, error: json.error || "Sign up failed" };
       persistUser(json.user);
       return { ok: true, user: json.user };
