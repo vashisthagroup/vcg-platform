@@ -326,6 +326,11 @@ select.stage-sel{font-family:inherit;font-weight:700;font-size:.85rem;border:1px
       <div class="field"><label>Password</label><input name="password" type="password" required placeholder="••••••••" autocomplete="current-password" /></div>
       <div class="otp-err" id="teamErr" style="display:none"></div>
       <button class="btn btn-navy" type="submit" id="teamBtn">Sign in →</button>
+      <div id="gSignin" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--faint,#94a3b8);font-size:.78rem"><span style="flex:1;height:1px;background:var(--border,#e2e8f0)"></span>or<span style="flex:1;height:1px;background:var(--border,#e2e8f0)"></span></div>
+        <div id="gBtnWrap" style="display:flex;justify-content:center"></div>
+        <div class="otp-err" id="gErr" style="display:none;margin-top:8px"></div>
+      </div>
       <div class="hintrow">Internal access for recruiters &amp; admins. One account works across <b>Vitae</b> &amp; <b>Emploi</b>.</div>
       <div class="switchrow"><a href="#" id="toSignup">New to VCG? Create your account →</a></div>
       <div class="switchrow"><a href="#" id="toAgency">Agency partner? Sign in here →</a></div>
@@ -763,7 +768,7 @@ function viewApplicants(){
     ? `Showing only applicants for <b>${esc(jf)}</b> — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'}. <a href="#" onclick="clearJobFilter();return false" style="color:var(--accent-strong,#e8812b);font-weight:600">View all applicants →</a>`
     : (state.workspace==='internal'?`Track every candidate stage by stage. ${base.length.toLocaleString()} in the database.`:`Agency view — ${base.length.toLocaleString()} candidate${base.length===1?'':'s'} submitted by <b>${state.workspace}</b>.`);
   return `
-  ${(state.sel&&state.sel.size)?`<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:60;display:flex;align-items:center;gap:14px;background:#0f1b33;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28)"><span style="font-weight:600">${state.sel.size} selected</span><button onclick="clearSel()" style="background:transparent;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600">Clear</button><button onclick="bulkEmail()" style="background:#0ea5a3;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Email selected</button><select onclick="event.stopPropagation()" id="moveJobSel" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 10px;max-width:220px;font-size:.85rem">${moveOpts}</select><button onclick="bulkMove()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700" title="Move to the selected job (removes from current)">Move</button><button onclick="bulkAddToJobs()" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700" title="Also add to the selected job (keeps existing applications)">Add to job</button><button onclick="bulkDelete()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Delete selected</button></div>`:''}
+  ${(state.sel&&state.sel.size)?`<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:60;display:flex;align-items:center;gap:14px;background:#0f1b33;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28)"><span style="font-weight:600">${state.sel.size} selected</span><button onclick="clearSel()" style="background:transparent;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600">Clear</button><button onclick="bulkEmail()" style="background:#0ea5a3;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700">Email selected</button><select onclick="event.stopPropagation()" id="moveJobSel" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 10px;max-width:220px;font-size:.85rem">${moveOpts}</select><button onclick="bulkMove()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700" title="Move to the selected job (removes from current)">Move</button><button onclick="bulkAddToJobs()" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700" title="Also add to the selected job (keeps existing applications)">Add to job</button></div>`:''}
   ${agencyBanner()}
   <div class="page-head"><div><h1>${heading}</h1><p>${sub}</p></div>
     <div style="display:flex;gap:8px">
@@ -1785,6 +1790,39 @@ el('teamForm').addEventListener('submit',async e=>{
   if(!['admin','recruiter','employee'].includes(u.role)){showErr('teamErr','This account isn’t authorized for internal Vitae. Contact your admin.');return;}
   enterVitae('internal',u.name||email);
 });
+
+// ===== Sign in with Google (Google Identity Services) =====
+// Only shows when the server has GOOGLE_CLIENT_ID configured. The server verifies
+// the token and only signs in existing VCG accounts — no auto-provisioning.
+(async function initGoogleSignin(){
+  let cfg=null;
+  try{ const r=await fetch('/api/auth/google'); cfg=await r.json().catch(()=>null); }catch(_){ cfg=null; }
+  if(!cfg||!cfg.enabled||!cfg.clientId)return; // leave hidden if not set up
+  const onCredential=async (resp)=>{
+    const cred=resp&&resp.credential;if(!cred)return;
+    hideErr('gErr');
+    try{
+      const r=await fetch('/api/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:cred})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.user){showErr('gErr',j.error||'Google sign-in failed.');return;}
+      const u=j.user;
+      if(u.role==='candidate'){showErr('gErr','This is a candidate account. Candidates sign in on Emploi.');return;}
+      if(u.role==='client'){enterVitae(u.name||u.email,u.name||u.email);return;}
+      if(!['admin','recruiter','employee'].includes(u.role)){showErr('gErr','This account isn’t authorized for Vitae.');return;}
+      enterVitae('internal',u.name||u.email);
+    }catch(_){showErr('gErr','Network error — please try again.');}
+  };
+  const render=()=>{
+    try{
+      window.google.accounts.id.initialize({client_id:cfg.clientId,callback:onCredential});
+      const wrap=el('gBtnWrap');if(wrap)window.google.accounts.id.renderButton(wrap,{theme:'outline',size:'large',width:300,text:'signin_with'});
+      const box=el('gSignin');if(box)box.style.display='block';
+    }catch(_){/* GSI not ready */}
+  };
+  if(window.google&&window.google.accounts&&window.google.accounts.id){render();return;}
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;
+  s.onload=render;document.head.appendChild(s);
+})();
 
 // Agency: email + password, authorized for client role only — isolated to its own candidates.
 el('agencyForm').addEventListener('submit',async e=>{
