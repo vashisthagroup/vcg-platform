@@ -7,6 +7,11 @@ import {
   sessionCookieHeader,
 } from '@/lib/auth';
 import { isEmail } from '@/lib/validate';
+import { resetPool } from '@/lib/db-postgres';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+export const maxDuration = 20;
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -31,6 +36,12 @@ export async function POST(request: Request) {
       break;
     } catch (e) {
       lastErr = e;
+      // The warm serverless container may be holding a dead connection pool
+      // (e.g. the database was paused and has since come back). Tear it down so
+      // the NEXT attempt rebuilds a fresh pool instead of reusing the dead one;
+      // without this, all retries hit the same broken pool and fail. No-op on
+      // the in-memory backend.
+      try { resetPool(); } catch { /* ignore */ }
       // Serverless Postgres can take a few seconds to wake from idle; back off.
       await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
     }
