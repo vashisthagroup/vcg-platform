@@ -42,5 +42,16 @@ export async function POST(request: Request) {
       ? { debugCode: code }
       : {};
 
-  return Response.json({ ok: true, emailConfigured: isEmailConfigured(), ...debug });
+  // Owner override (works in production): if ADMIN_RESET_SECRET is configured and
+  // the request presents the exact secret, return the code directly so the owner
+  // can recover a login even before email delivery is set up. The secret is known
+  // only to whoever can edit the Vercel environment, so this is not a public path.
+  const adminSecret = typeof body.adminSecret === 'string' ? body.adminSecret : '';
+  const ADMIN = process.env.ADMIN_RESET_SECRET || '';
+  const bootstrap =
+    ADMIN && adminSecret && adminSecret.length <= 200 && adminSecret === ADMIN && existed
+      ? { bootstrapCode: code }
+      : {};
+
+  return Response.json({ ok: true, emailConfigured: isEmailConfigured(), ...debug, ...bootstrap });
 }
