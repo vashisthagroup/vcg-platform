@@ -11,7 +11,6 @@ import { resetPool } from '@/lib/db-postgres';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const maxDuration = 20;
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);

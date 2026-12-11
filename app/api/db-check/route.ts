@@ -2,7 +2,6 @@ import { getPool, postgresUrl, resetPool } from '@/lib/db-postgres';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const maxDuration = 15;
 
 // Lightweight database probe for diagnosing connectivity without heavy queries.
 // Runs a single `select 1` with a short statement timeout and always returns
