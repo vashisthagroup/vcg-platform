@@ -20,6 +20,10 @@ export function postgresUrl(): string | undefined {
   // given, e.g. POSTGRES_* or STORAGE_*), then a last-resort scan for any
   // *_URL / *_POSTGRES_URL env var holding a postgres connection string.
   const named =
+    // PRIMARY_DATABASE_URL wins over everything so we can repoint the app at a
+    // new database without fighting a managed/locked DATABASE_URL (e.g. one set
+    // by the Vercel–Neon integration). Set it in Vercel to switch databases.
+    process.env.PRIMARY_DATABASE_URL ||
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||
     process.env.POSTGRES_PRISMA_URL ||
