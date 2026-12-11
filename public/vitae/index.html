@@ -906,6 +906,8 @@ function relScore(c,pq){
   const opt=pq.or; let m=0; for(const x of opt){if(has(x))m++;}
   if(!pq.and.length&&!opt.length)return 0;
   if(pq.and.length&&!opt.length)return 100;
+  // OR-only query that matched none of its terms → not a result (exclude).
+  if(!pq.and.length&&m===0)return -1;
   const base=pq.and.length?55:0; const span=pq.and.length?45:100;
   return Math.max(1,Math.min(100,Math.round(base+(opt.length?(m/opt.length)*span:0))));
 }
@@ -918,6 +920,30 @@ function textMatch(c,q){
   return words.every(w=>t.includes(w));
 }
 function runJdSearch(){const v=(el('jdInput')&&el('jdInput').value||'').trim();state.jdQuery=v;state.jdParsed=v?parseQuery(v):null;state.page=1;render();}
+// Fill the search box with a suggested boolean query and run it.
+function useBoolean(q){if(el('jdInput'))el('jdInput').value=q;runJdSearch();}
+// Suggested boolean queries mapped to VCG's live hiring roles. Returns [{label,q}].
+function suggestBooleans(){
+  const curated=[
+    ['AI / ML Engineer','(python OR pytorch OR tensorflow) AND (aws OR azure OR gcp) NOT intern'],
+    ['Data Engineer','("data engineer" OR etl OR pipeline) AND (spark OR airflow OR sql)'],
+    ['Travel / Holiday Sales','("travel sales" OR tour OR "holiday package" OR SOTC) AND (voice OR outbound OR b2c) NOT fresher'],
+    ['BPO / Customer Experience','(bpo OR "customer support" OR "voice process" OR outbound) AND (english OR hindi)'],
+    ['Field / MI Technician','(technician OR "field service" OR "MI") AND (electrical OR instrumentation OR maintenance)'],
+    ['Optometrist / Retail','(optometrist OR optical OR "store manager" OR "eye care") AND retail'],
+    ['Healthcare','("staff nurse" OR GNM OR "B.Sc nursing") OR (MBBS OR doctor OR physician)'],
+    ['HRBP','("hrbp" OR "hr business partner") AND ("performance management" OR stakeholder OR "employee relations")'],
+    ['Recruiter / TA','(recruiter OR "talent acquisition" OR sourcing) AND (boolean OR naukri OR linkedin) NOT fresher'],
+  ];
+  // Prepend up to 2 chips built from the current open roles so suggestions track live jobs.
+  const live=[];const seen=new Set();
+  (state.jobs||[]).slice(0,6).forEach(j=>{
+    const title=String(j.title||'').trim();if(!title||seen.has(title.toLowerCase()))return;seen.add(title.toLowerCase());
+    const words=title.replace(/[^\w\s]/g,' ').split(/\s+/).filter(w=>w.length>3).slice(0,2);
+    if(words.length>=2&&live.length<2)live.push(['↳ '+title,words.map(w=>w.toLowerCase()).join(' AND ')]);
+  });
+  return [...live,...curated];
+}
 function clearJdSearch(){state.jdQuery='';state.jdParsed=null;state.page=1;if(el('jdInput'))el('jdInput').value='';render();}
 // X-ray sourcing: build a Google site:linkedin.com search of PUBLIC profiles
 // from the same query. Legal (public web search); opens Google in a new tab.
@@ -960,6 +986,12 @@ function viewSearch(){
       <button class="btn btn-orange" onclick="runJdSearch()">🔎 Search résumés</button>
       <button class="btn btn-outline" onclick="xraySearch()" title="Build a Google X-ray search of public LinkedIn profiles from this query">🔗 X-ray on LinkedIn</button>
       ${pq?`<button class="btn btn-outline" onclick="clearJdSearch()">Clear</button><span style="color:var(--faint);font-size:.85rem">${total.toLocaleString()} relevant candidate${total===1?'':'s'} ${describeQuery(pq)}</span>`:'<span style="color:var(--faint);font-size:.85rem">Enter a query to rank candidates by relevancy.</span>'}
+    </div>
+    <div style="margin-top:12px">
+      <div style="font-size:.74rem;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px">Suggested boolean searches for our roles</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px">
+        ${suggestBooleans().map(([label,bq])=>`<button type="button" onclick="useBoolean(${JSON.stringify(bq).replace(/"/g,'&quot;')})" title="${esc(bq)}" style="padding:6px 11px;border:1px solid var(--border);border-radius:999px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.8rem;cursor:pointer">${esc(label)}</button>`).join('')}
+      </div>
     </div>
   </div>
   ${pq?`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px">
@@ -1348,23 +1380,44 @@ function bulkEmail(){
   const t=EMAIL_TEMPLATES[0];el('emailSubj').value=t?t.subj:'';el('emailBody').value=t?t.body:'';
   el('emailMsg').textContent='';el('emailOverlay').classList.add('open');document.body.style.overflow='hidden';
 }
+// 24h send-guard, stored per browser so we never email the same person twice in
+// a day — survives reloads and separate bulk runs.
+const EMAIL_GUARD_KEY='vcg_emailed_24h';const EMAIL_GUARD_MS=24*60*60*1000;
+function emailGuardLoad(){try{const m=JSON.parse(localStorage.getItem(EMAIL_GUARD_KEY)||'{}');const now=Date.now();const out={};for(const k in m){if(now-m[k]<EMAIL_GUARD_MS)out[k]=m[k];}return out;}catch(_){return {};}}
+function emailGuardSave(m){try{localStorage.setItem(EMAIL_GUARD_KEY,JSON.stringify(m));}catch(_){}}
 async function bulkEmailSend(){
   const ids=(emailCtx&&emailCtx.bulk)||[];if(!ids.length)return;
   const subjT=el('emailSubj').value,bodyT=el('emailBody').value;
   const btn=el('emailSendDirect');btn.disabled=true;const o=btn.textContent;btn.textContent='Sending…';
+  // Collapse the selection to one candidate per unique email address, then drop
+  // anyone already emailed in the last 24h.
+  const guard=emailGuardLoad();
+  const seen=new Set();let dupInSel=0,recent=0;
+  const queue=[];
+  for(const id of ids){
+    const c=appById(id);if(!c||!c.email){continue;}
+    const em=String(c.email).trim().toLowerCase();if(!em)continue;
+    if(seen.has(em)){dupInSel++;continue;}
+    seen.add(em);
+    if(guard[em]){recent++;continue;}
+    queue.push({c,em});
+  }
   let sent=0,fail=0,testmode=false;
-  for(let k=0;k<ids.length;k++){
-    const c=appById(ids[k]);if(!c||!c.email){fail++;continue;}
-    el('emailMsg').style.color='var(--body)';el('emailMsg').textContent='Sending '+(k+1)+' / '+ids.length+'…';
+  for(let k=0;k<queue.length;k++){
+    const {c,em}=queue[k];
+    el('emailMsg').style.color='var(--body)';el('emailMsg').textContent='Sending '+(k+1)+' / '+queue.length+'…';
     try{
       const r=await fetch('/api/email-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({applicationId:c.id,subject:fillTpl(subjT,c),message:fillTpl(bodyT,c)})});
       const j=await r.json().catch(()=>({}));
-      if(r.ok&&j.ok)sent++;else{fail++;const err=j.error||('HTTP '+r.status);if(/403|only send testing|verify (a )?domain|not_configured|RESEND|resend\.dev/i.test(err))testmode=true;}
+      if(r.ok&&j.ok){sent++;guard[em]=Date.now();}
+      else{fail++;const err=j.error||('HTTP '+r.status);if(/403|only send testing|verify (a )?domain|not_configured|RESEND|resend\.dev/i.test(err))testmode=true;}
     }catch(_){fail++;}
   }
+  emailGuardSave(guard);
   btn.disabled=false;btn.textContent=o;
-  if(testmode){el('emailMsg').style.color='#b5641a';el('emailMsg').textContent='ℹ Resend is still in test mode — emails only reach gaurav@vashisthagroup.net until you verify vashisthagroup.net at resend.com/domains and set RESEND_FROM in Vercel. ('+sent+' sent, '+fail+' blocked.)';}
-  else{el('emailMsg').style.color=sent?'var(--green-tx)':'var(--red-tx)';el('emailMsg').textContent='✓ Sent '+sent+' / '+ids.length+(fail?(' · '+fail+' failed'):'')+'.';}
+  const skipNote=(dupInSel||recent)?(' · skipped '+(dupInSel?dupInSel+' duplicate email'+(dupInSel===1?'':'s'):'')+((dupInSel&&recent)?', ':'')+(recent?recent+' emailed in last 24h':'')):'';
+  if(testmode){el('emailMsg').style.color='#b5641a';el('emailMsg').textContent='ℹ Resend is still in test mode — emails only reach gaurav@vashisthagroup.net until you verify vashisthagroup.net at resend.com/domains and set RESEND_FROM in Vercel. ('+sent+' sent, '+fail+' blocked'+skipNote+'.)';}
+  else{el('emailMsg').style.color=sent?'var(--green-tx)':(fail?'var(--red-tx)':'var(--body)');el('emailMsg').textContent='✓ Sent '+sent+(fail?(' · '+fail+' failed'):'')+skipNote+'.';}
 }
 function setStage(id,s){const c=appById(id);if(c){c.stage=s;c.timeline.unshift([`Moved to ${s}`,'just now','Stage updated by recruiter.']);persistStage(c);}render();}
 function advance(id){const c=appById(id);if(!c)return;const i=STAGES.indexOf(c.stage);if(i>=0&&i<STAGES.length-1){c.stage=STAGES[i+1];c.timeline.unshift([`Moved to ${c.stage}`,'just now','Advanced to next stage.']);persistStage(c);}render();}
@@ -1666,7 +1719,7 @@ el('vResetForm').addEventListener('submit',async e=>{
       vResetSent=true; el('vResetStep2').style.display='block'; btn.textContent='Reset password →';
       const ok=el('vResetOk');
       if(j.emailConfigured===false){ ok.innerHTML='Email delivery isn’t set up yet. Please ask your VCG admin, or try again shortly.'; }
-      else if(j.delivered===false){ ok.innerHTML='We couldn’t email the code just now. Please try again in a moment.'; }
+      else if(j.delivered===false){ ok.innerHTML='Email sending isn’t fully set up yet (the sender domain needs verifying). Your VCG admin can finish this in the Resend dashboard — until then, ask them to reset your password directly.'; }
       else { ok.innerHTML='If an account exists for <b>'+esc(email)+'</b>, a 6-digit code is on its way. Enter it below.'; }
       if(j.debugCode){ f.code.value=j.debugCode; }
       ok.style.display='block';

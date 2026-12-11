@@ -219,6 +219,8 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
             <button type="button" id="shareCopy" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;cursor:pointer">Copy link</button>
             <a id="shareWa" target="_blank" rel="noopener" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;text-align:center;text-decoration:none">WhatsApp</a>
             <a id="shareLi" target="_blank" rel="noopener" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;text-align:center;text-decoration:none">LinkedIn</a>
+            <a id="shareFb" target="_blank" rel="noopener" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;text-align:center;text-decoration:none">Facebook</a>
+            <button type="button" id="shareIg" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;cursor:pointer">Instagram</button>
             <a id="shareEmail" style="flex:1;min-width:92px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-soft);color:var(--ink);font-weight:600;font-size:.82rem;text-align:center;text-decoration:none">Email</a>
           </div>
           <div id="shareMsg" style="font-size:.78rem;color:var(--green-tx);margin-top:6px;min-height:14px"></div>
@@ -598,6 +600,7 @@ el('openApply').addEventListener('click', openModal);
     if(open){ menu.style.display='none'; return; }
     el('shareWa').href = 'https://wa.me/?text='+encodeURIComponent(shareText()+' '+url);
     el('shareLi').href = 'https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(url);
+    el('shareFb').href = 'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url);
     el('shareEmail').href = 'mailto:?subject='+encodeURIComponent(jobName()+' — VCG / Emploi')+'&body='+encodeURIComponent(shareText()+'\n\n'+url);
     menu.style.display='flex';
   });
@@ -605,6 +608,14 @@ el('openApply').addEventListener('click', openModal);
     try{ await navigator.clipboard.writeText(shareUrl()); msg.textContent='✓ Link copied'; }
     catch(_){ msg.style.userSelect='all'; msg.textContent=shareUrl(); }
     setTimeout(()=>{ msg.textContent=''; }, 2800);
+  });
+  // Instagram has no web share-to-feed URL, so copy the link and open Instagram
+  // for the user to paste into a story/DM/bio.
+  el('shareIg').addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(shareUrl()); msg.textContent='✓ Link copied — paste it in your Instagram story or bio'; }
+    catch(_){ msg.style.userSelect='all'; msg.textContent=shareUrl(); }
+    window.open('https://www.instagram.com/', '_blank', 'noopener');
+    setTimeout(()=>{ msg.textContent=''; }, 4200);
   });
 })();
 el('closeApply').addEventListener('click', closeModal);
