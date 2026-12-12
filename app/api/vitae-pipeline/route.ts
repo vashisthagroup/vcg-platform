@@ -1,5 +1,8 @@
 import { data } from '@/lib/db';
-import { ApplicationStatus } from '@/types';
+import { ApplicationStatus, Application, Candidate, Job } from '@/types';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 // Feeds the Vitae ATS board with REAL applications (candidate ↔ job ↔ status),
 // mapped to the shape Vitae's client renders. This is what makes an Emploi
@@ -33,10 +36,22 @@ function rel(iso?: string): string {
 }
 
 export async function GET() {
+  // Resilience: the Vitae ATS board must never go blank just because one query
+  // hiccups. Each list is guarded independently; a failure degrades that slice
+  // to empty and is reported in `_diag` instead of 500-ing the whole board.
+  const diag: Record<string, string> = {};
+  const safe = async <T>(label: string, fn: () => Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await fn();
+    } catch (e) {
+      diag[label] = (e as Error)?.message || String(e);
+      return fallback;
+    }
+  };
   const [apps, cands, jobs] = await Promise.all([
-    data.applications.list(),
-    data.candidates.list(),
-    data.jobs.list(),
+    safe('applications', () => data.applications.list(), [] as Application[]),
+    safe('candidates', () => data.candidates.list(), [] as Candidate[]),
+    safe('jobs', () => data.jobs.list(), [] as Job[]),
   ]);
   const candById = new Map(cands.map((c) => [c.id, c]));
   const jobById = new Map(jobs.map((j) => [j.id, j]));
@@ -111,5 +126,9 @@ export async function GET() {
     requirements: j.requirements || [],
   }));
 
-  return Response.json({ candidates, jobs: mappedJobs });
+  return Response.json({
+    candidates,
+    jobs: mappedJobs,
+    ...(Object.keys(diag).length ? { _diag: diag } : {}),
+  });
 }
