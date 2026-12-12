@@ -61,7 +61,10 @@ function qualify(sql: string): string {
     // from/into/update/join <table>
     .replace(new RegExp(`\\b(from|into|update|join)\\s+(${names})\\b`, 'gi'), (_m, kw, t) => `${kw} ${DB_SCHEMA}.${t}`)
     // create table [if not exists] <table> / alter table <table>
-    .replace(new RegExp(`\\btable\\s+(if\\s+not\\s+exists\\s+)?(${names})\\b`, 'gi'), (_m, ine, t) => `table ${ine || ''}${DB_SCHEMA}.${t}`);
+    .replace(new RegExp(`\\btable\\s+(if\\s+not\\s+exists\\s+)?(${names})\\b`, 'gi'), (_m, ine, t) => `table ${ine || ''}${DB_SCHEMA}.${t}`)
+    // create index ... on <table> ( ... )  — `on conflict (` never matches
+    // because "conflict" isn't a table name, and join `on t.col` has no paren.
+    .replace(new RegExp(`\\bon\\s+(${names})\\s*\\(`, 'gi'), (_m, t) => `on ${DB_SCHEMA}.${t} (`);
 }
 
 export function getPool(): Pool {
@@ -327,10 +330,20 @@ async function doEnsureSchema(): Promise<void> {
     // Best-effort: a column that already exists or a migration quirk must never
     // crash the whole init (and therefore every login) — the base tables above
     // are what auth needs.
-    try {
-      await cq(MIGRATE);
-    } catch (e) {
-      console.error('[db] MIGRATE step failed (continuing):', (e as Error)?.message);
+    // Run migrations one statement at a time. Sent as a single multi-statement
+    // string they execute in one implicit transaction, so a single failing
+    // statement (e.g. an index whose table couldn't be resolved) rolls back the
+    // column additions the read paths depend on — which is exactly how
+    // candidates.resume_* went missing. Per-statement, each ADD COLUMN applies
+    // independently and only the genuinely failing statement is skipped.
+    for (const raw of MIGRATE.split(';')) {
+      const stmt = raw.trim();
+      if (!stmt) continue;
+      try {
+        await cq(stmt);
+      } catch (e) {
+        console.error('[db] migrate stmt skipped (continuing):', stmt.slice(0, 48), '—', (e as Error)?.message);
+      }
     }
 
     // Seed demo data on first run (when tables are empty). Best-effort.
