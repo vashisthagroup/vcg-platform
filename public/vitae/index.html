@@ -773,36 +773,95 @@ function counts(){
 // ---------- Views ----------
 function viewDashboard(){
   const base=wsCands();
+  const total=base.length;
+  const idx=s=>STAGES.indexOf(s);
   const inInt=base.filter(c=>['TR1','TR2'].includes(c.stage)).length;
   const offers=base.filter(c=>c.stage==='Offer').length;
   const hired=base.filter(c=>c.stage==='Hired').length;
-  const pipe=STAGES.map(s=>({s,n:base.filter(c=>c.stage===s).length}));
-  const maxN=Math.max(1,...pipe.map(p=>p.n));
+  const rejected=base.filter(c=>c.stage==='Rejected').length;
+  const convRate=total?Math.round(hired/total*100):0;
+  const rated=base.filter(c=>(c.match||0)>0);
+  const avgMatch=rated.length?Math.round(rated.reduce((a,c)=>a+(c.match||0),0)/rated.length):0;
+
+  // Hiring funnel — candidates who reached each stage (rejected excluded from the funnel)
+  const funnel=STAGES.map((s,i)=>({s,i,n:base.filter(c=>c.stage!=='Rejected'&&idx(c.stage)>=i).length}));
+  const fmax=Math.max(1,funnel[0].n);
+
+  // Candidate sources (Direct vs agencies)
+  const srcMap={};base.forEach(c=>{const k=c.source||'Direct';srcMap[k]=(srcMap[k]||0)+1;});
+  const srcEntries=Object.entries(srcMap).sort((a,b)=>b[1]-a[1]);
+  const srcColors=['#0d9488','#4a56c7','#2f5bea','#d99a2b','#c0392b','#0f8a74','#7c3aed'];
+  let acc=0;const stops=srcEntries.map(([k,n],i)=>{const from=total?acc/total*100:0;acc+=n;const to=total?acc/total*100:0;return `${srcColors[i%srcColors.length]} ${from}% ${to}%`;}).join(',');
+
+  // Applicants by role (top 6)
+  const roleMap={};base.forEach(c=>{const k=c.role||'—';roleMap[k]=(roleMap[k]||0)+1;});
+  const roleEntries=Object.entries(roleMap).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const rmax=Math.max(1,...roleEntries.map(r=>r[1]));
+
+  const tile=(k,v,d,ic)=>`<div class="tile"><div class="k">${ic||''}${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  const ico={jobs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+    ppl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/></svg>',
+    iv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    offer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/></svg>',
+    trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'};
+
   return `
   ${agencyBanner()}
   <div class="page-head"><div><h1>Dashboard</h1><p>${isAgency()?`Your submissions — <b>${state.workspace}</b>.`:'Hiring overview across all open roles.'}</p></div>
-    ${isAgency()?'':`<button class="btn btn-orange" onclick="go('jobs')">+ Post a job</button>`}</div>
+    ${isAgency()?'':`<div style="display:flex;gap:10px"><button class="btn btn-outline" onclick="go('applicants')">View applicants</button><button class="btn btn-orange" onclick="go('jobs')">+ Post a job</button></div>`}</div>
   <div class="tiles">
-    <div class="tile"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/></svg>Open jobs</div><div class="v">${state.jobs.filter(j=>j.status==='active').length}</div><div class="d">${isAgency()?'you can submit to':state.jobs.length+' total'}</div></div>
-    <div class="tile"><div class="k">${isAgency()?'Your candidates':'Applicants'}</div><div class="v">${base.length}</div><div class="d">${isAgency()?'submitted by you':'across all roles'}</div></div>
-    <div class="tile"><div class="k">In interview</div><div class="v">${inInt}</div><div class="d">TR1 + TR2</div></div>
-    <div class="tile"><div class="k">Offers</div><div class="v">${offers}</div><div class="d">extended</div></div>
-    <div class="tile"><div class="k">Hired</div><div class="v">${hired}</div><div class="d">this cycle</div></div>
+    ${tile('Open jobs',state.jobs.filter(j=>j.status==='active').length,(isAgency()?'you can submit to':state.jobs.length+' total'),ico.jobs)}
+    ${tile((isAgency()?'Your candidates':'Applicants'),total,(isAgency()?'submitted by you':'in the pipeline'),ico.ppl)}
+    ${tile('In interview',inInt,'TR1 + TR2',ico.iv)}
+    ${tile('Offers',offers,'extended',ico.offer)}
+    ${tile('Hired',hired,`${convRate}% conversion`,ico.trophy)}
   </div>
   <div class="grid2">
     <div class="panel" style="padding:22px">
-      <div class="sub-h">Pipeline</div>
-      ${pipe.map(p=>`<div style="display:flex;align-items:center;gap:12px;margin:10px 0">
-        <span class="stage ${stageClass(p.s)}" style="width:92px;justify-content:center">${p.s}</span>
-        <div style="flex:1;height:10px;background:var(--bg-soft-2);border-radius:999px;overflow:hidden"><div style="height:100%;width:${p.n/maxN*100}%;background:var(--navy);border-radius:999px"></div></div>
-        <b style="width:24px;text-align:right">${p.n}</b></div>`).join('')}
+      <div class="sub-h">Hiring funnel</div>
+      ${funnel.map((f,i)=>{const pct=Math.round(f.n/fmax*100);const prev=i>0?funnel[i-1].n:f.n;const conv=prev?Math.round(f.n/prev*100):100;return `
+        <div style="margin:13px 0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="stage ${stageClass(f.s)}" style="padding:3px 10px">${f.s}</span>
+            <span style="font-weight:800;font-size:.95rem">${f.n}${i>0?` <span style="font-size:.74rem;font-weight:700;color:var(--faint)">↓ ${conv}%</span>`:''}</span>
+          </div>
+          <div style="height:9px;background:var(--bg-soft-2);border-radius:999px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--accent),var(--accent-strong));border-radius:999px;transition:width .5s var(--ease)"></div></div>
+        </div>`;}).join('')}
+      ${rejected?`<div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;font-size:.85rem"><span class="stage st-rejected">Rejected / not proceeding</span><b>${rejected}</b></div>`:''}
     </div>
     <div class="panel" style="padding:22px">
+      <div class="sub-h">Candidate sources</div>
+      <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
+        <div style="position:relative;width:132px;height:132px;flex:none">
+          <div style="width:100%;height:100%;border-radius:50%;background:conic-gradient(${stops||'var(--bg-soft-2) 0 100%'})"></div>
+          <div style="position:absolute;inset:17px;border-radius:50%;background:var(--panel);display:grid;place-items:center">
+            <div style="text-align:center"><div style="font-size:1.55rem;font-weight:800;letter-spacing:-.02em">${total}</div><div style="font-size:.66rem;color:var(--faint);font-weight:800;letter-spacing:.08em">TOTAL</div></div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:150px;display:grid;gap:9px">
+          ${srcEntries.map(([k,n],i)=>`<div style="display:flex;align-items:center;gap:9px;font-size:.86rem"><span style="width:11px;height:11px;border-radius:4px;background:${srcColors[i%srcColors.length]};flex:none"></span><span style="flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(k)}</span><b>${n}</b><span style="color:var(--faint);font-size:.78rem;width:34px;text-align:right">${total?Math.round(n/total*100):0}%</span></div>`).join('')||'<div style="color:var(--faint)">No candidates yet.</div>'}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--border)">
+        <div><div style="font-size:.7rem;color:var(--faint);font-weight:800;letter-spacing:.05em;text-transform:uppercase">Conversion</div><div style="font-size:1.35rem;font-weight:800;margin-top:3px">${convRate}%<span style="font-size:.72rem;color:var(--faint);font-weight:600"> applied→hired</span></div></div>
+        <div><div style="font-size:.7rem;color:var(--faint);font-weight:800;letter-spacing:.05em;text-transform:uppercase">Avg match</div><div style="font-size:1.35rem;font-weight:800;margin-top:3px">${avgMatch}%</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="panel" style="padding:22px">
       <div class="sub-h">Recent applicants</div>
-      ${state.cands.slice(0,5).map(c=>{const col=avaColor(c.name);return `<div onclick="openCand('${c.id}')" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border);cursor:pointer">
-        <span class="ava" style="height:34px;width:34px;background:${col[0]};color:${col[1]}">${initials(c.name)}</span>
-        <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.9rem">${c.name}</div><div style="font-size:.8rem;color:var(--faint)">${c.role}</div></div>
-        <span class="stage ${stageClass(c.stage)}">${c.stage}</span></div>`}).join('')}
+      ${base.slice(0,6).map(c=>{const col=avaColor(c.name||'?');return `<div onclick="openCand('${c.id}')" style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--border);cursor:pointer">
+        <span class="ava" style="height:36px;width:36px;background:${col[0]};color:${col[1]}">${initials(c.name||'?')}</span>
+        <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name||'—')}</div><div style="font-size:.8rem;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.role||'—')}</div></div>
+        <span class="stage ${stageClass(c.stage)}">${c.stage}</span></div>`}).join('')||'<div style="color:var(--faint);padding:14px 0">No applicants yet — they appear here the moment someone applies on Emploi.</div>'}
+    </div>
+    <div class="panel" style="padding:22px">
+      <div class="sub-h">Applicants by role</div>
+      ${roleEntries.map(([r,n])=>`<div style="margin:13px 0">
+        <div style="display:flex;justify-content:space-between;gap:10px;font-size:.86rem;margin-bottom:6px"><span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r)}</span><b>${n}</b></div>
+        <div style="height:8px;background:var(--bg-soft-2);border-radius:999px;overflow:hidden"><div style="height:100%;width:${n/rmax*100}%;background:linear-gradient(90deg,var(--accent),var(--accent-strong));border-radius:999px"></div></div>
+      </div>`).join('')||'<div style="color:var(--faint);padding:14px 0">No roles yet.</div>'}
     </div>
   </div>`;
 }
