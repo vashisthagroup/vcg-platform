@@ -210,7 +210,8 @@ footer{background:#fff;border-top:1px solid var(--border);padding:26px 0}
             Apply now
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
-          <p class="hint">Takes ~2 minutes · AI-led short interview follows</p>
+          <div id="altApply"></div>
+          <p class="hint" id="applyHint">Takes ~2 minutes · AI-led short interview follows</p>
           <button class="btn btn-md btn-outline" style="margin-top:10px;width:100%" id="shareJob" type="button">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51 8.59 10.49"/></svg>
             Share this job
@@ -345,6 +346,11 @@ const IC = {
   clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12l2 2 4-4"/></svg>',
   heartshake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 14.4C21 12.8 22 11.5 22 9.5a5.5 5.5 0 0 0-9.6-3.7.6.6 0 0 1-.8 0A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.5 5.4a2 2 0 0 0 2.9.1"/><path d="m13 12-2 2 2.8 2.8a2.1 2.1 0 0 0 3-3"/></svg>',
 };
+// Remote AI-training expert roles apply on partner platforms
+const EXPERT_LINKS = [
+  {label:'Apply on Mercor', url:'https://lnkd.in/dM7euvj3'},
+  {label:'Apply on micro1', url:'https://lnkd.in/dPZ2gCTM'},
+];
 // Standard AI-training task set for specialist (non-engineering) domains
 const specialistDo = [
   '<b>Review domain data</b> — assess real-world materials in your field for accuracy and context.',
@@ -363,17 +369,16 @@ const specialistPerks = [
 ];
 
 const JOBS = {
-  'AI Engineer':{icon:'brain',drive:'Sat, 19 Dec 2026',openings:'20–40 / month',location:'Remote · Global',
-    chips:[['pin','Remote · Global'],['cal','Full / Part-time',1],['clock','Contract, flexible'],['users','I → Architect']],
-    skills:['AI/ML','LLMs','GenAI','Agentic AI','RAG systems','Multi-agent orchestration','Tool-calling','Prompt design','Evals & reliability','Python','Production deployment'],
-    summary:"Build production-grade agentic AI that runs complex enterprise workflows for Fortune 500 clients across retail, CPG, manufacturing, automotive and life sciences. You'll own a complete slice of a client engagement — designing agent workflows, building eval harnesses, deploying to production, and standing behind the results.",
+  'AI Engineer':{icon:'brain',drive:'Rolling',openings:'20–40 / month',location:'Remote · Global',
+    screeningUrl:'https://lnkd.in/daVBhwFr',
+    chips:[['pin','Remote · Global'],['cal','2–6 yrs experience',1],['clock','BE / B.Tech or M.Tech preferred'],['users','Client role']],
+    skills:['Agentic AI','Production AI agents','LangGraph','CrewAI','AutoGen','LLMs','Deployment','Client communication'],
+    summary:"VCG is hiring AI Engineers with hands-on Agentic AI experience for one of our clients. 2 to 6 years of experience; BE / B.Tech or M.Tech preferred.",
     doLabel:"What you'll do",do:[
-      '<b>Design agentic workflows</b> — own agent topology, tool design, orchestration and control flow.',
-      '<b>Build production systems</b> — ship reliable, well-tested agentic code that runs in Fortune 500 environments.',
-      '<b>Own evals</b> — build eval harnesses and verification rubrics that hold your workstream to a high reliability bar.',
-      '<b>Run client sessions</b> — lead technical discussions with client engineers and product owners.'],
-    look:['Hands-on experience with AI/ML, LLMs, GenAI, Agentic AI and RAG systems.','Real agents running in production, with evals and reliability built in.','Production experience — not POCs.','Strong Python and solid engineering practice: testing, review, deployment, monitoring.'],
-    perks:['Competitive Fixed + Variable compensation, plus ESOPs.','Fully remote, flexible hours — part-time or full-time.','Levels from AI Engineer I to AI Architect.']},
+      '<b>Build and deploy AI agents</b> — ship production-grade agents for a VCG client.',
+      '<b>Work with agent frameworks</b> — hands-on with LangGraph, CrewAI or AutoGen.',
+      '<b>Talk to the client</b> — take part in client-facing technical discussions.'],
+    look:['Experience building and deploying production-grade AI agents.','Hands-on work with agent frameworks such as LangGraph, CrewAI or AutoGen.','Good communication skills for client-facing discussions.','2 to 6 years of experience. BE / B.Tech or M.Tech preferred.']},
 
   'Senior Recruiter (IC)':{icon:'users',drive:'Rolling',openings:'Ongoing',location:'Bengaluru · WFO',
     chips:[['pin','Bengaluru · Work from office'],['cal','Full-time',1],['clock','In-house IC'],['users','Product & Strategy']],
@@ -398,42 +403,42 @@ const JOBS = {
     look:['5–8 years in HR with strong HRBP ownership.','MBA/PGDM in HR preferred.','Experience partnering with senior leaders in a fast-paced environment.'],
     perks:['Competitive compensation + ESOPs.','A seat at the leadership table.','Shape culture at a scaling company.']},
 
-  'Intelligence & Military':{icon:'shield',drive:'Rolling',openings:'2 specialist roles',location:'UK · EU · South Korea',
+  'Intelligence & Military':{external:EXPERT_LINKS,icon:'shield',drive:'Rolling',openings:'2 specialist roles',location:'UK · EU · South Korea',
     chips:[['pin','UK · EU · South Korea'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
     skills:['Intelligence & Surveillance','Military Operations','OSINT','Threat assessment','Reconnaissance','Field expertise'],
     summary:'Bring your real-world intelligence and military expertise to help train next-generation AI systems. Fully remote, flexible specialist contracts where your field judgment is irreplaceable.',
     openRoles:['Intelligence & Surveillance Expert','Military Operations Expert'],
     doLabel:"What you'll do",do:specialistDo,look:specialistLook('intelligence, surveillance or military operations'),perks:specialistPerks},
 
-  'Medical & Healthcare':{icon:'heart',drive:'Rolling',openings:'3 specialist roles',location:'Global · Coder: US',
+  'Medical & Healthcare':{external:EXPERT_LINKS,icon:'heart',drive:'Rolling',openings:'3 specialist roles',location:'Global · Coder: US',
     chips:[['pin','Global · Inpatient Coder: US'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
     skills:['Oncology','OB/GYN','Inpatient coding','Clinical judgment','Medical records','Guidelines'],
     summary:'Lend your clinical expertise to train and evaluate medical AI. Remote, flexible specialist contracts for experienced, licensed healthcare professionals.',
     openRoles:['Oncologist','OB/GYN Physician','Inpatient Coder (US)'],
     doLabel:"What you'll do",do:specialistDo,look:['Board-certified / licensed in your specialty.','Active clinical or coding experience.','Comfortable working remotely on flexible hours.'],perks:specialistPerks},
 
-  'Government & Public Sector':{icon:'gov',drive:'Rolling',openings:'6 specialist roles',location:'United States',
+  'Government & Public Sector':{external:EXPERT_LINKS,icon:'gov',drive:'Rolling',openings:'6 specialist roles',location:'United States',
     chips:[['pin','United States'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
     skills:['Federal & State govt','Procurement','Budget analysis','Program analysis','Auditing','EEO'],
     summary:'Apply your public-sector expertise to train AI on how US federal and state government really works — procurement, budgeting, program analysis, auditing and more.',
     openRoles:['Government Expert (Federal & State)','Federal Procurement Specialist','Program Analyst','Federal Budget Analyst','Federal Government Auditor','State HR & EEO Specialist'],
     doLabel:"What you'll do",do:specialistDo,look:specialistLook('US federal or state government, procurement, budgeting or auditing'),perks:specialistPerks},
 
-  'Legal':{icon:'scale',drive:'Rolling',openings:'3 specialist roles',location:'US · CA · UK · FR · DE · CH',
+  'Legal':{external:EXPERT_LINKS,icon:'scale',drive:'Rolling',openings:'3 specialist roles',location:'US · CA · UK · FR · DE · CH',
     chips:[['pin','US · Canada · UK · France · Germany · Switzerland'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
     skills:['Law','General counsel','Transactional','Contracts','Compliance','Legal drafting'],
     summary:'Put your legal expertise to work training AI on real-world legal reasoning — across jurisdictions, from transactional work to general counsel judgment.',
     openRoles:['Lawyer','General Counsel','Transactional Attorney'],
     doLabel:"What you'll do",do:specialistDo,look:specialistLook('legal practice (licensed attorney / counsel)'),perks:specialistPerks},
 
-  'Engineering, Field & Trades':{icon:'wrench',drive:'Rolling',openings:'4 specialist roles',location:'Global',
+  'Engineering, Field & Trades':{external:EXPERT_LINKS,icon:'wrench',drive:'Rolling',openings:'4 specialist roles',location:'Global',
     chips:[['pin','Global'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
     skills:['CAM (Autodesk Fusion)','5-Axis & Mill-Turn','Field service','Machining','Construction ops','Industrial quoting'],
     summary:'Bring hands-on engineering, field and trades expertise to train AI on how real-world manufacturing, machining and field operations actually get done.',
     openRoles:['5-Axis & Mill-Turn CAM Expert (Autodesk Fusion)','Senior Field Service Technician','Senior Machinist / Construction & Field Ops Lead','Industrial Parts & Quoting Specialist'],
     doLabel:"What you'll do",do:specialistDo,look:specialistLook('CAM / machining, field service or industrial operations'),perks:specialistPerks},
 
-  'Claims & Inspection':{icon:'clip',drive:'Rolling',openings:'10 specialist roles',location:'Global',
+  'Claims & Inspection':{external:EXPERT_LINKS,icon:'clip',drive:'Rolling',openings:'10 specialist roles',location:'Global',
     chips:[['pin','Global'],['cal','Contract, flexible',1],['clock','Fully remote'],['users','Specialist']],
     skills:['Insurance claims','Property inspection','Vehicle damage','Cargo claims','Restoration','Fleet safety'],
     summary:'Use your claims, inspection and insurance expertise to train AI on real-world damage assessment, claims examination and field inspection.',
@@ -537,7 +542,7 @@ if (!JOBS[roleKey]) {
   if (cat) {
     const pay = cat.payLo!=null ? ('$'+cat.payLo+'–$'+cat.payHi+'/hour') : 'Competitive';
     const wm = /hybrid/i.test(cat.location||'') ? 'Hybrid' : (/remote|anywhere|global/i.test(cat.location||'') ? 'Remote' : 'On-site');
-    JOBS[roleKey] = {icon:'brain', drive:'Rolling', openings:String(cat.openings), location:cat.location||'Remote · Global',
+    JOBS[roleKey] = {external:(cat.applyLinks&&cat.applyLinks.length)?cat.applyLinks:null, icon:'brain', drive:'Rolling', openings:cat.openings!=null?String(cat.openings):'Rolling', location:cat.location||'Remote · Global',
       chips:[['pin',cat.location||'Remote · Global'],['cal',cat.payLo!=null?'Contract, flexible':'Full-time',1],['clock',wm],['users',cat.category]],
       skills:(cat.skills&&cat.skills.length)?cat.skills:[cat.category],
       summary:`Join Emploi's ${cat.category} team as ${roleKey}. ${cat.payLo!=null?('Flexible, remote-friendly engagement paying '+pay+'.'):'A full-time role on our team.'} Bring your real-world expertise to help build and evaluate next-generation AI.`,
@@ -573,6 +578,14 @@ function render(){
     ['pin','Location', j.location],
   ].map(r=>`<div class="arow">${IC[r[0]]}<span>${r[1]}&nbsp;<b>${r[2]}</b></span></div>`).join('');
   el('formTitle').textContent = 'Apply — ' + roleKey;
+  const ARW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>';
+  if (j.external) {
+    el('openApply').style.display = 'none';
+    el('altApply').innerHTML = j.external.map((l,i)=>`<a href="${l.url}" target="_blank" rel="noopener" class="btn btn-lg ${i?'btn-outline':'btn-orange'}" style="margin-top:${i?10:18}px">${l.label} ${ARW}</a>`).join('');
+    el('applyHint').textContent = 'Create your profile, complete the quick onboarding and get matched to projects that fit your background.';
+  } else if (j.screeningUrl) {
+    el('altApply').innerHTML = `<a href="${j.screeningUrl}" target="_blank" rel="noopener" class="btn btn-lg btn-outline" style="margin-top:10px">Fill out the 5-minute screening form ${ARW}</a>`;
+  }
   // role select
   const sel = el('roleSelect');
   const roles = ROLE_ORDER.includes(roleKey) ? ROLE_ORDER : [roleKey, ...ROLE_ORDER];

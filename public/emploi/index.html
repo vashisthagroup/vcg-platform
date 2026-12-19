@@ -176,6 +176,17 @@ header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);
 .role-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;
   padding-top:18px;border-top:1px solid var(--border)}
 .role-bottom .cnt{font-size:.82rem;font-weight:700;color:var(--navy)}
+.role-bottom{flex-wrap:wrap}
+.role-apply{display:flex;gap:8px;flex-wrap:wrap}
+.role-apply .btn{padding:10px 13px;font-size:.88rem}
+
+/* ============ Expert network strip (Mercor / micro1) ============ */
+.xp-strip{display:grid;grid-template-columns:1fr 1fr auto;gap:28px;align-items:start;margin-top:26px;
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:24px 26px;box-shadow:var(--shadow-sm)}
+.xp-col h4{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--navy);margin-bottom:10px}
+.xp-col ul,.xp-col ol{display:grid;gap:8px;padding-left:20px;font-size:.92rem;color:var(--body)}
+.xp-cta{display:flex;flex-direction:column;gap:10px;align-self:center}
+@media (max-width:900px){.xp-strip{grid-template-columns:1fr}.xp-cta{flex-direction:row;flex-wrap:wrap}}
 
 /* ============ Also hiring ============ */
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
@@ -246,6 +257,9 @@ header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);
 .bcard .bc-skills span{font-size:.74rem;font-weight:600;padding:5px 9px;border-radius:7px;background:var(--bg-soft);border:1px solid var(--border);color:var(--body)}
 .bcard .bc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
 .bcard .bc-pay{font-size:.82rem;font-weight:700;color:var(--ink)}
+.bcard .bc-links{display:flex;gap:12px}
+.bcard .bc-links a{color:var(--orange-2);font-weight:700;font-size:.85rem}
+.bcard .bc-links a:hover{text-decoration:underline}
 .board-more{text-align:center;margin-top:24px}
 .board-empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--faint)}
 @media (max-width:900px){.board-grid{grid-template-columns:repeat(2,1fr)}}
@@ -481,34 +495,36 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
     <p class="sec-sub">Join the teams building AI, finding exceptional talent and supporting our people.</p>
 
     <div class="openings">
-      <!-- Lead: AI Engineer -->
+      <!-- Lead: AI Engineer (Agentic AI) -->
       <article class="opening lead reveal">
         <div class="op-top">
           <div class="role-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M9 13a4.5 4.5 0 0 0 3-4"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M12 13h4"/><path d="M12 18h6a2 2 0 0 1 2 2v1"/><path d="M12 8h8"/><path d="M16 8V5a2 2 0 0 1 2-2"/><circle cx="16" cy="13" r=".5"/><circle cx="18" cy="3" r=".5"/><circle cx="20" cy="21" r=".5"/><circle cx="20" cy="8" r=".5"/></svg>
           </div>
-          <span class="badge-soft">Hiring 20–40 engineers every month</span>
+          <span class="badge-soft">Agentic AI · Client role</span>
         </div>
         <h3>AI Engineer</h3>
-        <p class="op-summary">Build production-grade agentic AI that runs complex enterprise workflows for Fortune 500 clients across retail, CPG, manufacturing, automotive and life sciences.</p>
+        <p class="op-summary">VCG is hiring AI Engineers with hands-on Agentic AI experience for one of our clients.</p>
         <dl class="op-facts">
-          <div><dt>Levels</dt><dd>AI Engineer I to AI Architect</dd></div>
+          <div><dt>Experience</dt><dd>2 to 6 years</dd></div>
+          <div><dt>Education</dt><dd>BE / B.Tech or M.Tech preferred</dd></div>
           <div><dt>Location</dt><dd>Remote · Travel required</dd></div>
-          <div><dt>Pay</dt><dd>Competitive Fixed + Variable + ESOPs</dd></div>
-          <div><dt>Hiring drive</dt><dd>Sat, 19 Dec 2026 · All rounds in one day</dd></div>
+          <div><dt>Frameworks</dt><dd>LangGraph · CrewAI · AutoGen</dd></div>
         </dl>
         <div class="op-details">
           <div>
             <h4>What we're looking for</h4>
             <ul>
-              <li>Hands-on experience with AI/ML, LLMs, GenAI, Agentic AI and RAG systems.</li>
-              <li>Real agents running in production, with evals and reliability built in.</li>
-              <li>Production experience — not POCs.</li>
+              <li>Experience building and deploying production-grade AI agents.</li>
+              <li>Hands-on work with agent frameworks such as LangGraph, CrewAI or AutoGen.</li>
+              <li>Good communication skills for client-facing discussions.</li>
             </ul>
           </div>
         </div>
         <div class="op-actions">
           <a href="/emploi/apply.html?role=AI%20Engineer" class="btn btn-md btn-navy">Apply now
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          <a href="https://lnkd.in/daVBhwFr" target="_blank" rel="noopener" class="btn btn-md btn-outline">Fill out the 5-minute screening form
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
         </div>
       </article>
@@ -592,9 +608,32 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
         <h2>Priority roles</h2>
         <span class="badge-green"><span class="gd"></span>Hiring now</span>
       </div>
-      <span class="sec-count">6 categories · Remote opportunities</span>
+      <span class="sec-count">7 categories · Remote &amp; part-time</span>
     </div>
-    <p class="sec-sub">Bring your real-world expertise to the future of AI.</p>
+    <p class="sec-sub">At VCG, we help professionals in our network find meaningful work. If you have strong domain expertise, there's an opportunity to help leading AI teams train and evaluate AI models, on your own schedule.</p>
+
+    <div class="xp-strip reveal">
+      <div class="xp-col">
+        <h4>Why it's worth a look</h4>
+        <ul>
+          <li>You choose when and how much you work</li>
+          <li>The work uses your real expertise, not generic tasks</li>
+          <li>It fits alongside your main job or between roles</li>
+        </ul>
+      </div>
+      <div class="xp-col">
+        <h4>How to get started</h4>
+        <ol>
+          <li>Click a link below</li>
+          <li>Create your profile and complete the quick onboarding</li>
+          <li>Get matched to projects that fit your background</li>
+        </ol>
+      </div>
+      <div class="xp-cta">
+        <a href="https://lnkd.in/dM7euvj3" target="_blank" rel="noopener" class="btn btn-md btn-navy">Apply on Mercor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+        <a href="https://lnkd.in/dPZ2gCTM" target="_blank" rel="noopener" class="btn btn-md btn-orange">Apply on micro1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+      </div>
+    </div>
 
     <div class="filters" id="filters" role="group" aria-label="Filter priority roles">
       <button class="filter active" data-cat="all">All</button>
@@ -604,6 +643,7 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
       <button class="filter" data-cat="legal">Legal</button>
       <button class="filter" data-cat="engineering">Engineering &amp; Trades</button>
       <button class="filter" data-cat="claims">Claims &amp; Inspection</button>
+      <button class="filter" data-cat="other">Other specialist fields</button>
     </div>
 
     <div class="roles" id="roles">
@@ -619,7 +659,7 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
           <span class="role-pill">Military Operations Expert</span>
         </div>
         <div class="role-bottom"><span class="cnt">2 specialist roles</span>
-          <a href="/emploi/apply.html?role=Intelligence%20%26%20Military" class="btn btn-md btn-soft">Apply <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          <div class="role-apply"><a href="https://lnkd.in/dM7euvj3" target="_blank" rel="noopener" class="btn btn-md btn-soft">Mercor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a><a href="https://lnkd.in/dPZ2gCTM" target="_blank" rel="noopener" class="btn btn-md btn-soft">micro1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
         </div>
       </article>
 
@@ -631,7 +671,7 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
           <span class="role-pill">Oncologist</span><span class="role-pill">OB/GYN Physician</span><span class="role-pill">Inpatient Coder (US)</span>
         </div>
         <div class="role-bottom"><span class="cnt">3 specialist roles</span>
-          <a href="/emploi/apply.html?role=Medical%20%26%20Healthcare" class="btn btn-md btn-soft">Apply <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          <div class="role-apply"><a href="https://lnkd.in/dM7euvj3" target="_blank" rel="noopener" class="btn btn-md btn-soft">Mercor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a><a href="https://lnkd.in/dPZ2gCTM" target="_blank" rel="noopener" class="btn btn-md btn-soft">micro1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
         </div>
       </article>
 
@@ -643,7 +683,7 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
           <span class="role-pill">Government Expert (Federal &amp; State)</span><span class="role-pill">Federal Procurement Specialist</span><span class="role-pill">Program Analyst</span><span class="role-pill">Federal Budget Analyst</span><span class="role-pill">Federal Government Auditor</span><span class="role-pill">State HR &amp; EEO Specialist</span>
         </div>
         <div class="role-bottom"><span class="cnt">6 specialist roles</span>
-          <a href="/emploi/apply.html?role=Government%20%26%20Public%20Sector" class="btn btn-md btn-soft">Apply <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          <div class="role-apply"><a href="https://lnkd.in/dM7euvj3" target="_blank" rel="noopener" class="btn btn-md btn-soft">Mercor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a><a href="https://lnkd.in/dPZ2gCTM" target="_blank" rel="noopener" class="btn btn-md btn-soft">micro1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
         </div>
       </article>
 
@@ -655,7 +695,7 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
           <span class="role-pill">Lawyer</span><span class="role-pill">General Counsel</span><span class="role-pill">Transactional Attorney</span>
         </div>
         <div class="role-bottom"><span class="cnt">3 specialist roles</span>
-          <a href="/emploi/apply.html?role=Legal" class="btn btn-md btn-soft">Apply <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          <div class="role-apply"><a href="https://lnkd.in/dM7euvj3" target="_blank" rel="noopener" class="btn btn-md btn-soft">Mercor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a><a href="https://lnkd.in/dPZ2gCTM" target="_blank" rel="noopener" class="btn btn-md btn-soft">micro1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
         </div>
       </article>
 
@@ -667,7 +707,7 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
           <span class="role-pill">5-Axis &amp; Mill-Turn CAM Expert (Fusion)</span><span class="role-pill">Senior Field Service Technician</span><span class="role-pill">Senior Machinist / Field Ops Lead</span><span class="role-pill">Industrial Parts &amp; Quoting Specialist</span>
         </div>
         <div class="role-bottom"><span class="cnt">4 specialist roles</span>
-          <a href="/emploi/apply.html?role=Engineering%2C%20Field%20%26%20Trades" class="btn btn-md btn-soft">Apply <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          <div class="role-apply"><a href="https://lnkd.in/dM7euvj3" target="_blank" rel="noopener" class="btn btn-md btn-soft">Mercor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a><a href="https://lnkd.in/dPZ2gCTM" target="_blank" rel="noopener" class="btn btn-md btn-soft">micro1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
         </div>
       </article>
 
@@ -679,7 +719,18 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
           <span class="role-pill">Insurance Claims Expert</span><span class="role-pill">Property Claims &amp; Disaster Inspector</span><span class="role-pill">Property Damage &amp; Restoration Expert</span><span class="role-pill">Vehicle Damage Expert</span><span class="role-pill">Auction Inspector</span><span class="role-pill">Cargo &amp; Parcel Claims Examiner</span><span class="role-pill">Loading Supervisor</span><span class="role-pill">Specialty Inspection Expert</span><span class="role-pill">Parking Compliance Specialist</span><span class="role-pill">Fleet Safety / Dashcam Reviewer</span>
         </div>
         <div class="role-bottom"><span class="cnt">10 specialist roles</span>
-          <a href="/emploi/apply.html?role=Claims%20%26%20Inspection" class="btn btn-md btn-soft">Apply <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          <div class="role-apply"><a href="https://lnkd.in/dM7euvj3" target="_blank" rel="noopener" class="btn btn-md btn-soft">Mercor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a><a href="https://lnkd.in/dPZ2gCTM" target="_blank" rel="noopener" class="btn btn-md btn-soft">micro1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
+        </div>
+      </article>
+      <article class="role reveal" data-cat="other">
+        <div class="role-top"><div class="role-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg></div><span class="badge-soft">New</span></div>
+        <h3>More specialist fields</h3>
+        <p class="region"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Remote · Part-time</p>
+        <div class="role-pills">
+          <span class="role-pill">Engineering</span><span class="role-pill">Data</span><span class="role-pill">Finance</span><span class="role-pill">Healthcare</span><span class="role-pill">Writing</span><span class="role-pill">Research</span><span class="role-pill">Other specialist fields</span>
+        </div>
+        <div class="role-bottom"><span class="cnt">Open to domain experts</span>
+          <div class="role-apply"><a href="https://lnkd.in/dM7euvj3" target="_blank" rel="noopener" class="btn btn-md btn-soft">Mercor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a><a href="https://lnkd.in/dPZ2gCTM" target="_blank" rel="noopener" class="btn btn-md btn-soft">micro1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
         </div>
       </article>
     </div>
@@ -840,7 +891,7 @@ let bCat = 'all', bQ = '', bShown = 24;
 const grid = document.getElementById('boardGrid'), catsEl = document.getElementById('boardCats'),
       searchEl = document.getElementById('boardSearch'), moreEl = document.getElementById('boardMore'),
       totalEl = document.getElementById('roleTotal');
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 if (JOBS.length) {
   totalEl.textContent = JOBS.length + ' open roles';
   catsEl.innerHTML = `<button class="bcat active" data-c="all">All · ${JOBS.length}</button>` +
@@ -853,14 +904,23 @@ if (JOBS.length) {
   };
   const renderBoard = () => {
     const l = boardList(); const slice = l.slice(0, bShown);
-    grid.innerHTML = slice.length ? slice.map(j => `
-      <a class="bcard" href="/emploi/apply.html?role=${encodeURIComponent(j.title)}">
+    grid.innerHTML = slice.length ? slice.map(j => {
+      const body = `
         <div class="bc-top"><span class="bc-cat">${esc(j.category)}</span>${j.high?'<span class="bc-high">High demand</span>':''}</div>
         <h3>${esc(j.title)}</h3>
-        <div class="bc-meta"><span>${esc(j.location||'Remote · Global')}</span><span>· ${j.openings} opening${j.openings==1?'':'s'}</span></div>
-        <div class="bc-skills">${(j.skills||[]).slice(0,3).map(s=>`<span>${esc(s)}</span>`).join('')}${j.moreSkills?`<span>+${j.moreSkills}</span>`:''}</div>
-        <div class="bc-foot"><span class="bc-pay">${j.payLo!=null?('$'+j.payLo+'–$'+j.payHi+'/hr'):'Competitive'}</span><span style="color:var(--orange-2);font-weight:700;font-size:.85rem">Apply →</span></div>
-      </a>`).join('') : '<div class="board-empty">No roles match your search. Try another keyword or category.</div>';
+        <div class="bc-meta"><span>${esc(j.location||'Remote · Global')}</span><span>· ${j.openings!=null?(j.openings+' opening'+(j.openings==1?'':'s')):'Rolling'}</span></div>
+        <div class="bc-skills">${(j.skills||[]).slice(0,3).map(s=>`<span>${esc(s)}</span>`).join('')}${j.moreSkills?`<span>+${j.moreSkills}</span>`:''}</div>`;
+      const pay = `<span class="bc-pay">${j.payLo!=null?('$'+j.payLo+'–$'+j.payHi+'/hr'):'Competitive'}</span>`;
+      // Off-site roles (e.g. Mercor / micro1): link straight out, no sign-in gate
+      if ((j.applyLinks||[]).length) return `
+      <div class="bcard">${body}
+        <div class="bc-foot">${pay}<span class="bc-links">${j.applyLinks.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label.replace(/^Apply on /,''))} ↗</a>`).join('')}</span></div>
+      </div>`;
+      return `
+      <a class="bcard" href="/emploi/apply.html?role=${encodeURIComponent(j.title)}">${body}
+        <div class="bc-foot">${pay}<span style="color:var(--orange-2);font-weight:700;font-size:.85rem">Apply →</span></div>
+      </a>`;
+    }).join('') : '<div class="board-empty">No roles match your search. Try another keyword or category.</div>';
     moreEl.style.display = l.length > bShown ? '' : 'none';
     moreEl.textContent = `Show more roles (${l.length - bShown} more)`;
   };

@@ -15,7 +15,7 @@ export interface VcgRole {
   location: string;
   remote: boolean;
   employmentType: 'Full-time' | 'Contract' | 'Part-time' | 'Internship';
-  openings: number;
+  openings: number | null; // null = rolling / not a fixed headcount
   high?: boolean;
   exp: string;
   payLo: number | null; // USD/hr for hourly expert roles, else null
@@ -23,7 +23,16 @@ export interface VcgRole {
   skills: string[];
   requirements: string[];
   description: string;
+  // Apply off-site (e.g. Mercor / micro1). When set, the Emploi board links
+  // straight to these instead of the on-site apply flow.
+  applyLinks?: { label: string; url: string }[];
 }
+
+// Partner platforms for the remote AI-training expert network.
+export const EXPERT_APPLY_LINKS = [
+  { label: 'Apply on Mercor', url: 'https://lnkd.in/dM7euvj3' },
+  { label: 'Apply on micro1', url: 'https://lnkd.in/dPZ2gCTM' },
+];
 
 export const VCG_ROLES: VcgRole[] = [
   // ---------------- AI & Technology ----------------
@@ -31,14 +40,15 @@ export const VCG_ROLES: VcgRole[] = [
     title: 'Production AI Engineer (Agentic AI)',
     category: 'AI & Technology', department: 'Engineering',
     location: 'Remote · Travel required', remote: true, employmentType: 'Full-time',
-    openings: 40, high: true, exp: 'AI Engineer I to AI Architect', payLo: null, payHi: null,
-    skills: ['Agentic AI', 'RAG', 'LLMs', 'Evals', 'GenAI', 'ML'],
+    openings: 40, high: true, exp: '2–6 years', payLo: null, payHi: null,
+    skills: ['Agentic AI', 'LangGraph', 'CrewAI', 'AutoGen', 'AI agents', 'LLMs'],
     requirements: [
-      'Hands-on experience with AI/ML, LLMs, GenAI, Agentic AI and RAG systems.',
-      'Real agents running in production, with evals and reliability built in.',
-      'Production experience — not POCs.',
+      'Experience building and deploying production-grade AI agents.',
+      'Hands-on work with agent frameworks such as LangGraph, CrewAI or AutoGen.',
+      'Good communication skills for client-facing discussions.',
+      '2 to 6 years of experience. BE / B.Tech or M.Tech preferred.',
     ],
-    description: 'Build production-grade agentic AI that runs complex enterprise workflows for Fortune 500 clients across retail, CPG, manufacturing, automotive and life sciences. Competitive Fixed + Variable + ESOPs. Hiring drive Sat 19 Dec 2026 — all rounds in one day.',
+    description: 'VCG is hiring AI Engineers with hands-on Agentic AI experience for one of our clients. 2 to 6 years of experience; BE / B.Tech or M.Tech preferred. Fill out the 5-minute screening form: https://lnkd.in/daVBhwFr',
   },
   {
     title: 'Walk-In Drive: Developers (4–8 yrs)',
@@ -178,6 +188,7 @@ export const VCG_ROLES: VcgRole[] = [
     skills: ['Intelligence & Surveillance', 'Military Operations'],
     requirements: ['Deep domain expertise in intelligence, surveillance or military operations.', 'Fully remote AI-training engagement.'],
     description: 'Specialist roles: Intelligence & Surveillance Expert, Military Operations Expert. Bring real-world expertise to train and evaluate next-generation AI.',
+    applyLinks: EXPERT_APPLY_LINKS,
   },
   {
     title: 'Medical & Healthcare Expert',
@@ -187,6 +198,7 @@ export const VCG_ROLES: VcgRole[] = [
     skills: ['Oncology', 'OB/GYN', 'Inpatient Coding'],
     requirements: ['Clinical/coding expertise (Oncologist, OB/GYN Physician, or US Inpatient Coder).', 'Fully remote AI-training engagement.'],
     description: 'Specialist roles: Oncologist, OB/GYN Physician, Inpatient Coder (US). Bring real-world medical expertise to train and evaluate next-generation AI.',
+    applyLinks: EXPERT_APPLY_LINKS,
   },
   {
     title: 'Government & Public Sector Expert',
@@ -196,6 +208,7 @@ export const VCG_ROLES: VcgRole[] = [
     skills: ['Federal procurement', 'Program analysis', 'Budget analysis', 'Audit', 'EEO'],
     requirements: ['US federal/state government expertise.', 'Fully remote AI-training engagement.'],
     description: 'Specialist roles: Government Expert (Federal & State), Federal Procurement Specialist, Program Analyst, Federal Budget Analyst, Federal Government Auditor, State HR & EEO Specialist.',
+    applyLinks: EXPERT_APPLY_LINKS,
   },
   {
     title: 'Legal Expert',
@@ -205,6 +218,7 @@ export const VCG_ROLES: VcgRole[] = [
     skills: ['Law', 'General Counsel', 'Transactional'],
     requirements: ['Qualified legal professional (Lawyer, General Counsel, or Transactional Attorney).', 'Fully remote AI-training engagement.'],
     description: 'Specialist roles: Lawyer, General Counsel, Transactional Attorney. Bring real-world legal expertise to train and evaluate next-generation AI.',
+    applyLinks: EXPERT_APPLY_LINKS,
   },
   {
     title: 'Engineering, Field & Trades Expert',
@@ -214,6 +228,7 @@ export const VCG_ROLES: VcgRole[] = [
     skills: ['CAM (Autodesk Fusion)', 'Field service', 'Machining', 'Industrial quoting'],
     requirements: ['Hands-on engineering / skilled-trades expertise.', 'Fully remote AI-training engagement.'],
     description: 'Specialist roles: 5-Axis & Mill-Turn CAM Expert (Autodesk Fusion), Senior Field Service Technician, Senior Machinist / Construction & Field Ops Lead, Industrial Parts & Quoting Specialist.',
+    applyLinks: EXPERT_APPLY_LINKS,
   },
   {
     title: 'Claims & Inspection Expert',
@@ -223,6 +238,20 @@ export const VCG_ROLES: VcgRole[] = [
     skills: ['Insurance claims', 'Property inspection', 'Vehicle damage', 'Cargo claims'],
     requirements: ['Claims handling or inspection expertise.', 'Fully remote AI-training engagement.'],
     description: 'Specialist roles: Insurance Claims Expert (Liability & Property), Property Claims & Disaster Inspector, Property Damage & Restoration Expert, Vehicle Damage Expert, Vehicle & Equipment Auction Inspector, Cargo & Parcel Claims Examiner, Loading Supervisor & Cargo Inspector, Specialty Inspection Expert, Parking Compliance Specialist, Fleet Safety / Dashcam Reviewer.',
+    applyLinks: EXPERT_APPLY_LINKS,
+  },
+  {
+    title: 'AI Training Expert (Specialist Fields)',
+    category: 'Remote Expert Roles', department: 'Expert Network',
+    location: 'Remote · Part-time', remote: true, employmentType: 'Part-time',
+    openings: null, exp: 'Domain expert', payLo: null, payHi: null,
+    skills: ['Engineering', 'Data', 'Finance', 'Healthcare', 'Writing', 'Research'],
+    requirements: [
+      'Strong domain expertise in Engineering, Data, Finance, Healthcare, Writing, Research or another specialist field.',
+      'Remote and part-time: you choose when and how much you work.',
+    ],
+    description: "At VCG, we help professionals in our network find meaningful work. If you have strong domain expertise, there's an opportunity to help leading AI teams train and evaluate AI models, on your own schedule. Create your profile, complete the quick onboarding and get matched to projects that fit your background.",
+    applyLinks: EXPERT_APPLY_LINKS,
   },
 
   // ---------------- Healthcare & Hospitals ----------------

@@ -7,11 +7,17 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'lib/vcg-roles.ts'), 'utf8');
 
-// Extract the array literal (trusted, first-party file) and evaluate it.
-const eq = src.indexOf('= [', src.indexOf('export const VCG_ROLES'));
-if (eq < 0) throw new Error('VCG_ROLES not found');
-const arrText = src.slice(eq + 2).trim().replace(/;\s*$/, '');
-const roles = eval(arrText); // eslint-disable-line no-eval
+// Extract the array literals (trusted, first-party file) and evaluate them.
+// Shared constants referenced by VCG_ROLES must be defined first.
+function arrayAfter(name) {
+  const at = src.indexOf('export const ' + name);
+  if (at < 0) throw new Error(name + ' not found');
+  const eq = src.indexOf('= [', at);
+  const end = src.indexOf('\n];', eq);
+  return src.slice(eq + 2, end + 2);
+}
+const EXPERT_APPLY_LINKS = eval(arrayAfter('EXPERT_APPLY_LINKS')); // eslint-disable-line no-eval
+const roles = new Function('EXPERT_APPLY_LINKS', 'return ' + arrayAfter('VCG_ROLES'))(EXPERT_APPLY_LINKS);
 
 const jobs = roles.map((r) => ({
   title: r.title,
@@ -25,6 +31,7 @@ const jobs = roles.map((r) => ({
   category: r.category,
   location: r.location,
   exp: r.exp,
+  ...(r.applyLinks?.length ? { applyLinks: r.applyLinks } : {}),
 }));
 
 const out = 'window.VCG_JOBS=' + JSON.stringify(jobs) + ';\n';
