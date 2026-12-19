@@ -21,7 +21,7 @@ const roles = new Function('EXPERT_APPLY_LINKS', 'return ' + arrayAfter('VCG_ROL
 
 const jobs = roles.map((r) => ({
   title: r.title,
-  company: 'VCG',
+  company: r.company ?? 'VCG',
   openings: r.openings,
   payLo: r.payLo,
   payHi: r.payHi,

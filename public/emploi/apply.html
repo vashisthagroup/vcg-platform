@@ -445,6 +445,38 @@ const JOBS = {
     openRoles:['Insurance Claims Expert','Property Claims & Disaster Inspector','Property Damage & Restoration Expert','Vehicle Damage Expert','Vehicle & Equipment Auction Inspector','Cargo & Parcel Claims Examiner','Loading Supervisor & Cargo Inspector','Specialty Inspection Expert','Parking Compliance Specialist','Fleet Safety / Dashcam Reviewer'],
     doLabel:"What you'll do",do:specialistDo,look:specialistLook('insurance claims, property/vehicle inspection or restoration'),perks:specialistPerks},
 };
+// Full-time roles for a fast-growing home services startup (Bengaluru · Whitefield)
+const homeServicesWork = [
+  '<b>6 days a week</b>, 11 AM to 8 PM.',
+  '<b>Work from home for now</b>, on your own laptop.',
+  '<b>Hybrid from January</b> at the Whitefield office: 3 days in office, 3 days from home.',
+  '<b>Preference</b> for candidates living in or near Whitefield.',
+];
+const homeServicesChips = [['pin','Bengaluru · Whitefield'],['cal','Full-time',1],['clock','6 days · 11 AM–8 PM'],['users','2–3+ yrs · No freshers']];
+const noFreshers = 'Experienced candidates only (no freshers). Immediate joiners preferred.';
+Object.assign(JOBS, {
+  'Revenue & Growth Executive':{icon:'users',drive:'Rolling',openings:'3–5',location:'Bengaluru · Whitefield',
+    chips:homeServicesChips,
+    skills:['Inside sales','Customer-facing sales','Lead conversion','Incentive-driven sales','English'],
+    summary:"We're hiring full-time for a fast-growing home services startup. Drive revenue and growth through inside and customer-facing sales. 3 to 5 openings.",
+    doLabel:"How you'll work",do:homeServicesWork,
+    look:['2 to 3+ years in inside or customer-facing sales, with an incentive slab and earnings history.','Strong English.','Startup background: edtech, consumer apps, D2C, home services or subscription businesses.',noFreshers],
+    perks:['CTC up to ₹8 LPA.']},
+  'Supply & Sourcing Executive':{icon:'users',drive:'Rolling',openings:'3–5',location:'Bengaluru · Whitefield',
+    chips:homeServicesChips,
+    skills:['Vendor management','Sourcing','Onboarding','Blue-collar workforce','Marketplace ops'],
+    summary:"We're hiring full-time for a fast-growing home services startup. Onboard and manage the blue-collar workers and vendors behind the service. 3 to 5 openings.",
+    doLabel:"How you'll work",do:homeServicesWork,
+    look:['2 to 3+ years onboarding and managing blue-collar workers or vendors (e.g. Urban Company, Pronto, Snabbit, or logistics vendor management).','English plus one of Kannada, Hindi, Tamil or Telugu.',noFreshers],
+    perks:['CTC ₹5–5.5 LPA.']},
+  'Operations Executive (Customer Experience)':{icon:'heartshake',drive:'Rolling',openings:'3–5',location:'Bengaluru · Whitefield',
+    chips:homeServicesChips,
+    skills:['Customer experience','Escalation handling','Customer support','Kannada / Hindi / Tamil / Telugu'],
+    summary:"We're hiring full-time for a fast-growing home services startup. Own customer experience and handle escalations. 3 to 5 openings.",
+    doLabel:"How you'll work",do:homeServicesWork,
+    look:['2 to 3+ years in customer service or customer experience, including handling escalations.','English plus one of Kannada, Hindi, Tamil or Telugu.','Customer-facing support experience at startups.',noFreshers],
+    perks:['CTC ₹5–5.5 LPA.']},
+});
 const ROLE_ORDER = Object.keys(JOBS);
 
 // ---------- Screening forms (required next step for these roles) ----------

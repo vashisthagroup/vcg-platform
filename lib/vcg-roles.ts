@@ -10,6 +10,7 @@
 
 export interface VcgRole {
   title: string;
+  company?: string; // hiring client; defaults to 'VCG'
   category: string;
   department: string;
   location: string;
@@ -136,47 +137,6 @@ export const VCG_ROLES: VcgRole[] = [
     skills: ['Sourcing', 'Hindi', 'English', 'Kannada', 'Telugu', 'Marathi', 'Tamil'],
     requirements: ['Strong sourcing network.', 'Fluent in one or more of Hindi/English/Kannada/Telugu/Marathi/Tamil.'],
     description: 'Source and place candidates on a commission-per-hire basis. Bring a strong sourcing network and multilingual reach.',
-  },
-
-  // ---------------- Childcare & Early Years ----------------
-  {
-    title: 'Revenue & Growth Executive',
-    category: 'Childcare & Early Years', department: 'Growth',
-    location: 'Bengaluru · Work from home', remote: true, employmentType: 'Full-time',
-    openings: 5, exp: '2–3+ years · No freshers', payLo: null, payHi: null,
-    skills: ['Inbound sales', 'Lead conversion', 'Customer relationship'],
-    requirements: [
-      '2+ years of relevant experience, ideally at a startup.',
-      'Able to join immediately, or notice already served.',
-      'Live in or near Whitefield, Bengaluru. 6 days a week, 11 AM–8 PM.',
-    ],
-    description: 'First contact for inbound leads for a fast-growing childcare-services startup: explain plans to premium families and close bookings. Up to 8 LPA.',
-  },
-  {
-    title: 'Supply & Sourcing Executive',
-    category: 'Childcare & Early Years', department: 'Operations',
-    location: 'Bengaluru · Work from home', remote: true, employmentType: 'Full-time',
-    openings: 5, exp: '2–3+ years · No freshers', payLo: null, payHi: null,
-    skills: ['Sourcing', 'Onboarding', 'Document verification'],
-    requirements: [
-      '2+ years of relevant experience, ideally at a startup.',
-      'Able to join immediately. Based in/near Whitefield, Bengaluru.',
-      '6 days a week, 11 AM–8 PM.',
-    ],
-    description: 'Source and onboard blue-collar nannies, verify documents and coordinate interviews. 5–5.5 LPA.',
-  },
-  {
-    title: 'Operations Executive (Childcare)',
-    category: 'Childcare & Early Years', department: 'Operations',
-    location: 'Bengaluru · Work from home', remote: true, employmentType: 'Full-time',
-    openings: 5, exp: '2–3+ years · No freshers', payLo: null, payHi: null,
-    skills: ['Customer experience', 'Account management', 'Coordination'],
-    requirements: [
-      '2+ years of relevant experience, ideally at a startup.',
-      'Able to join immediately. Based in/near Whitefield, Bengaluru.',
-      '6 days a week, 11 AM–8 PM.',
-    ],
-    description: 'Own the customer experience from nanny selection through the full subscription. 5–5.5 LPA.',
   },
 
   // ---------------- Remote Expert Roles (AI training) ----------------
@@ -412,12 +372,12 @@ export const VCG_ROLES: VcgRole[] = [
     openings: 5, high: true, exp: '2–3+ years inside / customer-facing sales', payLo: null, payHi: null,
     skills: ['Inside Sales', 'Growth', 'Lead Conversion', 'Incentive-driven Sales', 'English'],
     requirements: [
-      '2–3+ years in inside or customer-facing sales, with an incentive slab and a clear earnings history.',
-      'Strong spoken and written English.',
-      'Startup background preferred — edtech, consumer apps, D2C, home services or subscription businesses.',
-      'Experienced candidates only (no freshers); immediate joiners preferred.',
+      '2 to 3+ years in inside or customer-facing sales, with an incentive slab and earnings history.',
+      'Strong English.',
+      'Startup background: edtech, consumer apps, D2C, home services or subscription businesses.',
+      'Experienced candidates only (no freshers). Immediate joiners preferred.',
     ],
-    description: 'Drive revenue and growth through inside / customer-facing sales. CTC up to ₹8 LPA. 6 days a week, 11 AM–8 PM. Work from home for now (own laptop required); hybrid at our Whitefield, Bengaluru office from January (3 days office, 3 days home). Candidates near Whitefield with strong startup backgrounds preferred.',
+    description: 'Full-time role at a fast-growing home services startup (3 to 5 openings). Drive revenue and growth through inside / customer-facing sales. CTC up to ₹8 LPA. 6 days a week, 11 AM to 8 PM. Work from home for now, on your own laptop; from January, hybrid at the Whitefield office (3 days in office, 3 days from home). Preference for candidates living in or near Whitefield.',
   },
 
   // ---------------- Operations ----------------
@@ -428,11 +388,11 @@ export const VCG_ROLES: VcgRole[] = [
     openings: 5, exp: '2–3+ years vendor / blue-collar onboarding', payLo: null, payHi: null,
     skills: ['Vendor Management', 'Sourcing', 'Onboarding', 'Marketplace Ops'],
     requirements: [
-      '2–3+ years onboarding and managing blue-collar workers or vendors — ideally at on-demand home services marketplaces, quick-service domestic-help platforms, or in logistics vendor management.',
-      'English plus one regional language (Kannada, Hindi, Tamil or Telugu).',
-      'Experienced candidates only (no freshers); immediate joiners preferred.',
+      '2 to 3+ years onboarding and managing blue-collar workers or vendors (e.g. Urban Company, Pronto, Snabbit, or logistics vendor management).',
+      'English plus one of Kannada, Hindi, Tamil or Telugu.',
+      'Experienced candidates only (no freshers). Immediate joiners preferred.',
     ],
-    description: 'Own supply and sourcing — onboard and manage blue-collar workers and vendors. CTC ₹5–5.5 LPA. 6 days a week, 11 AM–8 PM. Work from home for now (own laptop required); hybrid at our Whitefield, Bengaluru office from January (3 days office, 3 days home). Candidates near Whitefield with strong startup backgrounds preferred.',
+    description: 'Full-time role at a fast-growing home services startup (3 to 5 openings). Onboard and manage blue-collar workers and vendors. CTC ₹5–5.5 LPA. 6 days a week, 11 AM to 8 PM. Work from home for now, on your own laptop; from January, hybrid at the Whitefield office (3 days in office, 3 days from home). Preference for candidates living in or near Whitefield.',
   },
   {
     title: 'Operations Executive (Customer Experience)',
@@ -441,12 +401,160 @@ export const VCG_ROLES: VcgRole[] = [
     openings: 5, exp: '2–3+ years customer service / CX', payLo: null, payHi: null,
     skills: ['Customer Experience', 'Escalation Handling', 'Customer Support'],
     requirements: [
-      '2–3+ years in customer service or customer experience, with escalation handling.',
-      'English plus one regional language (Kannada, Hindi, Tamil or Telugu).',
-      'Customer-facing support experience at startups preferred.',
-      'Experienced candidates only (no freshers); immediate joiners preferred.',
+      '2 to 3+ years in customer service or customer experience, including handling escalations.',
+      'English plus one of Kannada, Hindi, Tamil or Telugu.',
+      'Customer-facing support experience at startups.',
+      'Experienced candidates only (no freshers). Immediate joiners preferred.',
     ],
-    description: 'Run customer experience and escalations for our operations. CTC ₹5–5.5 LPA. 6 days a week, 11 AM–8 PM. Work from home for now (own laptop required); hybrid at our Whitefield, Bengaluru office from January (3 days office, 3 days home). Candidates near Whitefield with strong startup backgrounds preferred.',
+    description: 'Full-time role at a fast-growing home services startup (3 to 5 openings). Run customer experience and escalations. CTC ₹5–5.5 LPA. 6 days a week, 11 AM to 8 PM. Work from home for now, on your own laptop; from January, hybrid at the Whitefield office (3 days in office, 3 days from home). Preference for candidates living in or near Whitefield.',
+  },
+
+  // ---------------- Client roles (hiring partners) ----------------
+  {
+    title: 'MI Technician — EDF (Smart Metering)',
+    company: 'EDF International Networks India',
+    category: 'Field & Technician Roles', department: 'Field Operations',
+    location: 'Gujarat · Multiple circles', remote: false, employmentType: 'Full-time',
+    openings: 1550, high: true, exp: 'ITI / Diploma · Freshers welcome', payLo: null, payHi: null,
+    skills: ['Smart metering', 'Meter installation', 'Field technician', 'Electrical'],
+    requirements: [
+      'ITI / Diploma.',
+      'Freshers welcome.',
+    ],
+    description: 'MI Technician roles with EDF International Networks India on a smart-metering programme across multiple circles in Gujarat. ITI / Diploma; freshers welcome.',
+  },
+  {
+    title: 'Eyewear Consultant (EC) — Titan Eye+',
+    company: 'Titan Eye+',
+    category: 'Retail & Supermarkets', department: 'Retail',
+    location: 'Bengaluru · Hyderabad · Kerala', remote: false, employmentType: 'Full-time',
+    openings: 20, high: true, exp: '0–4 years', payLo: null, payHi: null,
+    skills: ['Eyewear retail', 'Customer consulting', 'Store sales', 'Optometry basics'],
+    requirements: [
+      '0–4 years of experience.',
+    ],
+    description: 'Eyewear Consultant roles at Titan Eye+ in Bengaluru, Hyderabad and Kerala. 0–4 years of experience.',
+  },
+  {
+    title: 'Store Manager — Titan Eye+',
+    company: 'Titan Eye+',
+    category: 'Retail & Supermarkets', department: 'Retail',
+    location: 'Bengaluru · Hyderabad · Trivandrum', remote: false, employmentType: 'Full-time',
+    openings: 6, exp: '3+ years retail', payLo: null, payHi: null,
+    skills: ['Store operations', 'Retail management', 'Team leadership', 'Sales targets'],
+    requirements: [
+      '3+ years of retail experience.',
+    ],
+    description: 'Store Manager roles at Titan Eye+ in Bengaluru, Hyderabad and Trivandrum. 3+ years of retail experience.',
+  },
+  {
+    title: 'Optometrist — Titan Eye+',
+    company: 'Titan Eye+',
+    category: 'Retail & Supermarkets', department: 'Retail',
+    location: 'Bengaluru · Kerala', remote: false, employmentType: 'Full-time',
+    openings: 6, exp: 'B.Optom / D.Optom', payLo: null, payHi: null,
+    skills: ['Optometry', 'Eye testing', 'Patient care'],
+    requirements: [
+      'B.Optom or D.Optom.',
+    ],
+    description: 'Optometrist roles at Titan Eye+ in Bengaluru and Kerala. B.Optom / D.Optom.',
+  },
+  {
+    title: 'Staff Nurse — Zypheal',
+    company: 'Zypheal',
+    category: 'Healthcare & Hospitals', department: 'Nursing',
+    location: 'Bengaluru', remote: false, employmentType: 'Full-time',
+    openings: 10, exp: '0–5 years', payLo: null, payHi: null,
+    skills: ['GNM', 'B.Sc Nursing', 'Patient care', 'Ward'],
+    requirements: [
+      'GNM or B.Sc Nursing.',
+      '0–5 years of experience.',
+    ],
+    description: 'Staff Nurse roles at Zypheal in Bengaluru. GNM / B.Sc Nursing, 0–5 years.',
+  },
+  {
+    title: 'Doctor (Permanent) — Zypheal',
+    company: 'Zypheal',
+    category: 'Healthcare & Hospitals', department: 'Clinical',
+    location: 'Bengaluru', remote: false, employmentType: 'Full-time',
+    openings: 3, exp: 'Post-PG', payLo: null, payHi: null,
+    skills: ['MBBS', 'MD/PG', 'Clinical care'],
+    requirements: [
+      'MBBS with MD/PG (post-PG).',
+    ],
+    description: 'Permanent doctor roles at Zypheal in Bengaluru. MBBS, MD/PG.',
+  },
+  {
+    title: 'Sales Executive — Z V Steels',
+    company: 'Z V Steels Pvt. Ltd.',
+    category: 'Sales', department: 'Sales',
+    location: 'Mumbai · Contractual', remote: false, employmentType: 'Contract',
+    openings: 4, exp: 'Field sales', payLo: null, payHi: null,
+    skills: ['B2B sales', 'Industrial / steel sales', 'Client acquisition'],
+    requirements: [
+      'Field sales background.',
+    ],
+    description: 'Contractual Sales Executive roles at Z V Steels Pvt. Ltd. in Mumbai: B2B industrial / steel sales and client acquisition.',
+  },
+  {
+    title: 'Territory Sales Representative — Gulf Oil',
+    company: 'Gulf Oil',
+    category: 'Sales', department: 'Sales',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 5, exp: 'Field sales', payLo: null, payHi: null,
+    skills: ['Territory sales', 'Distributor management', 'Lubricants / FMCG'],
+    requirements: [
+      'Field sales background.',
+    ],
+    description: 'Territory Sales Representative roles at Gulf Oil across India: territory sales and distributor management.',
+  },
+  {
+    title: 'Advertising Executive — Bajaj Electricals',
+    company: 'Bajaj Electricals',
+    category: 'Marketing & Advertising', department: 'Marketing',
+    location: 'India', remote: false, employmentType: 'Full-time',
+    openings: 2, exp: 'Experienced', payLo: null, payHi: null,
+    skills: ['Advertising', 'Brand marketing', 'Campaign management'],
+    requirements: [
+      'Advertising / brand-marketing experience.',
+    ],
+    description: 'Advertising Executive roles at Bajaj Electricals: advertising, brand marketing and campaign management.',
+  },
+  {
+    title: 'Executive – Administration — JCB India',
+    company: 'JCB India',
+    category: 'Operations', department: 'Administration',
+    location: 'India', remote: false, employmentType: 'Full-time',
+    openings: 1, exp: 'Experienced', payLo: null, payHi: null,
+    skills: ['Administration', 'Office operations', 'Coordination'],
+    requirements: [
+      'Administration / office-operations experience.',
+    ],
+    description: 'Administration Executive role at JCB India: administration, office operations and coordination.',
+  },
+  {
+    title: 'Travel Packages Sales (SOTC) — Digitide',
+    company: 'Digitide Solutions',
+    category: 'BPO & Customer Experience', department: 'Sales',
+    location: 'Airoli · Navi Mumbai', remote: false, employmentType: 'Full-time',
+    openings: 30, high: true, exp: 'Freshers & experienced', payLo: null, payHi: null,
+    skills: ['Travel sales', 'Domestic & international packages', 'Upselling', 'Customer handling'],
+    requirements: [
+      'Freshers and experienced candidates welcome.',
+    ],
+    description: 'Travel package sales for the SOTC process at Digitide Solutions in Airoli, Navi Mumbai: domestic and international packages, upselling and customer handling.',
+  },
+  {
+    title: 'Outbound Sales (Kotak Process) — Digitide',
+    company: 'Digitide Solutions',
+    category: 'BPO & Customer Experience', department: 'Sales',
+    location: 'Pan India', remote: false, employmentType: 'Full-time',
+    openings: 25, exp: 'Freshers welcome', payLo: null, payHi: null,
+    skills: ['Outbound sales', 'Tele-sales', 'Banking process', 'Customer service'],
+    requirements: [
+      'Freshers welcome.',
+    ],
+    description: 'Outbound tele-sales for the Kotak banking process at Digitide Solutions. Freshers welcome.',
   },
 
   // ---------------- General ----------------

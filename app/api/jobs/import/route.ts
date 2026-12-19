@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     const job: Job = {
       id: `job-${crypto.randomUUID().slice(0, 8)}`,
       title: r.title,
-      company: 'VCG',
+      company: r.company ?? 'VCG',
       department: r.department,
       location: r.location,
       remote: r.remote,
