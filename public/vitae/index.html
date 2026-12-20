@@ -612,7 +612,7 @@ try{var _t=localStorage.getItem('vitae_theme');if(_t==='dark'||_t==='light')docu
 </div>
 <script src="/emploi/jobs-data.js"></script>
 <script>
-// ---------- Sample data (mirrors the repo's seed + Nablon-style tracking) ----------
+// ---------- Sample data (mirrors the repo's seed) ----------
 const STAGES = ['Applied','Screening','Assessment','TR1','TR2','Offer','Hired'];
 const stageClass = s => ({Applied:'st-applied',Screening:'st-screening',Assessment:'st-assessment',TR1:'st-tr1',TR2:'st-tr2',Offer:'st-offer',Hired:'st-hired',Rejected:'st-rejected'}[s]||'st-applied');
 const avaColors=[['#eef0fe','#4a56c7'],['#e9f8ef','#1c8a4e'],['#d8f3ef','#0d9488'],['#fdecec','#c0392b'],['#eef2fe','#2f5bea']];
@@ -1945,7 +1945,7 @@ el('jobForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormD
     responsibilities:lines('responsibilities'),requirements:lines('requirements')});
   closeJobModal();render();});
 
-// Merge the full VCG catalog (Micro1 + Nablon) into Jobs
+// Merge the full VCG catalog into Jobs
 if(window.VCG_JOBS&&window.VCG_JOBS.length){
   const extra=window.VCG_JOBS.map((j,i)=>({id:'jc'+i,title:j.title,department:j.category,location:j.location||'Remote · Global',
     type:/intern/i.test(j.title)?'Internship':(j.payLo!=null?'Contract':'Full-time'),status:'active',

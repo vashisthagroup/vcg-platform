@@ -346,10 +346,10 @@ const IC = {
   clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12l2 2 4-4"/></svg>',
   heartshake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 14.4C21 12.8 22 11.5 22 9.5a5.5 5.5 0 0 0-9.6-3.7.6.6 0 0 1-.8 0A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.5 5.4a2 2 0 0 0 2.9.1"/><path d="m13 12-2 2 2.8 2.8a2.1 2.1 0 0 0 3-3"/></svg>',
 };
-// Remote AI-training expert roles apply on partner platforms
+// Remote AI-training expert roles apply through the VCG expert network
 const EXPERT_LINKS = [
-  {label:'Apply on Mercor', url:'https://lnkd.in/dM7euvj3'},
-  {label:'Apply on micro1', url:'https://lnkd.in/dPZ2gCTM'},
+  {label:'Apply with VCG · Option 1', url:'https://lnkd.in/dM7euvj3'},
+  {label:'Apply with VCG · Option 2', url:'https://lnkd.in/dPZ2gCTM'},
 ];
 // Standard AI-training task set for specialist (non-engineering) domains
 const specialistDo = [
@@ -582,7 +582,7 @@ const ROLE_TYPOS = {'al engineer':'AI Engineer'};
   }
 })();
 if (!JOBS[roleKey]) {
-  // Look the role up in the full VCG catalog (Micro1 + Nablon)
+  // Look the role up in the full VCG catalog
   const cat = (window.VCG_JOBS||[]).find(j => j.title === roleKey);
   if (cat) {
     const pay = cat.payLo!=null ? ('$'+cat.payLo+'–$'+cat.payHi+'/hour') : 'Competitive';

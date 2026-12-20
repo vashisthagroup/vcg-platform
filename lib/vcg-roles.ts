@@ -24,15 +24,15 @@ export interface VcgRole {
   skills: string[];
   requirements: string[];
   description: string;
-  // Apply off-site (e.g. Mercor / micro1). When set, the Emploi board links
+  // Apply off-site via the VCG expert network. When set, the Emploi board links
   // straight to these instead of the on-site apply flow.
   applyLinks?: { label: string; url: string }[];
 }
 
-// Partner platforms for the remote AI-training expert network.
+// Application links for the remote AI-training expert network (shown as VCG).
 export const EXPERT_APPLY_LINKS = [
-  { label: 'Apply on Mercor', url: 'https://lnkd.in/dM7euvj3' },
-  { label: 'Apply on micro1', url: 'https://lnkd.in/dPZ2gCTM' },
+  { label: 'Apply with VCG · Option 1', url: 'https://lnkd.in/dM7euvj3' },
+  { label: 'Apply with VCG · Option 2', url: 'https://lnkd.in/dPZ2gCTM' },
 ];
 
 export const VCG_ROLES: VcgRole[] = [
