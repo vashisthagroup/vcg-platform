@@ -152,6 +152,8 @@ button{font-family:inherit;cursor:pointer}
 @keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
 #confirmOv{position:fixed;inset:0;background:rgba(15,20,48,.55);backdrop-filter:blur(3px);z-index:420;display:none;align-items:center;justify-content:center;padding:20px}
 #confirmOv.show{display:flex}
+#pwOv{position:fixed;inset:0;background:rgba(15,20,48,.55);backdrop-filter:blur(3px);z-index:420;display:none;align-items:center;justify-content:center;padding:20px}
+#pwOv.show{display:flex}
 .confirm-card{background:#fff;border-radius:16px;box-shadow:0 30px 70px -25px rgba(0,0,0,.55);max-width:440px;width:100%;padding:24px;animation:toastIn .18s ease}
 .confirm-card h3{margin:0 0 8px;font-size:1.05rem;color:var(--ink)}
 .confirm-card p{margin:0 0 20px;color:var(--body);font-size:.92rem;line-height:1.5;white-space:pre-line}
@@ -515,6 +517,7 @@ try{var _t=localStorage.getItem('vitae_theme');if(_t==='dark'||_t==='light')docu
         <div class="search" onclick="openCmdk()" style="cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="search" placeholder="Search candidates…" /><span class="kbd" style="margin-left:auto">⌘K</span></div>
         <button class="theme-btn" id="themeBtn" title="Toggle dark mode" onclick="toggleTheme()" aria-label="Toggle theme"></button>
         <span class="who" id="vitaeUser" title="Signed in"></span>
+        <button class="btn btn-ghost btn-sm" id="vPw" onclick="openChangePassword()" title="Change your password">🔑 Password</button>
         <button class="btn btn-ghost btn-sm" id="vLogout" onclick="vitaeLogout()" title="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log out</button>
         <div class="avatar" id="vitaeAvatar">—</div>
       </div>
@@ -2132,6 +2135,38 @@ function enterVitae(ws,who){
   // The applicant pipeline needs a signed-in staff session, so load it now
   // (the page-load fetch ran before sign-in and got sample data only).
   if(ws==='internal' && !window.__pipelineLoaded){ reloadPipeline().then(()=>{ window.__pipelineLoaded=true; render(); }); }
+}
+// Change the signed-in user's own password.
+function openChangePassword(){
+  let ov=document.getElementById('pwOv');
+  if(!ov){
+    ov=document.createElement('div');ov.id='pwOv';
+    ov.innerHTML='<form class="confirm-card" id="pwForm" autocomplete="on"><h3>Change your password</h3>'+
+      '<div class="field"><label>Current password</label><input name="currentPassword" type="password" autocomplete="current-password" /></div>'+
+      '<div class="field"><label>New password <span class="hint">(at least 10 characters)</span></label><input name="newPassword" type="password" required minlength="10" autocomplete="new-password" /></div>'+
+      '<div class="field"><label>Repeat new password</label><input name="repeat" type="password" required minlength="10" autocomplete="new-password" /></div>'+
+      '<div id="pwErr" style="display:none;color:#dc2626;font-size:.88rem;font-weight:600;margin:-2px 0 14px"></div>'+
+      '<div class="cf-actions"><button type="button" class="btn btn-outline" id="pwCancel">Cancel</button><button type="submit" class="btn btn-orange" id="pwSave">Save password</button></div></form>';
+    document.body.appendChild(ov);
+    const close=()=>{ov.classList.remove('show');el('pwForm').reset();el('pwErr').style.display='none';};
+    el('pwCancel').onclick=close; ov.onclick=e=>{if(e.target===ov)close();};
+    el('pwForm').onsubmit=async e=>{
+      e.preventDefault();
+      const f=new FormData(e.target), err=el('pwErr');
+      const show=m=>{err.textContent=m;err.style.display='block';};
+      if(f.get('newPassword')!==f.get('repeat'))return show('The new passwords do not match.');
+      el('pwSave').disabled=true;
+      try{
+        const r=await fetch('/api/auth/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentPassword:f.get('currentPassword'),newPassword:f.get('newPassword')})});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok)return show(j.error||('Could not change the password (HTTP '+r.status+').'));
+        close();toast('Password changed. Use the new one next time you sign in.','success');
+      }catch(x){show('Could not change the password: '+(x&&x.message||x));}
+      finally{el('pwSave').disabled=false;}
+    };
+  }
+  ov.classList.add('show');
+  setTimeout(()=>{const i=ov.querySelector('input');if(i)i.focus();},30);
 }
 function vitaeLogout(){
   fetch('/api/auth/logout',{method:'POST'}).catch(()=>{});

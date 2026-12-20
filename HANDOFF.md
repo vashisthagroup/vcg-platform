@@ -47,11 +47,19 @@ ATS where internal team and agencies all work in one place.
 ## 3. Credentials & admin
 
 - **Admin account (approves everything):** `gaurav@vashisthagroup.net`.
-  - The seeded default password is defined in `lib/seed.ts` (`coreAdmins`).
-    **Change it soon** (it's a default). This account is force-created/promoted
-    to `admin` on every DB init, so it always exists with admin rights.
-- **Demo accounts (seed data — remove before real clients):** `admin@vcg.com`,
-  `recruiter@vcg.com`, `candidate@vcg.com` — passwords are in `lib/seed.ts`.
+  This account is force-created/promoted to `admin` on every DB init, so it
+  always exists with admin rights. The code sets no password for it (the repo
+  is public); if it is ever re-created, use **Forgot password** to set one.
+  The old default password is in this repo's git history, so if the account
+  still uses it, change it in Vitae with **🔑 Password** (top bar).
+- **Demo accounts:** `admin@vcg.com`, `recruiter@vcg.com`, `candidate@vcg.com`
+  exist only in local development (in-memory store). They are never written to
+  the live database, and a one-time cleanup removed them from it.
+- **Sessions:** signed with `SESSION_SECRET`. If it is not set in Vercel, the
+  key is derived from the database URL instead of a public default; setting
+  `SESSION_SECRET` is still recommended.
+- **One-time data fixes** run at startup and are recorded in the
+  `maintenance_runs` table (see `runMaintenance` in `lib/db-postgres.ts`).
 
 **Login model:** email + password. One account works across Emploi, Vitae and
 Admin (shared signed httpOnly cookie `vcg_session`, 7-day). Role decides access:
@@ -152,12 +160,11 @@ table with an incompatible shape (integer id, no `name` column). This caused liv
      5. Verify: approve a test interview invite in Admin (candidate gets email);
         try Forgot password on Vitae/Emploi (code email arrives).
 
-2. **Change the admin password** `Vcg@Admin2026` (it's the seeded default and in
-   the repo). Use Forgot password once Resend is live, or add a "Change password"
-   screen (not built yet).
+2. **Change the admin password** if it is still the old default: sign in to
+   Vitae and use **🔑 Password** in the top bar.
 
-3. **Clear demo data before real clients:** remove `@vcg.com` accounts and the
-   seeded sample candidates/approvals (Aarav Mehta, Priya Nair, etc.).
+3. **Clear demo data before real clients:** the `@vcg.com` accounts are gone;
+   still remove the seeded sample candidates/approvals (Aarav Mehta, Priya Nair, etc.).
 
 4. **Vitae placeholder buttons:** resume download / mark accepted / download
    letter currently show `alert('Preview')` — wire to real actions.

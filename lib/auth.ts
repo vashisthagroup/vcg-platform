@@ -1,5 +1,6 @@
 import { User } from '@/types';
 import { data } from './db';
+import { postgresUrl } from './db-postgres';
 
 // Strip the demo password (and any sensitive field) before returning a user
 // to the client.
@@ -21,8 +22,9 @@ export async function hashPassword(pw: string): Promise<string> {
 
 export async function verifyPassword(pw: string, stored: string | undefined): Promise<boolean> {
   if (!stored) return false;
-  // Accept plaintext legacy/demo passwords as well as hashes.
-  if (stored === pw) return true;
+  // Accept plaintext legacy passwords as well as hashes, but never accept the
+  // stored hash itself as the password.
+  if (stored === pw && !/^[0-9a-f]{64}$/.test(stored)) return true;
   return (await hashPassword(pw)) === stored;
 }
 
@@ -35,7 +37,14 @@ export function normalizeEmail(email: string): string {
 // caller's identity and role — the client's localStorage copy is NOT trusted
 // for authorization. Set SESSION_SECRET in production.
 
-const SESSION_SECRET = process.env.SESSION_SECRET || 'vcg-dev-secret-change-me';
+// Never sign sessions with a key that is published in this repo: without
+// SESSION_SECRET, derive the key from a secret that exists only on the server
+// (the database URL), so a missing env var can't let anyone forge a session.
+// The public fallback is used only when there is no server secret at all
+// (local development with the in-memory store).
+const SERVER_SECRET = postgresUrl() || process.env.GITHUB_TOKEN;
+const SESSION_SECRET =
+  process.env.SESSION_SECRET || (SERVER_SECRET ? `vcg-session-key::${SERVER_SECRET}` : 'vcg-dev-secret-change-me');
 const COOKIE_NAME = 'vcg_session';
 const SESSION_TTL_MS = 7 * 86400_000; // 7 days
 

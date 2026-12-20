@@ -11,7 +11,7 @@
 import { Pool } from 'pg';
 import { DataBackend } from './db';
 import { Job, Candidate, Application, Approval, AuditEvent, AgentRun, User } from '@/types';
-import { seedJobs, seedCandidates, seedApplications, seedApprovals, seedUsers, coreAdmins } from './seed';
+import { seedJobs, seedCandidates, seedApplications, seedApprovals, coreAdmins } from './seed';
 
 // Accept the common Postgres connection-string env names so a one-click
 // Vercel/Neon integration works without renaming (it sets POSTGRES_URL).
@@ -52,7 +52,7 @@ let pool: Pool | null = null;
 // bare table names to `<schema>.<table>`; it's applied centrally so call sites
 // stay unchanged. pg_catalog built-ins are untouched.
 const DB_SCHEMA = (process.env.PG_SCHEMA || 'vcg').replace(/[^a-zA-Z0-9_]/g, '') || 'vcg';
-const TABLES = ['jobs', 'candidates', 'applications', 'approvals', 'audit', 'agent_runs', 'users'];
+const TABLES = ['jobs', 'candidates', 'applications', 'approvals', 'audit', 'agent_runs', 'users', 'maintenance_runs'];
 
 function qualify(sql: string): string {
   if (DB_SCHEMA === 'public') return sql;
@@ -300,6 +300,11 @@ create index if not exists idx_candidates_created_at on candidates (created_at d
 create index if not exists idx_applications_created_at on applications (created_at desc);
 create index if not exists idx_applications_job_id on applications (job_id);
 create index if not exists idx_applications_candidate_id on applications (candidate_id);
+create table if not exists maintenance_runs (
+  name text primary key,
+  note text,
+  ran_at timestamptz not null default now()
+);
 `;
 
 // Run the schema + seed + core-admin upsert once per process. Memoizing it
@@ -350,12 +355,8 @@ async function doEnsureSchema(): Promise<void> {
     try {
     const { rows } = await cq('select count(*)::int as n from users');
     if (rows[0].n === 0) {
-      for (const u of seedUsers) {
-        await cq(
-          `insert into users (id, email, name, role, password) values ($1,$2,$3,$4,$5) on conflict (email) do nothing`,
-          [u.id, u.email, u.name, u.role, u.password || null],
-        );
-      }
+      // Demo sign-ins (seedUsers) are deliberately not inserted: their
+      // passwords are in this public repo.
       for (const j of seedJobs) {
         await cq(
           `insert into jobs (id, title, company, department, location, remote, employment_type, salary_min, salary_max, currency, description, requirements, skills, status, posted_by)
@@ -405,9 +406,124 @@ async function doEnsureSchema(): Promise<void> {
     } catch (e) {
       console.error('[db] core-admin upsert failed (continuing):', (e as Error)?.message);
     }
+
+    await runMaintenance(cq);
   } finally {
     client.release();
   }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Query = (text: string, params?: any[]) => Promise<{ rows: any[]; rowCount: number | null }>;
+
+// One-time data fixes. Each runs once per database (recorded in
+// maintenance_runs) and is safe to run twice, so two cold starts racing
+// through one is harmless. A step that fails is retried on a later start and
+// never blocks the app.
+async function runMaintenance(cq: Query): Promise<void> {
+  const once = async (name: string, step: () => Promise<string>) => {
+    try {
+      const { rows } = await cq('select 1 from maintenance_runs where name = $1', [name]);
+      if (rows.length) return;
+      const note = await step();
+      await cq('insert into maintenance_runs (name, note) values ($1, $2) on conflict (name) do nothing', [name, note]);
+      console.info(`[db] maintenance ${name}: ${note}`);
+    } catch (e) {
+      console.error(`[db] maintenance ${name} failed (will retry):`, (e as Error)?.message);
+    }
+  };
+
+  // Demo sign-ins seeded on first run. Their passwords are in this public
+  // repo, and vcg.com is someone else's domain, so "Forgot password" would
+  // mail a reset code outside the company. Remove the accounts.
+  await once('2026-12-remove-demo-accounts', async () => {
+    const r = await cq(`delete from users where email in ('admin@vcg.com', 'recruiter@vcg.com', 'candidate@vcg.com')`);
+    return `${r.rowCount ?? 0} accounts removed`;
+  });
+
+  // The Childcare roles were taken off Emploi; close the leftover job.
+  await once('2026-12-close-childcare-job', async () => {
+    const r = await cq(
+      `update jobs set status = 'closed', updated_at = now() where title = 'Operations Executive (Childcare)' and status <> 'closed'`,
+    );
+    return `${r.rowCount ?? 0} jobs closed`;
+  });
+
+  // "Al Engineer" (lower-case L) was created by a mistyped link. Move its
+  // applications to "AI Engineer", skipping anyone who already applied there,
+  // and close it.
+  await once('2026-12-merge-al-engineer', async () => {
+    const t = await cq(`select id from jobs where title = 'AI Engineer' order by created_at limit 1`);
+    const target: string | undefined = t.rows[0]?.id;
+    let moved = 0;
+    if (target) {
+      const m = await cq(
+        `update applications a set job_id = $1
+          where a.job_id in (select id from jobs where title = 'Al Engineer')
+            and not exists (select 1 from applications b where b.job_id = $1 and b.candidate_id = a.candidate_id)`,
+        [target],
+      );
+      moved = m.rowCount ?? 0;
+    }
+    const c = await cq(`update jobs set status = 'closed', updated_at = now() where title = 'Al Engineer' and status <> 'closed'`);
+    return `${moved} applications moved, ${c.rowCount ?? 0} jobs closed`;
+  });
+
+  // Re-score existing applications with the résumé-aware matcher, giving
+  // jobs that have no skills their catalog skills first. Scores only go up,
+  // and updated_at is left alone (it shows when an application last moved).
+  // Same logic as POST /api/applications/rescore, which can't be called from
+  // here because the data layer is still starting up.
+  await once('2026-12-rescore-matches', async () => {
+    const { MatchingAgent, candidateMatchText } = await import('./agents/matching');
+    const { findCatalogRole } = await import('./job-catalog');
+    const jobs = new Map<string, { title: string; skills: string[]; requirements: string[] }>();
+    let filled = 0;
+    for (const j of (await cq('select id, title, skills, requirements from jobs')).rows) {
+      let skills: string[] = j.skills || [];
+      let requirements: string[] = j.requirements || [];
+      const role = skills.some((x) => x.trim()) ? undefined : findCatalogRole(j.title);
+      if (role && role.skills.length) {
+        skills = role.skills.map((x) => x.toLowerCase().trim()).filter(Boolean);
+        if (!requirements.length) requirements = role.requirements;
+        await cq(
+          `update jobs set skills = $2, requirements = $3, description = coalesce(nullif(description, ''), $4), updated_at = now() where id = $1`,
+          [j.id, skills, requirements, role.description],
+        );
+        filled++;
+      }
+      jobs.set(j.id, { title: j.title, skills, requirements });
+    }
+
+    const matcher = new MatchingAgent();
+    const { rows } = await cq(
+      `select a.id, a.job_id, a.match_score, a.responses, c.name, c.skills, c.resume_summary, c.resume_text
+         from applications a join candidates c on c.id = a.candidate_id`,
+    );
+    let raised = 0;
+    for (const a of rows) {
+      const job = jobs.get(a.job_id);
+      if (!job) continue;
+      const { score } = matcher.fallback({
+        candidateName: a.name || '',
+        candidateSkills: a.skills || [],
+        candidateSummary: a.resume_summary || undefined,
+        jobTitle: job.title,
+        jobSkills: job.skills,
+        jobRequirements: job.requirements,
+        candidateText: candidateMatchText({
+          resumeText: a.resume_text || '',
+          summary: a.resume_summary || '',
+          responses: Array.isArray(a.responses) ? a.responses : [],
+        }),
+      });
+      if (score > (a.match_score || 0)) {
+        await cq('update applications set match_score = $2 where id = $1', [a.id, score]);
+        raised++;
+      }
+    }
+    return `${filled} jobs given skills, ${raised} of ${rows.length} scores raised`;
+  });
 }
 
 // ── Row mappers ───────────────────────────────────────────────

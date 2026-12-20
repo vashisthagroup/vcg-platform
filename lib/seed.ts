@@ -206,17 +206,20 @@ export const seedApprovals: Approval[] = [
   // sign-off, so no offer/outreach seed approvals are created.
 ];
 
+// Demo sign-ins for local development only (in-memory / GitHub stores). They
+// are never written to the Postgres database the live site uses.
 export const seedUsers: User[] = [
-  { id: 'u-admin', email: 'admin@vcg.com', name: 'VCG Admin', role: 'admin', password: 'Vcg@Admin2026' },
+  { id: 'u-admin', email: 'admin@vcg.com', name: 'VCG Admin', role: 'admin', password: 'demo123' },
   { id: 'u-rec', email: 'recruiter@vcg.com', name: 'Aarav Sharma', role: 'recruiter', password: 'demo123' },
   { id: 'u-cand', email: 'candidate@vcg.com', name: 'Priya Verma', role: 'candidate', password: 'demo123' },
 ];
 
 // Core admin accounts that must always exist and always have the admin role.
-// Unlike seedUsers (inserted only into an empty database), these are upserted
-// on every startup: they are created if missing, and promoted to admin if the
-// person self-signed-up first — their chosen password is kept either way.
+// They are upserted on every startup: created if missing, and promoted to
+// admin if the person self-signed-up first — their chosen password is kept.
+// No password is set here (this repo is public): a newly created core admin
+// signs in once with "Forgot password" to choose one.
 export const coreAdmins: User[] = [
-  { id: 'u-gaurav', email: 'gaurav@vashisthagroup.net', name: 'Gaurav', role: 'admin', password: 'Vcg@Admin2026' },
+  { id: 'u-gaurav', email: 'gaurav@vashisthagroup.net', name: 'Gaurav', role: 'admin' },
 ];
 
