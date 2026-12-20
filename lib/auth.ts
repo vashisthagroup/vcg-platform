@@ -102,6 +102,21 @@ export function parseCookies(header: string | null): Record<string, string> {
   return out;
 }
 
+// Internal VCG staff (Vitae). Agencies are 'client'; job seekers 'candidate'.
+export const STAFF_ROLES = ['admin', 'recruiter', 'employee'];
+
+/** Require a signed-in internal staff member. Returns the user, or a 401/403 response. */
+export async function requireStaff(
+  request: Request,
+): Promise<{ ok: true; user: User } | { ok: false; res: Response }> {
+  const user = await getSessionUser(request);
+  if (!user) return { ok: false, res: Response.json({ error: 'Sign in required.' }, { status: 401 }) };
+  if (!STAFF_ROLES.includes(user.role)) {
+    return { ok: false, res: Response.json({ error: 'Not allowed.' }, { status: 403 }) };
+  }
+  return { ok: true, user };
+}
+
 /** Resolve the authenticated user from the request's session cookie. */
 export async function getSessionUser(request: Request): Promise<User | null> {
   const cookies = parseCookies(request.headers.get('cookie'));

@@ -32,6 +32,6 @@ export async function GET(request: Request) {
     // Governance data is admin-only.
     approvals: isAdmin ? approvals.filter((a) => a.status === 'pending') : [],
     audit: isAdmin ? audit.slice(0, 20) : [],
-    recentAgentRuns: runs.slice(0, 8),
+    recentAgentRuns: isAdmin ? runs.slice(0, 8) : [],
   });
 }

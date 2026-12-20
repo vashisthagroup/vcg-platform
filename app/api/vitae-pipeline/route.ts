@@ -1,4 +1,5 @@
 import { data } from '@/lib/db';
+import { getSessionUser, STAFF_ROLES } from '@/lib/auth';
 import { ApplicationStatus, Application, Candidate, Job } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +36,15 @@ function rel(iso?: string): string {
   return `${m} month${m > 1 ? 's' : ''} ago`;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  // Applicant PII (emails, phones, resumes, answers): signed-in staff only.
+  const user = await getSessionUser(request);
+  if (!user) return Response.json({ error: 'Sign in required.' }, { status: 401 });
+  const isStaff = STAFF_ROLES.includes(user.role);
+  if (!isStaff && user.role !== 'client') {
+    return Response.json({ error: 'Not allowed.' }, { status: 403 });
+  }
+
   // Resilience: the Vitae ATS board must never go blank just because one query
   // hiccups. Each list is guarded independently; a failure degrades that slice
   // to empty and is reported in `_diag` instead of 500-ing the whole board.
@@ -127,7 +136,7 @@ export async function GET() {
   }));
 
   return Response.json({
-    candidates,
+    candidates: isStaff ? candidates : [],
     jobs: mappedJobs,
     ...(Object.keys(diag).length ? { _diag: diag } : {}),
   });

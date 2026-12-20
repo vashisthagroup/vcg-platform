@@ -2091,6 +2091,9 @@ function enterVitae(ws,who){
   el('wsBox').style.display = ws==='internal' ? '' : 'none'; // agencies can't switch workspaces
   el('login').style.display='none';state.view='dashboard';
   resetTeam();resetAgency();render();
+  // The applicant pipeline needs a signed-in staff session, so load it now
+  // (the page-load fetch ran before sign-in and got sample data only).
+  if(ws==='internal' && !window.__pipelineLoaded){ reloadPipeline().then(()=>{ window.__pipelineLoaded=true; render(); }); }
 }
 function vitaeLogout(){
   fetch('/api/auth/logout',{method:'POST'}).catch(()=>{});
@@ -2251,6 +2254,7 @@ function boardDrop(e,stage){
   try{
     const r = await fetch('/api/vitae-pipeline', { headers:{ 'Accept':'application/json' } });
     const j = await r.json();
+    if (r.ok) window.__pipelineLoaded = true;
     if (j && Array.isArray(j.candidates) && j.candidates.length){
       j.candidates.forEach(c=>{ if(!c.source) c.source='Direct'; c.name=cleanName(c.name); });
       state.cands = j.candidates;

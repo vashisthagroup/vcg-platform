@@ -1,5 +1,5 @@
 import { data } from '@/lib/db';
-import { getSessionUser } from '@/lib/auth';
+import { getSessionUser, requireStaff } from '@/lib/auth';
 import { ApplicationStatus } from '@/types';
 import { asString } from '@/lib/validate';
 
@@ -22,6 +22,8 @@ const VALID: ApplicationStatus[] = [
 ];
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireStaff(request);
+  if (!auth.ok) return auth.res;
   const { id } = await params;
   const body = await request.json().catch(() => null);
   if (!body) return Response.json({ error: 'Invalid body' }, { status: 400 });
@@ -38,7 +40,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!existing) return Response.json({ error: 'Application not found' }, { status: 404 });
 
   await data.applications.update(id, { status, updatedAt: new Date().toISOString() });
-  await data.audit.log(asString(body.actor, 120) || 'recruiter', `stage:${status}`, id);
+  await data.audit.log(auth.user.email, `stage:${status}`, id);
 
   const updated = await data.applications.get(id);
   return Response.json({ application: updated });

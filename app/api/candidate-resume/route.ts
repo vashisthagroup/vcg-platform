@@ -1,10 +1,13 @@
 import { data } from '@/lib/db';
 import { asString } from '@/lib/validate';
+import { requireStaff } from '@/lib/auth';
 
 // Serves a candidate's uploaded resume file (captured on apply).
 // Vitae links/iframes to /api/candidate-resume?id=<candidateId> so the
 // Applicants list never has to download every resume up front.
 export async function GET(request: Request) {
+  const auth = await requireStaff(request);
+  if (!auth.ok) return auth.res;
   const id = asString(new URL(request.url).searchParams.get('id'), 80);
   if (!id) return Response.json({ error: 'Missing id' }, { status: 400 });
 
