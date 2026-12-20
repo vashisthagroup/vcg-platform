@@ -223,7 +223,11 @@ class SupabaseBackend implements DataBackend {
       if (error) throw error;
     },
     update: async (id: string, patch: Partial<Application>): Promise<void> => {
-      const { error } = await this.sb.from('applications').update({ ...applicationToRow(patch as Application), updated_at: new Date().toISOString() }).eq('id', id);
+      // Merge with the stored row first: applicationToRow on a partial patch
+      // would write screening = null and wipe the screening result.
+      const cur = await this.applications.get(id);
+      if (!cur) return;
+      const { error } = await this.sb.from('applications').update({ ...applicationToRow({ ...cur, ...patch } as Application), updated_at: patch.updatedAt ?? new Date().toISOString() }).eq('id', id);
       if (error) throw error;
     },
     remove: async (id: string): Promise<void> => {

@@ -497,8 +497,8 @@ class PostgresBackend implements DataBackend {
       if (!cur) return;
       const m = { ...cur, ...patch };
       await getPool().query(
-        `update jobs set title=$2, status=$3, updated_at=now() where id=$1`,
-        [id, m.title, m.status],
+        `update jobs set title=$2, status=$3, description=$4, requirements=$5, skills=$6, updated_at=now() where id=$1`,
+        [id, m.title, m.status, m.description, m.requirements || [], m.skills || []],
       );
     },
   };
@@ -569,7 +569,9 @@ class PostgresBackend implements DataBackend {
       if (!cur) return;
       const m = { ...cur, ...patch };
       await getPool().query(
-        `update applications set status=$2, match_score=$3, job_id=$4, screening=$5, responses=$6, notes=$7, updated_at=now() where id=$1`,
+        // updated_at moves to now unless the caller passes its own (a
+        // re-score keeps the old one so the "last moved" time stays true).
+        `update applications set status=$2, match_score=$3, job_id=$4, screening=$5, responses=$6, notes=$7, updated_at=coalesce($8::timestamptz, now()) where id=$1`,
         [
           id,
           m.status,
@@ -578,6 +580,7 @@ class PostgresBackend implements DataBackend {
           m.screening ? JSON.stringify(m.screening) : null,
           m.responses ? JSON.stringify(m.responses) : null,
           m.notes ?? null,
+          patch.updatedAt ?? null,
         ],
       );
     },

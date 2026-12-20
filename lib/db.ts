@@ -220,7 +220,7 @@ class MemoryBackend implements DataBackend {
       const s = getStore();
       const i = s.applications.findIndex((a) => a.id === id);
       if (i >= 0) {
-        s.applications[i] = { ...s.applications[i], ...patch, updatedAt: new Date().toISOString() };
+        s.applications[i] = { ...s.applications[i], ...patch, updatedAt: patch.updatedAt ?? new Date().toISOString() };
         this.persist();
       }
     },

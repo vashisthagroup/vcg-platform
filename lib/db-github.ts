@@ -183,7 +183,7 @@ class GitHubBackend implements DataBackend {
       const s = await ensure();
       const i = s.applications.findIndex((a) => a.id === id);
       if (i >= 0) {
-        s.applications[i] = { ...s.applications[i], ...patch, updatedAt: now() };
+        s.applications[i] = { ...s.applications[i], ...patch, updatedAt: patch.updatedAt ?? now() };
         await this.commit();
       }
     },

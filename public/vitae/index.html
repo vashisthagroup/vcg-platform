@@ -958,7 +958,7 @@ function viewApplicants(){
   <div class="page-head"><div><h1>${heading}</h1><p>${sub}</p></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       ${appModeToggle()}
-      ${state.workspace==='internal'?`<button class="btn btn-outline" onclick="backfillResumeText()" title="Extract text from stored résumés so they become full-text searchable">📄 Index résumés</button><button class="btn btn-outline" onclick="runDedupe()" title="Merge duplicate candidates (same email or phone) into one record">🧹 Run de-dupe</button>`:''}
+      ${state.workspace==='internal'?`<button class="btn btn-outline" onclick="backfillResumeText()" title="Extract text from stored résumés so they become full-text searchable">📄 Index résumés</button><button class="btn btn-outline" onclick="rescoreMatches()" title="Recompute match scores from résumés and screening answers (scores are only raised, never lowered)">🎯 Re-score matches</button><button class="btn btn-outline" onclick="runDedupe()" title="Merge duplicate candidates (same email or phone) into one record">🧹 Run de-dupe</button>`:''}
       <button class="btn btn-outline" onclick="openImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Import CSV</button>
       <button class="btn btn-orange" onclick="openImport()">+ Add candidates</button>
     </div></div>
@@ -1242,6 +1242,24 @@ async function backfillResumeText(){
     toast('Résumé indexing complete — '+updated+' résumé'+(updated===1?'':'s')+' now full-text searchable.','success');
     await reloadPipeline();render();
   }catch(e){if(t._close)t._close();toast('Indexing failed: '+(e&&e.message||e),'error');}
+}
+
+async function rescoreMatches(){
+  if(!await uiConfirm('Recompute match scores for all applications from their résumés and screening answers? Jobs with no skills listed get them from the role catalog. Scores are only raised, never lowered.',{ok:'Re-score'}))return;
+  let offset=0,raised=0,filled=0,total=0,done=false,guard=0;
+  const t=toast('Re-scoring matches…','info',true);
+  try{
+    while(!done&&guard++<5000){
+      const r=await fetch('/api/applications/rescore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offset,limit:20})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){if(t._close)t._close();toast('Re-scoring failed: '+(j.error||('HTTP '+r.status)),'error');return;}
+      offset=j.nextOffset;raised+=j.raised||0;filled+=j.jobsFilled||0;total=j.total||total;done=!!j.done;
+      if(t._set)t._set('Re-scoring matches… '+Math.min(offset,total).toLocaleString()+' / '+total.toLocaleString()+' ('+raised+' raised)');
+    }
+    if(t._close)t._close();
+    toast('Re-scoring complete: '+raised+' score'+(raised===1?'':'s')+' raised'+(filled?', '+filled+' job'+(filled===1?'':'s')+' given skills from the catalog':'')+'.','success');
+    await reloadPipeline();render();
+  }catch(e){if(t._close)t._close();toast('Re-scoring failed: '+(e&&e.message||e),'error');}
 }
 
 function viewCandidate(){
