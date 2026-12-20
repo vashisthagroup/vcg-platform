@@ -172,6 +172,7 @@ button{font-family:inherit;cursor:pointer}
 .b-active{background:var(--green-bg);color:var(--green-tx)}
 .b-draft{background:var(--bg-soft-2);color:#5a6176}
 .b-paused{background:var(--amber-bg);color:var(--amber-tx)}
+.b-closed{background:var(--bg-soft-2);color:#5a6176}
 
 /* Candidate detail */
 .back{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--body);font-size:.9rem;margin-bottom:16px;background:none;border:none}
@@ -868,10 +869,11 @@ function viewDashboard(){
 
 function viewJobs(){
   const ag=isAgency();
-  const jobs=ag?state.jobs.filter(j=>j.status==='active'):state.jobs;
+  // Closed jobs go last so open roles stay at the top.
+  const jobs=ag?state.jobs.filter(j=>j.status==='active'):state.jobs.slice().sort((a,b)=>(a.status==='closed')-(b.status==='closed'));
   return `
   ${agencyBanner()}
-  <div class="page-head"><div><h1>${ag?'Roles open to you':'Jobs'}</h1><p>${ag?'Roles shared with your agency. Open one to submit or track your candidates.':'Create, pause and remove openings. Each appears on the Emploi careers site.'}</p></div>
+  <div class="page-head"><div><h1>${ag?'Roles open to you':'Jobs'}</h1><p>${ag?'Roles shared with your agency. Open one to submit or track your candidates.':'Create, close and reopen openings. A closed job keeps its applicants but takes no new applications.'}</p></div>
     ${ag?'':`<div style="display:flex;gap:10px"><button class="btn btn-outline" id="importRolesBtn">⬇ Import VCG Global roles</button><button class="btn btn-orange" id="addJobBtn">＋ Add job</button></div>`}</div>
   <div class="jobs-grid">
     ${jobs.map(j=>{const n=wsCands().filter(c=>c.role===j.title).length;return `
@@ -886,7 +888,7 @@ function viewJobs(){
           <div class="job-actions">
             <button class="btn btn-ghost btn-sm" onclick="openJob('${j.id}')">Details</button>
             <button class="btn btn-ghost btn-sm" onclick="viewJobApplicants('${j.title.replace(/'/g,"\\'")}')">Applicants</button>
-            <button class="btn btn-danger btn-sm" onclick="delJob('${j.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+            ${jobStatusBtn(j)}
           </div></div>
       </div>`}).join('')}
   </div>`;
@@ -905,7 +907,7 @@ function viewJob(){
         ${(j.salary||j.priority||j.owner)?`<div class="meta" style="color:var(--body);font-size:.9rem;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap">${j.salary?`<span>💰 ${j.salary}</span>`:''}${j.priority?`<span>· Priority: <b>${j.priority}</b></span>`:''}${j.owner?`<span>· Hiring manager: <b>${j.owner}</b></span>`:''}</div>`:''}</div>
       <div style="display:flex;gap:8px;align-items:center"><span class="badge b-${j.status}">${j.status}</span>
         <button class="btn btn-outline btn-sm" onclick="viewJobApplicants('${j.title.replace(/'/g,"\\'")}')">${n} applicant${n===1?'':'s'}</button>
-        <button class="btn btn-danger btn-sm" onclick="delJob('${j.id}')">Delete</button></div>
+        ${jobStatusBtn(j,true)}</div>
     </div>
     ${j.desc?`<p style="color:var(--body);font-size:.96rem;margin-top:16px;max-width:70ch">${j.desc}</p>`:''}
     ${(j.skills&&j.skills.length)?`<div style="margin-top:20px"><div class="sub-h">Skills</div><div>${j.skills.map(s=>`<span class="skill">${s}</span>`).join('')}</div></div>`:''}
@@ -1690,7 +1692,25 @@ async function bulkEmailSend(){
 function setStage(id,s){const c=appById(id);if(c){c.stage=s;c.timeline.unshift([`Moved to ${s}`,'just now','Stage updated by recruiter.']);persistStage(c);}render();}
 function advance(id){const c=appById(id);if(!c)return;const i=STAGES.indexOf(c.stage);if(i>=0&&i<STAGES.length-1){c.stage=STAGES[i+1];c.timeline.unshift([`Moved to ${c.stage}`,'just now','Advanced to next stage.']);persistStage(c);}render();}
 function extendOffer(id){const c=appById(id);if(c){c.offer={ctc:'₹— LPA + ESOPs',status:'Extended',sent:'just now'};c.stage='Offer';c.timeline.unshift(['Offer extended','just now','Draft offer created.']);}render();}
-async function delJob(id){const j=state.jobs.find(x=>x.id===id);if(await uiConfirm(`Delete "${j.title}"? This removes the opening.`,{danger:true,ok:'Delete'})){state.jobs=state.jobs.filter(x=>x.id!==id);render();toast('Opening removed.','success');}}
+// Close / reopen a job (saved on the server). Closing keeps the job and its
+// applicants; it only stops new Emploi applications landing on it.
+function jobStatusBtn(j,full){
+  if(isAgency())return '';
+  return j.status==='closed'
+    ?`<button class="btn btn-outline btn-sm" onclick="setJobStatus('${j.id}','active')">Reopen</button>`
+    :`<button class="btn btn-danger btn-sm" onclick="setJobStatus('${j.id}','closed')">${full?'Close job':'Close'}</button>`;
+}
+async function setJobStatus(id,status){
+  const j=state.jobs.find(x=>x.id===id); if(!j)return;
+  const closing=status==='closed';
+  if(closing&&!await uiConfirm(`Close "${j.title}"? It stops taking new applications from Emploi. Its applicants stay in Vitae, and you can reopen it at any time.`,{danger:true,ok:'Close job'}))return;
+  try{
+    const r=await fetch('/api/jobs/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){toast((closing?'Could not close the job: ':'Could not reopen the job: ')+(d.error||('HTTP '+r.status)),'error');return;}
+    j.status=status;render();toast(closing?'Job closed.':'Job reopened.','success');
+  }catch(e){toast('Could not update the job: '+(e&&e.message||e),'error');}
+}
 function viewJobApplicants(title){state.view='applicants';state.filter='All';state.jobFilter=title;state.q='';if(el('search'))el('search').value='';render();}
 function clearJobFilter(){state.jobFilter=null;state.filter='All';state.q='';if(el('search'))el('search').value='';render();}
 

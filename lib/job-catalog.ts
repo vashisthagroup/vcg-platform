@@ -77,20 +77,25 @@ export async function ensureJobSkills(job: Job): Promise<Job> {
 /**
  * The job an Emploi application for `roleTitle` belongs to. Public visitors
  * can send any title, so new jobs are only ever created from the catalog:
- *   1. a job with exactly this title;
+ *   1. an open job with exactly this title;
  *   2. the catalog role this title names (created once if missing);
  *   3. otherwise the "General application" job.
+ * A job closed in Vitae is skipped, and is never re-created: applications
+ * for it go to "General application" instead.
  */
 export async function resolveJobForRole(roleTitle: string): Promise<Job> {
   const all = await data.jobs.list();
-  const byTitle = (t: string) => all.find((j) => key(j.title) === key(t));
+  const byTitle = (t: string) => all.find((j) => key(j.title) === key(t) && j.status !== 'closed');
+  const closed = (t: string) => all.some((j) => key(j.title) === key(t) && j.status === 'closed');
 
   const exact = byTitle(roleTitle);
   if (exact) return ensureJobSkills(exact);
 
-  const role = findCatalogRole(roleTitle) ?? VCG_ROLES.find((r) => r.title === GENERAL_APPLICATION);
+  const general = VCG_ROLES.find((r) => r.title === GENERAL_APPLICATION);
+  let role = findCatalogRole(roleTitle) ?? general;
+  if (role && role !== general && !byTitle(role.title) && closed(role.title)) role = general;
   if (!role) throw new Error('General application role missing from the catalog');
-  const existing = byTitle(role.title);
+  const existing = byTitle(role.title) ?? all.find((j) => key(j.title) === key(role.title));
   if (existing) return ensureJobSkills(existing);
 
   const job = jobFromRole(role, 'emploi');

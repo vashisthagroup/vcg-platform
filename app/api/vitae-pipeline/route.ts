@@ -127,7 +127,7 @@ export async function GET(request: Request) {
     department: j.department,
     location: j.location,
     type: j.employmentType,
-    status: j.status === 'active' ? 'active' : j.status === 'paused' ? 'paused' : 'active',
+    status: j.status === 'closed' ? 'closed' : j.status === 'paused' ? 'paused' : 'active',
     openings: '—',
     desc: j.description || '',
     skills: j.skills || [],

@@ -568,6 +568,19 @@ const SCREENING = {
 // ---------- Resolve role from ?role= ----------
 const params = new URLSearchParams(location.search);
 let roleKey = params.get('role') ? decodeURIComponent(params.get('role')) : 'AI Engineer';
+// Repair links with a mistyped or differently-cased role, such as
+// "Al Engineer" (lower-case L) in a shared post, and fix the address bar so
+// the link people copy from here is the right one.
+const ROLE_TYPOS = {'al engineer':'AI Engineer'};
+(function(){
+  const k = roleKey.trim().toLowerCase().replace(/\s+/g,' ');
+  const known = Object.keys(JOBS).concat((window.VCG_JOBS||[]).map(j => j.title));
+  const fixed = ROLE_TYPOS[k] || known.find(t => t.toLowerCase() === k);
+  if (fixed && fixed !== roleKey) {
+    roleKey = fixed;
+    try { const u = new URL(location.href); u.searchParams.set('role', fixed); history.replaceState(null, '', u); } catch(_){}
+  }
+})();
 if (!JOBS[roleKey]) {
   // Look the role up in the full VCG catalog (Micro1 + Nablon)
   const cat = (window.VCG_JOBS||[]).find(j => j.title === roleKey);
