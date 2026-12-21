@@ -18,6 +18,35 @@ const ALIASES: Record<string, string> = {
   other: 'General application',
 };
 
+// Client roles were renamed to drop the client's name. Links already shared
+// with the old titles still reach the role: the old titles are kept here only
+// as roleHash() values, so the names stay off the site. public/emploi/apply.html
+// holds the same table.
+const RENAMED_ROLES: Record<string, string> = {
+  be382d1c: 'MI Technician (Smart Metering)',
+  '9ae13d3f': 'Eyewear Consultant (EC)',
+  '8fd902be': 'Store Manager (Eyewear Retail)',
+  '449b0e06': 'Optometrist',
+  eed655b: 'Staff Nurse (Bengaluru)',
+  '271e088d': 'Doctor (Permanent)',
+  '97458a9b': 'Sales Executive (Steel / B2B)',
+  '4136853c': 'Territory Sales Representative',
+  '4b38985c': 'Advertising Executive',
+  '3d633119': 'Executive – Administration',
+  '69c08330': 'Travel Packages Sales',
+  '34288cef': 'Outbound Sales (Banking Process)',
+};
+
+/** FNV-1a of the title's letters and digits, lower-cased (same as apply.html). */
+export function roleHash(title: string): string {
+  let h = 0x811c9dc5;
+  for (const c of title.toLowerCase().replace(/[^a-z0-9]/g, '')) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16);
+}
+
 export const GENERAL_APPLICATION = 'General application';
 
 const key = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -28,7 +57,7 @@ export function findCatalogRole(title: string): VcgRole | undefined {
   if (!k) return undefined;
   const exact = VCG_ROLES.find((r) => key(r.title) === k);
   if (exact) return exact;
-  const alias = ALIASES[k];
+  const alias = ALIASES[k] ?? RENAMED_ROLES[roleHash(k)];
   return alias ? VCG_ROLES.find((r) => r.title === alias) : undefined;
 }
 

@@ -10,7 +10,7 @@
 
 export interface VcgRole {
   title: string;
-  company?: string; // hiring client; defaults to 'VCG'
+  company?: string; // defaults to 'VCG'; leave unset (client names are never shown publicly)
   category: string;
   department: string;
   location: string;
@@ -409,10 +409,11 @@ export const VCG_ROLES: VcgRole[] = [
     description: 'Full-time role at a fast-growing home services startup (3 to 5 openings). Run customer experience and escalations. CTC ₹5–5.5 LPA. 6 days a week, 11 AM to 8 PM. Work from home for now, on your own laptop; from January, hybrid at the Whitefield office (3 days in office, 3 days from home). Preference for candidates living in or near Whitefield.',
   },
 
-  // ---------------- Client roles (hiring partners) ----------------
+  // ---------------- Client roles ----------------
+  // Listed under VCG: never put the client's name in a title, company or
+  // description, since all of it is shown on the public site and /api/jobs.
   {
-    title: 'MI Technician — EDF (Smart Metering)',
-    company: 'EDF International Networks India',
+    title: 'MI Technician (Smart Metering)',
     category: 'Field & Technician Roles', department: 'Field Operations',
     location: 'Gujarat · Multiple circles', remote: false, employmentType: 'Full-time',
     openings: 1550, high: true, exp: 'ITI / Diploma · Freshers welcome', payLo: null, payHi: null,
@@ -421,11 +422,10 @@ export const VCG_ROLES: VcgRole[] = [
       'ITI / Diploma.',
       'Freshers welcome.',
     ],
-    description: 'MI Technician roles with EDF International Networks India on a smart-metering programme across multiple circles in Gujarat. ITI / Diploma; freshers welcome.',
+    description: 'VCG is hiring MI Technicians for a smart-metering programme across multiple circles in Gujarat. ITI / Diploma; freshers welcome.',
   },
   {
-    title: 'Eyewear Consultant (EC) — Titan Eye+',
-    company: 'Titan Eye+',
+    title: 'Eyewear Consultant (EC)',
     category: 'Retail & Supermarkets', department: 'Retail',
     location: 'Bengaluru · Hyderabad · Kerala', remote: false, employmentType: 'Full-time',
     openings: 20, high: true, exp: '0–4 years', payLo: null, payHi: null,
@@ -433,11 +433,10 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       '0–4 years of experience.',
     ],
-    description: 'Eyewear Consultant roles at Titan Eye+ in Bengaluru, Hyderabad and Kerala. 0–4 years of experience.',
+    description: 'VCG is hiring Eyewear Consultants in Bengaluru, Hyderabad and Kerala. 0–4 years of experience.',
   },
   {
-    title: 'Store Manager — Titan Eye+',
-    company: 'Titan Eye+',
+    title: 'Store Manager (Eyewear Retail)',
     category: 'Retail & Supermarkets', department: 'Retail',
     location: 'Bengaluru · Hyderabad · Trivandrum', remote: false, employmentType: 'Full-time',
     openings: 6, exp: '3+ years retail', payLo: null, payHi: null,
@@ -445,11 +444,10 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       '3+ years of retail experience.',
     ],
-    description: 'Store Manager roles at Titan Eye+ in Bengaluru, Hyderabad and Trivandrum. 3+ years of retail experience.',
+    description: 'VCG is hiring Store Managers for eyewear retail stores in Bengaluru, Hyderabad and Trivandrum. 3+ years of retail experience.',
   },
   {
-    title: 'Optometrist — Titan Eye+',
-    company: 'Titan Eye+',
+    title: 'Optometrist',
     category: 'Retail & Supermarkets', department: 'Retail',
     location: 'Bengaluru · Kerala', remote: false, employmentType: 'Full-time',
     openings: 6, exp: 'B.Optom / D.Optom', payLo: null, payHi: null,
@@ -457,11 +455,10 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       'B.Optom or D.Optom.',
     ],
-    description: 'Optometrist roles at Titan Eye+ in Bengaluru and Kerala. B.Optom / D.Optom.',
+    description: 'VCG is hiring Optometrists in Bengaluru and Kerala. B.Optom / D.Optom.',
   },
   {
-    title: 'Staff Nurse — Zypheal',
-    company: 'Zypheal',
+    title: 'Staff Nurse (Bengaluru)',
     category: 'Healthcare & Hospitals', department: 'Nursing',
     location: 'Bengaluru', remote: false, employmentType: 'Full-time',
     openings: 10, exp: '0–5 years', payLo: null, payHi: null,
@@ -470,11 +467,10 @@ export const VCG_ROLES: VcgRole[] = [
       'GNM or B.Sc Nursing.',
       '0–5 years of experience.',
     ],
-    description: 'Staff Nurse roles at Zypheal in Bengaluru. GNM / B.Sc Nursing, 0–5 years.',
+    description: 'VCG is hiring Staff Nurses in Bengaluru. GNM / B.Sc Nursing, 0–5 years.',
   },
   {
-    title: 'Doctor (Permanent) — Zypheal',
-    company: 'Zypheal',
+    title: 'Doctor (Permanent)',
     category: 'Healthcare & Hospitals', department: 'Clinical',
     location: 'Bengaluru', remote: false, employmentType: 'Full-time',
     openings: 3, exp: 'Post-PG', payLo: null, payHi: null,
@@ -482,11 +478,10 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       'MBBS with MD/PG (post-PG).',
     ],
-    description: 'Permanent doctor roles at Zypheal in Bengaluru. MBBS, MD/PG.',
+    description: 'VCG is hiring permanent doctors in Bengaluru. MBBS, MD/PG.',
   },
   {
-    title: 'Sales Executive — Z V Steels',
-    company: 'Z V Steels Pvt. Ltd.',
+    title: 'Sales Executive (Steel / B2B)',
     category: 'Sales', department: 'Sales',
     location: 'Mumbai · Contractual', remote: false, employmentType: 'Contract',
     openings: 4, exp: 'Field sales', payLo: null, payHi: null,
@@ -494,11 +489,10 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       'Field sales background.',
     ],
-    description: 'Contractual Sales Executive roles at Z V Steels Pvt. Ltd. in Mumbai: B2B industrial / steel sales and client acquisition.',
+    description: 'VCG is hiring contractual Sales Executives in Mumbai: B2B industrial / steel sales and client acquisition.',
   },
   {
-    title: 'Territory Sales Representative — Gulf Oil',
-    company: 'Gulf Oil',
+    title: 'Territory Sales Representative',
     category: 'Sales', department: 'Sales',
     location: 'Pan India', remote: false, employmentType: 'Full-time',
     openings: 5, exp: 'Field sales', payLo: null, payHi: null,
@@ -506,11 +500,10 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       'Field sales background.',
     ],
-    description: 'Territory Sales Representative roles at Gulf Oil across India: territory sales and distributor management.',
+    description: 'VCG is hiring Territory Sales Representatives across India: territory sales and distributor management.',
   },
   {
-    title: 'Advertising Executive — Bajaj Electricals',
-    company: 'Bajaj Electricals',
+    title: 'Advertising Executive',
     category: 'Marketing & Advertising', department: 'Marketing',
     location: 'India', remote: false, employmentType: 'Full-time',
     openings: 2, exp: 'Experienced', payLo: null, payHi: null,
@@ -518,11 +511,10 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       'Advertising / brand-marketing experience.',
     ],
-    description: 'Advertising Executive roles at Bajaj Electricals: advertising, brand marketing and campaign management.',
+    description: 'VCG is hiring Advertising Executives: advertising, brand marketing and campaign management.',
   },
   {
-    title: 'Executive – Administration — JCB India',
-    company: 'JCB India',
+    title: 'Executive – Administration',
     category: 'Operations', department: 'Administration',
     location: 'India', remote: false, employmentType: 'Full-time',
     openings: 1, exp: 'Experienced', payLo: null, payHi: null,
@@ -530,11 +522,10 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       'Administration / office-operations experience.',
     ],
-    description: 'Administration Executive role at JCB India: administration, office operations and coordination.',
+    description: 'VCG is hiring an Administration Executive: administration, office operations and coordination.',
   },
   {
-    title: 'Travel Packages Sales (SOTC) — Digitide',
-    company: 'Digitide Solutions',
+    title: 'Travel Packages Sales',
     category: 'BPO & Customer Experience', department: 'Sales',
     location: 'Airoli · Navi Mumbai', remote: false, employmentType: 'Full-time',
     openings: 30, high: true, exp: 'Freshers & experienced', payLo: null, payHi: null,
@@ -542,11 +533,10 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       'Freshers and experienced candidates welcome.',
     ],
-    description: 'Travel package sales for the SOTC process at Digitide Solutions in Airoli, Navi Mumbai: domestic and international packages, upselling and customer handling.',
+    description: 'VCG is hiring for travel package sales in Airoli, Navi Mumbai: domestic and international packages, upselling and customer handling.',
   },
   {
-    title: 'Outbound Sales (Kotak Process) — Digitide',
-    company: 'Digitide Solutions',
+    title: 'Outbound Sales (Banking Process)',
     category: 'BPO & Customer Experience', department: 'Sales',
     location: 'Pan India', remote: false, employmentType: 'Full-time',
     openings: 25, exp: 'Freshers welcome', payLo: null, payHi: null,
@@ -554,7 +544,7 @@ export const VCG_ROLES: VcgRole[] = [
     requirements: [
       'Freshers welcome.',
     ],
-    description: 'Outbound tele-sales for the Kotak banking process at Digitide Solutions. Freshers welcome.',
+    description: 'VCG is hiring for outbound tele-sales on a banking process. Freshers welcome.',
   },
 
   // ---------------- General ----------------

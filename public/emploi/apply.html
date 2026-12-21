@@ -572,10 +572,14 @@ let roleKey = params.get('role') ? decodeURIComponent(params.get('role')) : 'AI 
 // "Al Engineer" (lower-case L) in a shared post, and fix the address bar so
 // the link people copy from here is the right one.
 const ROLE_TYPOS = {'al engineer':'AI Engineer'};
+// Roles renamed to drop the client's name, keyed by a hash of the old title
+// (same table and hash as lib/job-catalog.ts), so old shared links still work.
+const RENAMED_ROLES = {be382d1c:'MI Technician (Smart Metering)','9ae13d3f':'Eyewear Consultant (EC)','8fd902be':'Store Manager (Eyewear Retail)','449b0e06':'Optometrist',eed655b:'Staff Nurse (Bengaluru)','271e088d':'Doctor (Permanent)','97458a9b':'Sales Executive (Steel / B2B)','4136853c':'Territory Sales Representative','4b38985c':'Advertising Executive','3d633119':'Executive – Administration','69c08330':'Travel Packages Sales','34288cef':'Outbound Sales (Banking Process)'};
+function roleHash(t){let h=0x811c9dc5;for(const c of t.toLowerCase().replace(/[^a-z0-9]/g,'')){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16);}
 (function(){
   const k = roleKey.trim().toLowerCase().replace(/\s+/g,' ');
   const known = Object.keys(JOBS).concat((window.VCG_JOBS||[]).map(j => j.title));
-  const fixed = ROLE_TYPOS[k] || known.find(t => t.toLowerCase() === k);
+  const fixed = ROLE_TYPOS[k] || known.find(t => t.toLowerCase() === k) || RENAMED_ROLES[roleHash(k)];
   if (fixed && fixed !== roleKey) {
     roleKey = fixed;
     try { const u = new URL(location.href); u.searchParams.set('role', fixed); history.replaceState(null, '', u); } catch(_){}

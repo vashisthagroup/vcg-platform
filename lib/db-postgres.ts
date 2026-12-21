@@ -12,6 +12,7 @@ import { Pool } from 'pg';
 import { DataBackend } from './db';
 import { Job, Candidate, Application, Approval, AuditEvent, AgentRun, User } from '@/types';
 import { seedJobs, seedCandidates, seedApplications, seedApprovals, coreAdmins } from './seed';
+import { VCG_ROLES } from './vcg-roles';
 
 // Accept the common Postgres connection-string env names so a one-click
 // Vercel/Neon integration works without renaming (it sets POSTGRES_URL).
@@ -447,6 +448,37 @@ async function runMaintenance(cq: Query): Promise<void> {
       `update jobs set status = 'closed', updated_at = now() where title = 'Operations Executive (Childcare)' and status <> 'closed'`,
     );
     return `${r.rowCount ?? 0} jobs closed`;
+  });
+
+  // Client roles are listed under VCG, without the client's name. Rename the
+  // jobs imported before that (by id, so the names stay out of this public
+  // repo) to their catalog title and description.
+  await once('2026-12-hide-client-names', async () => {
+    const renamed: [string, string][] = [
+      ['job-1ac72fc8', 'MI Technician (Smart Metering)'],
+      ['job-70dfef9d', 'Eyewear Consultant (EC)'],
+      ['job-4071aee8', 'Store Manager (Eyewear Retail)'],
+      ['job-679f388c', 'Optometrist'],
+      ['job-da369041', 'Staff Nurse (Bengaluru)'],
+      ['job-a7c27a46', 'Doctor (Permanent)'],
+      ['job-b2babbfe', 'Sales Executive (Steel / B2B)'],
+      ['job-53a4ac47', 'Territory Sales Representative'],
+      ['job-d8d4692e', 'Advertising Executive'],
+      ['job-0b514b69', 'Executive – Administration'],
+      ['job-6e370942', 'Travel Packages Sales'],
+      ['job-bbb8d96f', 'Outbound Sales (Banking Process)'],
+    ];
+    let n = 0;
+    for (const [id, title] of renamed) {
+      const role = VCG_ROLES.find((r) => r.title === title);
+      if (!role) continue;
+      const r = await cq(
+        `update jobs set title = $2, company = 'VCG', description = $3, updated_at = now() where id = $1`,
+        [id, title, role.description],
+      );
+      n += r.rowCount ?? 0;
+    }
+    return `${n} jobs renamed`;
   });
 
   // "Al Engineer" (lower-case L) was created by a mistyped link. Move its
