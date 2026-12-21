@@ -40,7 +40,7 @@ export const VCG_ROLES: VcgRole[] = [
   {
     title: 'Production AI Engineer (Agentic AI)',
     category: 'AI & Technology', department: 'Engineering',
-    location: 'Bangalore / Remote', remote: true, employmentType: 'Full-time',
+    location: 'Bangalore / Remote', remote: true, employmentType: 'Contract',
     openings: 40, high: true, exp: '2–6 years', payLo: null, payHi: null,
     skills: ['Agentic AI', 'LangGraph', 'CrewAI', 'AutoGen', 'AI agents', 'LLMs'],
     requirements: [
@@ -49,7 +49,7 @@ export const VCG_ROLES: VcgRole[] = [
       'Good communication skills for client-facing discussions.',
       '2 to 6 years of experience. BE / B.Tech or M.Tech preferred.',
     ],
-    description: 'VCG is hiring AI Engineers with hands-on Agentic AI experience for one of our clients: Bangalore or remote, long-term or short-term. 2 to 6 years of experience; BE / B.Tech or M.Tech preferred. Fill out the 5-minute screening form: https://lnkd.in/daVBhwFr',
+    description: 'VCG is hiring AI Engineers with hands-on Agentic AI experience for one of our clients: Bangalore or remote, on a long-term or short-term contract. 2 to 6 years of experience; BE / B.Tech or M.Tech preferred. Fill out the 5-minute screening form: https://lnkd.in/daVBhwFr',
   },
   {
     title: 'Walk-In Drive: Developers (4–8 yrs)',

@@ -371,9 +371,9 @@ const specialistPerks = [
 const JOBS = {
   'AI Engineer':{icon:'brain',drive:'Rolling',openings:'20–40 / month',location:'Bangalore / Remote',
     screeningUrl:'https://lnkd.in/daVBhwFr',
-    chips:[['pin','Bangalore / Remote'],['clock','Long-term or short-term'],['cal','2–6 yrs experience',1],['clock','BE / B.Tech or M.Tech preferred'],['users','Client role']],
+    chips:[['pin','Bangalore / Remote'],['clock','Contract · long-term or short-term'],['cal','2–6 yrs experience',1],['clock','BE / B.Tech or M.Tech preferred'],['users','Client role']],
     skills:['Agentic AI','Production AI agents','LangGraph','CrewAI','AutoGen','LLMs','Deployment','Client communication'],
-    summary:"VCG is hiring AI Engineers with hands-on Agentic AI experience for one of our clients: Bangalore or remote, long-term or short-term. 2 to 6 years of experience; BE / B.Tech or M.Tech preferred.",
+    summary:"VCG is hiring AI Engineers with hands-on Agentic AI experience for one of our clients: Bangalore or remote, on a long-term or short-term contract. 2 to 6 years of experience; BE / B.Tech or M.Tech preferred.",
     doLabel:"What you'll do",do:[
       '<b>Build and deploy AI agents</b> — ship production-grade agents for a VCG client.',
       '<b>Work with agent frameworks</b> — hands-on with LangGraph, CrewAI or AutoGen.',
@@ -590,11 +590,12 @@ if (!JOBS[roleKey]) {
   const cat = (window.VCG_JOBS||[]).find(j => j.title === roleKey);
   if (cat) {
     const pay = cat.payLo!=null ? ('$'+cat.payLo+'–$'+cat.payHi+'/hour') : 'Competitive';
+    const et = cat.payLo!=null ? 'Contract, flexible' : (cat.employmentType || 'Full-time');
     const wm = /hybrid/i.test(cat.location||'') ? 'Hybrid' : (/remote|anywhere|global/i.test(cat.location||'') ? 'Remote' : 'On-site');
     JOBS[roleKey] = {external:(cat.applyLinks&&cat.applyLinks.length)?cat.applyLinks:null, icon:'brain', drive:'Rolling', openings:cat.openings!=null?String(cat.openings):'Rolling', location:cat.location||'Remote · Global',
-      chips:[['pin',cat.location||'Remote · Global'],['cal',cat.payLo!=null?'Contract, flexible':'Full-time',1],['clock',wm],['users',cat.category]],
+      chips:[['pin',cat.location||'Remote · Global'],['cal',et,1],['clock',wm],['users',cat.category]],
       skills:(cat.skills&&cat.skills.length)?cat.skills:[cat.category],
-      summary:`Join Emploi's ${cat.category} team as ${roleKey}. ${cat.payLo!=null?('Flexible, remote-friendly engagement paying '+pay+'.'):'A full-time role on our team.'} Bring your real-world expertise to help build and evaluate next-generation AI.`,
+      summary:`Join Emploi's ${cat.category} team as ${roleKey}. ${cat.payLo!=null?('Flexible, remote-friendly engagement paying '+pay+'.'):(et==='Full-time'?'A full-time role on our team.':`A ${et.toLowerCase()} role with VCG.`)} Bring your real-world expertise to help build and evaluate next-generation AI.`,
       doLabel:"What you'll do", do:specialistDo, look:specialistLook(cat.category.toLowerCase()), perks:[`Pay: ${pay}.`, 'Flexible, remote-friendly engagement.', 'Work that shapes frontier AI.']};
   } else {
     JOBS[roleKey] = {icon:'brain',drive:'Rolling',openings:'Open',location:'Remote · Global',

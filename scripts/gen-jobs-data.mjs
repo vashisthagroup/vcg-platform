@@ -29,6 +29,7 @@ const jobs = roles.map((r) => ({
   skills: r.skills,
   moreSkills: Math.max(0, (r.skills?.length || 0) - 3),
   category: r.category,
+  employmentType: r.employmentType,
   location: r.location,
   exp: r.exp,
   ...(r.applyLinks?.length ? { applyLinks: r.applyLinks } : {}),

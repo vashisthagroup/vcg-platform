@@ -495,6 +495,19 @@ async function runMaintenance(cq: Query): Promise<void> {
     return `${r.rowCount ?? 0} jobs updated`;
   });
 
+  // The AI Engineer role is a contract (long-term or short-term). Set the
+  // employment type on both open jobs for it to the catalog's.
+  await once('2026-12-ai-engineer-contract', async () => {
+    const role = VCG_ROLES.find((r) => r.title === 'Production AI Engineer (Agentic AI)');
+    if (!role) return 'catalog role missing, nothing changed';
+    const r = await cq(
+      `update jobs set employment_type = $1, updated_at = now()
+        where title in ('AI Engineer', 'Production AI Engineer (Agentic AI)') and status <> 'closed'`,
+      [role.employmentType],
+    );
+    return `${r.rowCount ?? 0} jobs updated`;
+  });
+
   // "Al Engineer" (lower-case L) was created by a mistyped link. Move its
   // applications to "AI Engineer", skipping anyone who already applied there,
   // and close it.
