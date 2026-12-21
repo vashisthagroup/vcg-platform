@@ -481,6 +481,20 @@ async function runMaintenance(cq: Query): Promise<void> {
     return `${n} jobs renamed`;
   });
 
+  // The AI Engineer role moved from "Remote · Travel required" to Bangalore /
+  // Remote. Update both open jobs for it (the Emploi "AI Engineer" job and the
+  // imported catalog job) to the catalog location.
+  await once('2026-12-ai-engineer-location', async () => {
+    const role = VCG_ROLES.find((r) => r.title === 'Production AI Engineer (Agentic AI)');
+    if (!role) return 'catalog role missing, nothing changed';
+    const r = await cq(
+      `update jobs set location = $1, updated_at = now()
+        where title in ('AI Engineer', 'Production AI Engineer (Agentic AI)') and status <> 'closed'`,
+      [role.location],
+    );
+    return `${r.rowCount ?? 0} jobs updated`;
+  });
+
   // "Al Engineer" (lower-case L) was created by a mistyped link. Move its
   // applications to "AI Engineer", skipping anyone who already applied there,
   // and close it.
