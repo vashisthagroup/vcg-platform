@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AppShell from "./components/AppShell";
+import FestiveBackground from "./components/FestiveBackground";
 import { useApp } from "./providers";
 
 const MODULES = [
@@ -61,8 +62,9 @@ export default function Home() {
 
   return (
     <AppShell>
+      <FestiveBackground />
       {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="relative overflow-hidden rounded-[28px] border border-[#e9ebf2] bg-white px-6 py-16 text-center sm:px-10 sm:py-24">
+      <section className="festive-surface relative overflow-hidden rounded-[28px] border border-[#e9ebf2] bg-white px-6 py-16 text-center sm:px-10 sm:py-24">
         {/* animated background */}
         <div className="hero-anim" aria-hidden="true">
           <div className="hero-grid" />
