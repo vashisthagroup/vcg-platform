@@ -30,8 +30,8 @@ textarea{resize:vertical}
 .msg.err{color:var(--red-tx)}.msg.ok{color:var(--green-tx)}
 
 /* ---- Auth gate ---- */
-.gate{position:fixed;inset:0;display:grid;place-items:center;padding:22px;background:linear-gradient(130deg,#0f1430,#1b2347 55%,#141a35)}
-.gate::before{content:"";position:absolute;inset:0;opacity:.6;background:radial-gradient(50% 90% at 12% 0%,rgba(245,146,62,.22),transparent 55%),radial-gradient(50% 90% at 100% 100%,rgba(47,91,234,.4),transparent 55%)}
+.gate{position:fixed;inset:0;display:grid;place-items:safe center;overflow-y:auto;padding:22px;background:linear-gradient(130deg,#0f1430,#1b2347 55%,#141a35)}
+.gate::before{content:"";position:fixed;inset:0;opacity:.6;background:radial-gradient(50% 90% at 12% 0%,rgba(245,146,62,.22),transparent 55%),radial-gradient(50% 90% at 100% 100%,rgba(47,91,234,.4),transparent 55%)}
 .gate-card{position:relative;background:#fff;border-radius:20px;box-shadow:0 30px 70px -25px rgba(0,0,0,.55);width:100%;max-width:440px;overflow:hidden}
 .gate-top{padding:26px 30px 0;text-align:center}
 .gate-logo{height:46px;width:46px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;margin:0 auto 12px;font-size:1.05rem}
@@ -67,6 +67,13 @@ textarea{resize:vertical}
 .hide{display:none!important}
 .chk{display:flex;align-items:center;gap:9px;font-size:.9rem;font-weight:600;color:var(--ink);margin-top:26px}
 .chk input{width:auto}
+/* ---- Festival theme (public/festive.js) ---- */
+.festive-logo{max-width:210px;margin:0 auto}
+html[data-festival] .gate{background:none}
+html[data-festival] .gate::before,html[data-festival] .gate-logo{display:none}
+html[data-festival] .gate-top{padding-top:14px}
+html[data-festival] .gate-card{box-shadow:0 24px 60px -24px rgba(18,23,53,.4)}
+html[data-festival] .vcgf-top{top:0}
 </style>
 </head>
 <body>
@@ -76,6 +83,7 @@ textarea{resize:vertical}
   <div class="gate-card">
     <div class="gate-top">
       <div class="gate-logo">VCG</div>
+      <div class="festive-logo"><div data-festive-doodle="VCG"></div></div>
       <h2>Hire with <span class="o">Emploi</span></h2>
       <p>Post your jobs free and reach AI-screened candidates.</p>
     </div>
@@ -251,5 +259,6 @@ async function loadJobs(){
   }catch(e){}
 })();
 </script>
+<script src="/festive.js" data-auto></script>
 </body>
 </html>

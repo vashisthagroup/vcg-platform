@@ -122,7 +122,6 @@
   var THEMES = {
     christmas: {
       wash: "linear-gradient(180deg,#dcebfa 0%,#eef5fc 45%,#f8fbfe 100%)",
-      lights: ["#d64545", "#2e9e5b", "#f0b429", "#3d7fd6"],
       particles: "snow",
       scene: function () {
         return '<path d="M0 190Q240 110 520 180T1040 160 1440 190V300H0Z" fill="#d3e4f4"/>' +
@@ -133,7 +132,6 @@
     },
     newyear: {
       wash: "linear-gradient(180deg,#e4e3fb 0%,#f3effc 45%,#fff8ec 100%)",
-      lights: ["#f0b429", "#8a6fe0", "#f5923e", "#4f7fe8"],
       particles: "fireworks",
       scene: function () {
         var hs = [90, 150, 110, 190, 130, 80, 170, 120, 100, 85, 140, 105, 180, 125, 95, 200, 135, 110, 160, 90];
@@ -149,7 +147,6 @@
     },
     diwali: {
       wash: "linear-gradient(180deg,#ffe9c9 0%,#fff4e1 45%,#fffaf2 100%)",
-      lights: ["#f59a23", "#e2574c", "#f7c948", "#b0499b"],
       particles: "embers",
       scene: function () {
         return repeat(13, function (i) {
@@ -170,7 +167,7 @@
     },
     ganesh: {
       wash: "linear-gradient(180deg,#ffe0bd 0%,#fff0da 45%,#fffaf0 100%)",
-      lights: ["#f28c28", "#f9b826", "#d9483b"],
+      garlandColors: ["#f28c28", "#f9b826", "#d9483b"],
       garland: "flowers",
       particles: "petals",
       scene: function () {
@@ -180,7 +177,7 @@
     },
     navratri: {
       wash: "linear-gradient(180deg,#fbdcea 0%,#fdeef0 45%,#fff9ec 100%)",
-      lights: ["#d6336c", "#f59a23", "#2f8f6b", "#6a4fc4", "#f2c230", "#2f7fd1"],
+      garlandColors: ["#d6336c", "#f59a23", "#2f8f6b", "#6a4fc4", "#f2c230", "#2f7fd1"],
       garland: "flags",
       particles: "festive",
       scene: function () {
@@ -193,7 +190,7 @@
     },
     raksha: {
       wash: "linear-gradient(180deg,#fde2e6 0%,#fff0ec 45%,#fffaf1 100%)",
-      lights: ["#e2557a", "#f3b93c", "#f08a5d"],
+      garlandColors: ["#e2557a", "#f3b93c", "#f08a5d"],
       garland: "flowers",
       particles: "petals",
       scene: function () {
@@ -204,7 +201,6 @@
     },
     eid: {
       wash: "linear-gradient(180deg,#d5efe8 0%,#eaf7f2 45%,#fdfaf0 100%)",
-      lights: ["#e0b040", "#2f9e85", "#e0b040", "#5db7a2"],
       particles: "stars",
       moon: true,
       scene: function () {
@@ -216,7 +212,6 @@
     },
     republic: {
       wash: "linear-gradient(180deg,#ffe8d0 0%,#ffffff 48%,#e6f5e4 100%)",
-      lights: ["#ff9933", "#ffffff", "#138808"],
       particles: "tricolour",
       scene: tricolour,
     },
@@ -239,19 +234,14 @@
     doodle: Object.assign({}, DOODLES.republic, { greeting: "Happy Independence Day" }),
   });
 
-  // style: undefined (string lights), "flowers" (marigold strings) or "flags" (bunting)
+  // style: "flowers" (marigold strings) or "flags" (bunting)
   function garland(colors, style) {
     var w = 120, n = 24;
     return '<svg class="vcgf-top" width="' + w * n + '" height="60" viewBox="0 0 ' + w * n + ' 60">' + repeat(n, function (i) {
       return '<path d="M' + i * w + " 0Q" + (i * w + w / 2) + " 52 " + (i + 1) * w + ' 0" fill="none" stroke="#7b8696" stroke-width="1.5"/>' +
-        (style ? [0.1, 0.26, 0.42, 0.58, 0.74, 0.9] : []).map(function (t, j) {
+        [0.1, 0.26, 0.42, 0.58, 0.74, 0.9].map(function (t, j) {
           var x = (i + t) * w, y = 104 * t * (1 - t), c = colors[(i * 6 + j) % colors.length];
           return style === "flags" ? '<path d="M' + (x - 8) + " " + y + "h16l-8 19Z\" fill=\"" + c + '"/>' : flower(x, y + 2, 9, c, colors[(j + 1) % colors.length]);
-        }).join("") +
-        (style ? [] : [0.22, 0.5, 0.78]).map(function (t, j) {
-          var c = colors[(i * 3 + j) % colors.length];
-          return '<g class="vcgf-bulb" style="animation-delay:' + ((i + j) % 4) * 0.45 + 's"><circle cx="' + (i + t) * w + '" cy="' + (104 * t * (1 - t) + 8) + '" r="6" fill="' + c + '"' +
-            (c === "#ffffff" ? ' stroke="#c4cad6"' : "") + "/></g>";
         }).join("");
     }) + "</svg>";
   }
@@ -262,11 +252,11 @@
     ".vcgf-top{position:absolute;top:64px;left:0}" +
     ".vcgf-scene{position:absolute;left:0;bottom:0;width:100%;height:min(34vh,300px)}" +
     ".vcgf-moon{position:absolute;top:130px;right:7%;width:92px}" +
-    ".vcgf-bulb{animation:vcgfBulb 1.8s ease-in-out infinite alternate}" +
+    ".vcgf-twinkle{animation:vcgfTwinkle 1.8s ease-in-out infinite alternate}" +
     ".vcgf-flame{animation:vcgfFlame .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}" +
-    "@keyframes vcgfBulb{from{opacity:.45}to{opacity:1}}" +
+    "@keyframes vcgfTwinkle{from{opacity:.45}to{opacity:1}}" +
     "@keyframes vcgfFlame{from{transform:scaleY(.9)}to{transform:scaleY(1.08) skewX(3deg)}}" +
-    "@media (prefers-reduced-motion:reduce){.vcgf-bulb,.vcgf-flame{animation:none}}" +
+    "@media (prefers-reduced-motion:reduce){.vcgf-twinkle,.vcgf-flame{animation:none}}" +
     "@media print{.vcgf{display:none}}" +
     "html[data-festival] .festive-surface{padding-top:44px}" +
     "html[data-festival] .hero{padding-top:44px}" +
@@ -540,7 +530,7 @@
 
     var lights = "";
     along(34, function (x, y, j) {
-      lights += '<path class="vcgf-bulb" style="animation-delay:' + (j % 5) * 0.35 + 's" transform="translate(' + (x + between(-8, 8)).toFixed(1) + " " + (y + between(-8, 8)).toFixed(1) + ')" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" fill="#fff"/>';
+      lights += '<path class="vcgf-twinkle" style="animation-delay:' + (j % 5) * 0.35 + 's" transform="translate(' + (x + between(-8, 8)).toFixed(1) + " " + (y + between(-8, 8)).toFixed(1) + ')" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" fill="#fff"/>';
     });
     canvas.style.cssText = "display:block;width:100%";
     slot.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">' + lights +
@@ -592,7 +582,7 @@
     layer.innerHTML =
       '<svg class="vcgf-scene" viewBox="0 0 1440 300" preserveAspectRatio="xMinYMax slice">' + theme.scene() + "</svg><canvas></canvas>" +
       (theme.moon ? '<svg class="vcgf-moon" viewBox="0 0 100 100"><path d="M64 6A46 46 0 1 0 94 66 38 38 0 1 1 64 6Z" fill="#e8bf55"/></svg>' : "") +
-      (theme.lights ? garland(theme.lights, theme.garland) : "");
+      (theme.garland ? garland(theme.garlandColors, theme.garland) : "");
     document.body.appendChild(layer);
     document.documentElement.setAttribute("data-festival", id);
     doodleSlots().forEach(function (slot) { drawDoodle(slot, theme); });
