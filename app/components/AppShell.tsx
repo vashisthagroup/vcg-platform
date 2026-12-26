@@ -8,6 +8,7 @@ import { useApp } from "../providers";
 const MODULES = [
   { href: "/vitae", label: "Vitae", sub: "Agentic ATS", color: "#38bdf8", adminOnly: false },
   { href: "/emploi", label: "Emploi", sub: "Job Search", color: "#34d399", adminOnly: false },
+  { href: "/employer", label: "Employers", sub: "Post a job", color: "#e8812b", adminOnly: false },
   { href: "/admin", label: "Admin", sub: "Approvals", color: "#fbbf24", adminOnly: true },
 ];
 
@@ -100,7 +101,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   Sign out
                 </button>
               </div>
-            ) : null}
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link href="/login" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-[#5a616e] hover:bg-[#f3f4f6] hover:text-[#15171c] sm:inline-block">Log in</Link>
+                <Link href="/signup" className="btn btn-primary !py-2 text-sm">Sign up</Link>
+              </div>
+            )}
 
             {/* Mobile menu toggle */}
             <button
@@ -120,6 +126,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {menuOpen && (
           <nav className="border-t border-[#e8eaed] bg-[#ffffff] px-4 py-2 md:hidden">
             <div className="flex flex-col gap-1">{moduleLinks}</div>
+            {!user && (
+              <Link href="/login" onClick={() => setMenuOpen(false)} className="mt-1 block rounded-lg px-3 py-2 text-sm font-semibold text-[#5a616e] sm:hidden">Log in</Link>
+            )}
             {user && (
               <div className="mt-2 border-t border-[#e8eaed] pt-2">
                 <button onClick={logout} className="btn btn-ghost w-full">Sign out</button>
@@ -137,6 +146,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <span className="flex items-center gap-4">
             <Link className="hover:text-[#5a616e]" href="/vitae">Vitae</Link>
             <Link className="hover:text-[#5a616e]" href="/emploi">Emploi</Link>
+            <Link className="hover:text-[#5a616e]" href="/employer">Employers</Link>
             {user?.role === "admin" && (
               <Link className="hover:text-[#5a616e]" href="/admin">Admin</Link>
             )}

@@ -749,7 +749,7 @@ footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:54px
     <div class="board-controls">
       <div class="board-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="boardSearch" placeholder="Search roles or skills — e.g. physician, python, legal…" />
+        <input id="boardSearch" aria-label="Search roles" placeholder="Role, skill or place, e.g. python remote" value="" />
       </div>
       <div class="board-cats" id="boardCats"></div>
     </div>
@@ -891,18 +891,21 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 const JOBS = window.VCG_JOBS || [];
 const CATS = [...new Set(JOBS.map(j => j.category))];
 let bCat = 'all', bQ = '', bShown = 24;
+// Words people type that say nothing about the role (same list in app/components/RoleSearch.tsx).
+const BOARD_FILLER = new Set(['a','an','and','as','at','for','i','in','job','jobs','me','my','of','or','role','roles','the','to','want','with','work']);
 const grid = document.getElementById('boardGrid'), catsEl = document.getElementById('boardCats'),
       searchEl = document.getElementById('boardSearch'), moreEl = document.getElementById('boardMore'),
       totalEl = document.getElementById('roleTotal');
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 if (JOBS.length) {
-  totalEl.textContent = JOBS.length + ' open roles';
+  totalEl.textContent = JOBS.filter(j => j.title !== 'General application').length + ' open roles';
   catsEl.innerHTML = `<button class="bcat active" data-c="all">All · ${JOBS.length}</button>` +
     CATS.map(c => `<button class="bcat" data-c="${esc(c)}">${esc(c)} · ${JOBS.filter(j=>j.category===c).length}</button>`).join('');
   const boardList = () => {
     let l = JOBS;
     if (bCat !== 'all') l = l.filter(j => j.category === bCat);
-    if (bQ){ const q = bQ.toLowerCase(); l = l.filter(j => (j.title+' '+j.category+' '+(j.skills||[]).join(' ')).toLowerCase().includes(q)); }
+    const words = bQ.toLowerCase().split(/[\s,]+/).filter(w => w && !BOARD_FILLER.has(w));
+    if (words.length) l = l.filter(j => { const hay = [j.title, j.category, j.location, j.employmentType, ...(j.skills||[])].join(' ').toLowerCase(); return words.every(w => hay.includes(w)); });
     return l;
   };
   const renderBoard = () => {
@@ -930,6 +933,12 @@ if (JOBS.length) {
   catsEl.addEventListener('click', e => { const b = e.target.closest('.bcat'); if(!b) return; catsEl.querySelectorAll('.bcat').forEach(x=>x.classList.remove('active')); b.classList.add('active'); bCat = b.dataset.c; bShown = 24; renderBoard(); });
   searchEl.addEventListener('input', e => { bQ = e.target.value; bShown = 24; renderBoard(); });
   moreEl.addEventListener('click', () => { bShown += 24; renderBoard(); });
+  // Arriving from the homepage search: /emploi?q=python
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0 && q0.trim()) {
+    bQ = searchEl.value = q0.trim().slice(0, 80);
+    requestAnimationFrame(() => document.getElementById('also-hiring').scrollIntoView({ behavior: 'instant' }));
+  }
   renderBoard();
 }
 

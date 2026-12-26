@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const SITE_TITLE = "Vashistha Consulting Group — Careers & Agentic AI Hiring";
+const SITE_TITLE = "Vashistha Consulting Group — Jobs and hiring that shows its work";
 const SITE_DESC =
-  "Explore open roles and apply at Vashistha Consulting Group (VCG). Emploi (agent-ranked job search), Vitae (AI ATS) and employer job posting — one unified hiring platform.";
+  "Search open roles on Emploi, run your hiring in Vitae, or post a job for free. Every applicant gets a fit score that lists the skills found and the skills missing.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.vashisthagroup.net"),

@@ -1,234 +1,194 @@
-"use client";
-
 import Link from "next/link";
 import AppShell from "./components/AppShell";
 import FestiveBackground from "./components/FestiveBackground";
-import { useApp } from "./providers";
+import MatchChecker from "./components/MatchChecker";
+import RoleSearch from "./components/RoleSearch";
+import { VCG_ROLES } from "@/lib/vcg-roles";
 
-const MODULES = [
+// "General application" is a catch-all form, not an opening.
+const ROLES = VCG_ROLES.filter((r) => r.title !== "General application").map(({ title, category, location, employmentType, skills }) => ({
+  title, category, location, employmentType, skills,
+}));
+const FIELDS = new Set(ROLES.map((r) => r.category)).size;
+
+// Roles offered in the match checker: the first in each field with enough skills to be interesting.
+const CHECKER_ROLES = ROLES.filter((r) => r.skills.length >= 4)
+  .filter((r, i, all) => all.findIndex((x) => x.category === r.category) === i)
+  .map(({ title, skills }) => ({ title, skills }));
+
+const PATHS = [
   {
-    href: "/vitae",
-    label: "Vitae",
-    tag: "Agentic AI ATS",
-    color: "#141a35",
-    desc: "AI screening, candidate↔job matching, and auto-scheduling for recruiters — every stage powered by agents.",
-    points: ["Screening Agent", "Matching Agent", "Scheduling Agent"],
-  },
-  {
+    who: "Looking for work",
+    title: "Find a role on Emploi",
+    body: "Search by role, skill or city, apply with your résumé, and follow each stage of your application from one place.",
+    cta: "Browse open roles",
     href: "/emploi",
-    label: "Emploi",
-    tag: "Agentic AI Job Search",
     color: "#e8812b",
-    desc: "Personalized, agent-ranked job search plus reverse recruiting for clients and employee referrals.",
-    points: ["Sourcing Agent", "Personalized feed", "Reverse recruiting"],
   },
   {
+    who: "Hiring for your company",
+    title: "Post a job for free",
+    body: "Sign up with your work email and describe the role. Our team reviews every post before it goes live on Emploi.",
+    cta: "Post a job",
     href: "/employer",
-    label: "Employers",
-    tag: "Post a job — free",
     color: "#1c8a4e",
-    desc: "Hiring? Post your roles on Emploi for free. Sign up with your work email and reach AI-screened candidates.",
-    points: ["Free job posting", "Work-email signup", "AI-screened applicants"],
+  },
+  {
+    who: "Recruiting at volume",
+    title: "Run your pipeline in Vitae",
+    body: "See applicants with their fit scores, screening answers and stage. Partner agencies see only their own candidates.",
+    cta: "Open Vitae",
+    href: "/vitae",
+    color: "#141a35",
   },
 ];
 
-const STEPS = [
+const SOFTWARE = [
+  "Compares each résumé with the skills the role asks for",
+  "Scores screening answers and gives its reasons",
+  "Moves strong matches to the interview stage",
+  "Drafts follow-up messages",
+];
+const PEOPLE = [
+  "Read the reasons behind a score, and overrule it",
+  "Hold the interviews",
+  "Decide on every offer and every rejection",
+  "Approve each employer job post before it goes live",
+];
+
+const FAQ = [
   {
-    n: "01",
-    title: "Source & apply",
-    body: "Candidates get an agent-ranked feed on Emploi; recruiters post roles and let the Sourcing Agent surface matches.",
+    q: "Can software reject my application?",
+    a: "No. Only a member of the hiring team can reject an application, and that change is logged with their account. A strong match can be moved to the interview stage automatically.",
   },
   {
-    n: "02",
-    title: "Screen & match",
-    body: "Vitae agents run structured screening, score fit against the role, and shortlist — no manual résumé triage.",
+    q: "How is the fit score worked out?",
+    a: "It compares the skills a role lists with your résumé, your note and your screening answers, then shows which skills were found and which were not. If a skill you have is marked as missing, name it in your résumé using the same words as the job post.",
   },
   {
-    n: "03",
-    title: "Schedule & decide",
-    body: "The Scheduling Agent books interviews; every advance or reject is logged and governed with a full audit trail.",
+    q: "What does it cost?",
+    a: "Creating an account and posting a job on Emploi are both free.",
+  },
+  {
+    q: "Can I follow my application after I apply?",
+    a: "Yes. Sign in on Emploi with the email you applied with and choose Track application to see its current stage.",
+  },
+  {
+    q: "Who checks the jobs that employers post?",
+    a: "Employers sign up with a work email, and the VCG team reviews each post before candidates can see it.",
   },
 ];
 
-const STATS = [
-  { v: "2", label: "Flagship products" },
-  { v: "100%", label: "Actions audit-logged" },
-  { v: "24/7", label: "Agents working your pipeline" },
-  { v: "1", label: "Shared Agent Core" },
-];
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.vashisthagroup.net/#org",
+      name: "Vashistha Consulting Group",
+      alternateName: "VCG",
+      url: "https://www.vashisthagroup.net/",
+      logo: "https://www.vashisthagroup.net/logo.png",
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
+  ],
+};
+
+const H2 = "text-3xl font-extrabold tracking-tight text-[#121735] sm:text-4xl";
 
 export default function Home() {
-  const { live, provider, model, agents, user } = useApp();
-
   return (
     <AppShell>
       <FestiveBackground />
-      {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="festive-surface relative overflow-hidden rounded-[28px] border border-[#e9ebf2] bg-white px-6 py-16 text-center sm:px-10 sm:py-24">
-        {/* animated background */}
-        <div className="hero-anim" aria-hidden="true">
-          <div className="hero-grid" />
-          <span className="hero-blob blob-navy anim-a" style={{ width: 340, height: 340, left: "-80px", top: "-90px" }} />
-          <span className="hero-blob blob-orange anim-b" style={{ width: 300, height: 300, right: "-70px", top: "10px" }} />
-          <span className="hero-blob blob-soft anim-c" style={{ width: 260, height: 260, left: "40%", bottom: "-120px" }} />
-        </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
 
-        <div className="relative mx-auto max-w-3xl">
+      <section className="festive-surface rounded-[28px] border border-[#e9ebf2] bg-white px-5 py-14 text-center sm:px-10 sm:py-20">
+        <div className="mx-auto max-w-3xl">
           {/* Filled by public/festive.js during a festival, empty otherwise */}
           <div data-festive-doodle="VCG" />
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#e9ebf2] bg-white/80 px-4 py-1.5 text-xs font-semibold text-[#5a6176] backdrop-blur">
-            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[#f5923e]" />
-            Emploi · Vitae — Agentic AI for Hiring
-          </span>
-
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-[#121735] sm:text-6xl">
-            Hire the right people
-            <br />
-            <span className="text-gradient">with AI precision.</span>
+          <h1 className="text-balance text-4xl font-extrabold leading-[1.06] tracking-tight text-[#121735] sm:text-6xl">
+            Hiring that shows its work
           </h1>
-
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#5a6176]">
-            Two products, one Agent Core — <strong className="font-semibold text-[#121735]">Vitae</strong>, the agentic ATS for
-            recruiters, and <strong className="font-semibold text-[#121735]">Emploi</strong>, agent-ranked job search for
-            seekers — working together end to end.
+          <p className="mx-auto mt-5 max-w-xl text-pretty text-lg leading-relaxed text-[#5a6176]">
+            Every applicant gets a fit score that lists the skills found and the skills missing. People make the decisions.
           </p>
-
-          {user ? (
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href={user.role === "candidate" ? "/emploi" : user.role === "admin" ? "/admin" : "/vitae"}
-                className="btn btn-primary px-6"
-              >
-                Continue as {user.name.split(" ")[0]} →
-              </Link>
-              <Link href="/vitae" className="btn btn-ghost px-6">Vitae — ATS</Link>
-            </div>
-          ) : (
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/signup" className="btn btn-primary px-6">Get started — it&apos;s free</Link>
-              <Link href="/emploi" className="btn btn-accent px-6">Browse jobs</Link>
-              <Link href="/login" className="btn btn-ghost px-6">Log in</Link>
-            </div>
-          )}
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-[#5a6176]">
-            <span className="inline-flex items-center gap-1.5 text-[#e8812b]">✓ <span className="text-[#5a6176]">For candidates</span></span>
-            <span className="inline-flex items-center gap-1.5 text-[#e8812b]">✓ <span className="text-[#5a6176]">For recruiters</span></span>
-            <span className="inline-flex items-center gap-1.5 text-[#e8812b]">✓ <span className="text-[#5a6176]">For employers</span></span>
-          </div>
+          <RoleSearch roles={ROLES} />
+          <p className="mt-6 text-[#5a6176]">
+            {ROLES.length} open roles in {FIELDS} fields. Hiring instead?{" "}
+            <Link href="/employer" className="font-semibold text-[#121735] underline underline-offset-4 hover:text-[#b85c12]">Post a job for free</Link>
+          </p>
         </div>
       </section>
 
-      {/* ── Stat strip ───────────────────────────────────── */}
-      <section className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#e9ebf2] bg-[#e9ebf2] sm:grid-cols-4">
-        {STATS.map((s) => (
-          <div key={s.label} className="bg-white px-5 py-6 text-center">
-            <div className="text-3xl font-extrabold tracking-tight text-[#e8812b]">{s.v}</div>
-            <div className="mt-1 text-xs font-medium leading-snug text-[#5a6176]">{s.label}</div>
-          </div>
-        ))}
-      </section>
-
-      {/* ── Module cards ─────────────────────────────────── */}
-      <section className="mt-14">
-        <div className="mb-6 text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-[#121735] sm:text-3xl">Two products, one Agent Core</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-[#5a6176]">
-            Recruiters hire in Vitae, seekers apply in Emploi — both powered by the same agents, end to end.
+      <section className="mt-20 rounded-[28px] bg-[#f1f3f9] p-5 py-12 sm:p-12" aria-labelledby="checker">
+        <div className="mb-8 max-w-2xl">
+          <h2 id="checker" className={H2}>Check a match yourself</h2>
+          <p className="mt-3 text-lg leading-relaxed text-[#5a6176]">
+            This is the skill check our platform runs on real applications. Pick a role, change the text and watch the score move.
           </p>
         </div>
-        <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
-          {MODULES.map((m, i) => (
-            <Link
-              key={m.href}
-              href={m.href}
-              className="panel panel-hover fade-up group relative overflow-hidden p-6"
-              style={{ animationDelay: `${i * 80}ms` }}
-            >
-              <span className="absolute inset-x-0 top-0 h-1" style={{ background: m.color }} />
-              <div className="flex items-center justify-between">
-                <span className="text-xl font-bold" style={{ color: m.color }}>{m.label}</span>
-                <span className="text-[#8b92a7] transition-transform group-hover:translate-x-1 group-hover:text-[#e8812b]">→</span>
-              </div>
-              <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8b92a7]">{m.tag}</div>
-              <p className="mt-3 text-sm leading-relaxed text-[#5a6176]">{m.desc}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {m.points.map((p) => (
-                  <span key={p} className="chip">{p}</span>
+        <MatchChecker roles={CHECKER_ROLES} />
+      </section>
+
+      <section className="mt-20" aria-labelledby="paths">
+        <h2 id="paths" className={H2}>Where do you want to start?</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {PATHS.map((p) => (
+            <Link key={p.href} href={p.href} className="panel panel-hover group flex flex-col p-6 sm:p-7">
+              <span className="flex items-center gap-2 text-sm font-semibold text-[#5a6176]">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
+                {p.who}
+              </span>
+              <h3 className="mt-3 text-xl font-bold tracking-tight text-[#121735]">{p.title}</h3>
+              <p className="mt-2 flex-1 leading-relaxed text-[#5a6176]">{p.body}</p>
+              <span className="mt-6 font-semibold text-[#121735] underline decoration-[#f5923e] decoration-2 underline-offset-[6px]">{p.cta}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-20 rounded-[28px] border border-[#e9ebf2] bg-white p-6 sm:p-12" aria-labelledby="split">
+        <h2 id="split" className={H2}>Software sorts. People decide.</h2>
+        <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-0">
+          {[
+            { h: "What the software does", items: SOFTWARE, cls: "md:pr-12" },
+            { h: "What people do", items: PEOPLE, cls: "md:border-l md:border-[#e9ebf2] md:pl-12" },
+          ].map((col) => (
+            <div key={col.h} className={col.cls}>
+              <h3 className="text-lg font-bold text-[#121735]">{col.h}</h3>
+              <ul className="mt-3 divide-y divide-[#e9ebf2]">
+                {col.items.map((t) => (
+                  <li key={t} className="py-3.5 leading-relaxed text-[#48506b]">{t}</li>
                 ))}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ── How it works ─────────────────────────────────── */}
-      <section className="mt-16 rounded-3xl bg-[#f6f7fb] p-8 sm:p-10">
-        <div className="mb-8 text-center">
-          <span className="chip">How it works</span>
-          <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#121735] sm:text-3xl">From application to offer — on autopilot</h2>
-        </div>
-        <div className="grid gap-6 md:grid-cols-3">
-          {STEPS.map((s) => (
-            <div key={s.n} className="relative rounded-2xl border border-[#e9ebf2] bg-white p-6">
-              <div className="text-sm font-extrabold tracking-wider text-[#e8812b]">{s.n}</div>
-              <h3 className="mt-2 text-lg font-bold text-[#121735]">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#5a6176]">{s.body}</p>
+              </ul>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ── Agent Core registry ──────────────────────────── */}
-      <section className="mt-16">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-[#121735]">Agent Core</h2>
-            <p className="mt-1 text-sm text-[#5a6176]">The shared engine every product runs on.</p>
-          </div>
-          <span className={`chip ${live ? "chip-live" : "chip-fallback"}`}>
-            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-current" />
-            {live ? `${provider} · ${model}` : `rule-engine fallback · ${model}`}
-          </span>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {(agents.length ? agents : []).map((a) => (
-            <div key={a.name} className="panel p-4">
-              <div className="flex items-center gap-2">
-                <span className="grid h-7 w-7 place-items-center rounded-md bg-[#fef3e7] text-xs text-[#e8812b]">✦</span>
-                <span className="font-semibold capitalize text-[#121735]">{a.name}</span>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#5a6176]">{a.description}</p>
-            </div>
+      <section className="mt-20 grid gap-8 rounded-[28px] bg-white p-6 sm:p-12 md:grid-cols-[1fr_2fr]" aria-labelledby="faq">
+        <h2 id="faq" className={H2}>Questions people ask</h2>
+        <div className="divide-y divide-[#e9ebf2] border-y border-[#e9ebf2]">
+          {FAQ.map((f, i) => (
+            <details key={f.q} open={i === 0} className="group py-1">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold text-[#121735] [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span aria-hidden="true" className="text-2xl font-normal text-[#5a6176] transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="max-w-prose pb-5 leading-relaxed text-[#5a6176]">{f.a}</p>
+            </details>
           ))}
-          {agents.length === 0 && (
-            <div className="panel col-span-full p-4 text-sm text-[#5a6176]">
-              Loading agent registry…
-            </div>
-          )}
         </div>
       </section>
 
-      {/* ── Closing CTA ──────────────────────────────────── */}
-      <section
-        className="relative mt-16 overflow-hidden rounded-3xl px-6 py-14 text-center sm:px-10"
-        style={{ background: "linear-gradient(135deg,#141a35,#1e2748)" }}
-      >
-        <span className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#f5923e]/30 blur-3xl" />
-        <span className="pointer-events-none absolute -left-16 bottom-[-80px] h-56 w-56 rounded-full bg-[#2f5bea]/25 blur-3xl" />
-        <div className="relative mx-auto max-w-2xl">
-          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Ready to hire on autopilot?</h2>
-          <p className="mx-auto mt-3 max-w-lg text-sm text-white/75">
-            Spin up your workspace in minutes. Candidates search and apply on Emploi; your team screens and schedules in Vitae.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link href={user ? "/vitae" : "/signup"} className="btn btn-accent px-6">
-              {user ? "Open Vitae" : "Create your workspace"}
-            </Link>
-            <Link href="/emploi" className="btn border border-white/25 bg-white/10 px-6 text-white hover:bg-white/20">
-              Explore Emploi →
-            </Link>
-          </div>
+      <section className="mb-8 mt-20 flex flex-col items-start justify-between gap-6 rounded-[28px] bg-[#141a35] p-8 sm:p-12 md:flex-row md:items-center">
+        <h2 className="max-w-md text-3xl font-extrabold tracking-tight text-white">Your next role, or your next hire</h2>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/emploi" className="btn btn-accent !px-6 !py-3">Browse open roles</Link>
+          <Link href="/employer" className="btn border !border-white/40 !px-6 !py-3 text-white hover:bg-white/10">Post a job</Link>
         </div>
       </section>
     </AppShell>
