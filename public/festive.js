@@ -221,7 +221,23 @@
       scene: tricolour,
     },
   };
-  THEMES.independence = THEMES.republic;
+  var MARIGOLD = [["#f28c28", "#f9b826"], ["#f9b826", "#f28c28"]];
+  // style: wreath | flowers | powder | glitter | beads. centre: a CENTREPIECES key.
+  var DOODLES = {
+    christmas: { style: "wreath", centre: "bow", core: "#24522f", colors: ["#d3202b", "#e9b93f"], greeting: "Merry Christmas" },
+    newyear: { style: "glitter", centre: "clock", core: "#c98d1b", colors: ["#8a6fe0", "#4f7fe8", "#ef6a5a"], greeting: "Happy New Year" },
+    diwali: { style: "flowers", centre: "diya", core: "#c9641c", colors: MARIGOLD.concat([["#d9483b", "#f28c28"]]), greeting: "Happy Diwali" },
+    holi: { style: "powder", centre: "none", core: "#c04fa0", colors: ["#f2559a", "#ff7a3d", "#f9b826", "#3fbf77", "#4b8df0", "#9a5be0"], greeting: "Happy Holi" },
+    ganesh: { style: "flowers", centre: "modak", core: "#c9641c", colors: MARIGOLD, greeting: "Happy Ganesh Chaturthi" },
+    navratri: { style: "beads", centre: "pot", core: "#8f1f4b", colors: ["#d6336c", "#f59a23", "#2f8f6b", "#6a4fc4", "#f2c230", "#2f7fd1"], greeting: "Happy Navratri" },
+    raksha: { style: "beads", centre: "rakhi", core: "#b3262f", colors: ["#e2557a", "#f3b93c", "#d9483b"], greeting: "Happy Raksha Bandhan" },
+    eid: { style: "beads", centre: "moon", core: "#17614f", colors: ["#2f9e85", "#e3b13f", "#1f7d68"], greeting: "Eid Mubarak" },
+    republic: { style: "flowers", bands: true, centre: "wheel", core: "#8a9a86", colors: [["#ff9933", "#f07f13"], ["#ffffff", "#e3e6ec"], ["#1c9a35", "#0f7424"]], greeting: "Happy Republic Day" },
+  };
+  for (var key in DOODLES) THEMES[key].doodle = DOODLES[key];
+  THEMES.independence = Object.assign({}, THEMES.republic, {
+    doodle: Object.assign({}, DOODLES.republic, { greeting: "Happy Independence Day" }),
+  });
 
   // style: undefined (string lights), "flowers" (marigold strings) or "flags" (bunting)
   function garland(colors, style) {
@@ -252,6 +268,8 @@
     "@keyframes vcgfFlame{from{transform:scaleY(.9)}to{transform:scaleY(1.08) skewX(3deg)}}" +
     "@media (prefers-reduced-motion:reduce){.vcgf-bulb,.vcgf-flame{animation:none}}" +
     "@media print{.vcgf{display:none}}" +
+    "html[data-festival] .festive-surface{padding-top:44px}" +
+    "html[data-festival] .hero{padding-top:44px}" +
     // Let the scene show through surfaces that are normally solid white.
     "html[data-festival] .festive-surface{background:rgba(255,255,255,.66)}" +
     "html[data-festival] .flag-bg::after{background:radial-gradient(60% 55% at 50% 42%,rgba(255,255,255,.7),rgba(255,255,255,.3) 55%,transparent)}";
@@ -361,6 +379,187 @@
     };
   }
 
+  /* ---------- Doodle: the brand name built out of festive material ---------- */
+  // Centre-line strokes for each letter: baseline y=100, cap height 0. [path, width]
+  var GLYPHS = {
+    V: ["M0 0L38 100L76 0", 76],
+    C: ["M88 17.5A50 50 0 1 0 88 82.5", 88],
+    G: ["M88 17.5A50 50 0 1 0 90 80V54H60", 90],
+    E: ["M62 0H0V100H62M0 50H52", 62],
+    m: ["M0 100V42M0 64Q2 42 22 42T44 64V100M44 64Q46 42 66 42T88 64V100", 88],
+    p: ["M0 42V138M0 71A29 29 0 1 1 58 71A29 29 0 1 1 0 71", 58],
+    l: ["M0 0V100", 0],
+    o: ["M0 71A29 29 0 1 1 58 71A29 29 0 1 1 0 71", 58],
+    i: ["M0 42V100M-3 10A3 3 0 1 1 3 10A3 3 0 1 1-3 10", 0],
+  };
+  var CENTRES = { C: [50, 50], o: [29, 71] }; // letters that carry the centrepiece
+
+  function star(r, c) {
+    return '<path fill="' + c + '" d="M' + repeat(10, function (i) {
+      var q = i % 2 ? r * 0.42 : r, t = (i * Math.PI) / 5 - Math.PI / 2;
+      return (i ? "L" : "") + (Math.cos(t) * q).toFixed(1) + " " + (Math.sin(t) * q).toFixed(1);
+    }) + 'Z"/>';
+  }
+  var CENTREPIECES = {
+    bow: function () {
+      return '<path d="M-5 0-23 46-10 40-2 50 3 4ZM5 0 23 46 10 40 2 50-3 4Z" fill="#c4141f"/><path d="M0 2-14 42M0 2 14 42" stroke="#8f0d17" stroke-width="1.5"/>' +
+        '<path d="M0 0C-14-24-38-28-40-16-42-4-40 12-34 14-24 16-10 8 0 0ZM0 0C14-24 38-28 40-16 42-4 40 12 34 14 24 16 10 8 0 0Z" fill="#e0202c"/>' +
+        '<path d="M-4 0Q-22-14-34-12M-4 2Q-20 6-31 8M4 0Q22-14 34-12M4 2Q20 6 31 8" fill="none" stroke="#a5101b" stroke-width="2"/><rect x="-8" y="-9" width="16" height="17" rx="6" fill="#c4141f"/><path d="M-4-6Q0-8 4-6" stroke="#f47780" stroke-width="2" fill="none"/>';
+    },
+    clock: function () {
+      return '<circle r="25" fill="#fffdf5" stroke="#c9962b" stroke-width="4"/>' + repeat(12, function (i) {
+        return '<path d="M0-20V-16" transform="rotate(' + i * 30 + ')" stroke="#3a3560" stroke-width="2.4"/>';
+      }) + '<path d="M0 0V-15" stroke="#3a3560" stroke-width="3.4" stroke-linecap="round" transform="rotate(-6)"/><path d="M0 0V-18" stroke="#e0533d" stroke-width="2.4" stroke-linecap="round" transform="rotate(-24)"/><circle r="3" fill="#3a3560"/>';
+    },
+    diya: function () { return diya(0, 14, 0.58); },
+    modak: function () { return modak(0, 13, 0.52); },
+    pot: function () { return garbo(0, 26, 0.36, "#c8434f"); },
+    rakhi: function () { return rakhi(0, 0, 29, "#d6336c", "#f59a23"); },
+    moon: function () {
+      return '<path transform="translate(-24-25) scale(.5)" d="M64 6A46 46 0 1 0 94 66 38 38 0 1 1 64 6Z" fill="#e3b13f"/><g transform="translate(9-7)">' + star(9, "#e3b13f") + "</g>";
+    },
+    wheel: function () {
+      return '<circle r="21" fill="#fff" stroke="#1f3f94" stroke-width="3.5"/>' + repeat(24, function (i) {
+        return '<path d="M0-3V-20" transform="rotate(' + i * 15 + ')" stroke="#1f3f94" stroke-width="1.2"/>';
+      }) + '<circle r="4" fill="#1f3f94"/>';
+    },
+    none: function () { return ""; },
+  };
+
+  // Small seeded generator, so a doodle looks identical on every visit.
+  function seeded(n) {
+    return function () {
+      n = (n * 16807) % 2147483647;
+      return n / 2147483647;
+    };
+  }
+
+  function drawDoodle(slot, theme) {
+    var word = slot.getAttribute("data-festive-doodle"), spec = theme.doodle;
+    var PAD = 30, GAP = 40, pen = PAD, letters = [], centre = null;
+    for (var i = 0; i < word.length; i++) {
+      var g = GLYPHS[word[i]];
+      if (!g) return;
+      letters.push({ x: pen, d: g[0] });
+      if (CENTRES[word[i]]) centre = [pen + CENTRES[word[i]][0], PAD + CENTRES[word[i]][1]];
+      pen += g[1] + GAP;
+    }
+    var W = pen - GAP + PAD, H = (word.indexOf("p") < 0 ? 100 : 138) + PAD * 2, K = 3;
+    var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    canvas.width = W * K; canvas.height = H * K;
+    ctx.scale(K, K);
+
+    var rand = seeded(2027);
+    function between(a, b) { return a + rand() * (b - a); }
+    function any(list) { return list[Math.floor(rand() * list.length)]; }
+    function dot(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
+    function ball(x, y, r, c) {
+      dot(x + 0.6, y + 1.2, r, "rgba(40,20,20,.28)");
+      dot(x, y, r, c);
+      dot(x - r * 0.32, y - r * 0.36, r * 0.3, "rgba(255,255,255,.75)");
+    }
+    function leaf(x, y, len, c) {
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.ellipse(x, y, len, len * 0.34, rand() * 6.283, 0, 6.283);
+      ctx.fill();
+    }
+    function bloom(x, y, r, c) {
+      dot(x + 0.5, y + 1.6, r * 1.02, "rgba(90,40,0,.22)");
+      [[1, c[0]], [0.7, c[1]], [0.4, c[0]]].forEach(function (ring) {
+        for (var a = 0; a < 11; a++) {
+          var t = a * 0.571 + ring[0] * 2;
+          dot(x + Math.cos(t) * r * 0.72 * ring[0], y + Math.sin(t) * r * 0.72 * ring[0], r * 0.32, ring[1]);
+        }
+      });
+      dot(x, y, r * 0.2, c[1]);
+    }
+    // Points along every letter, `gap` units apart.
+    var tracer = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    function along(gap, fn) {
+      letters.forEach(function (l) {
+        tracer.setAttribute("d", l.d);
+        var total = tracer.getTotalLength(), n = Math.max(1, Math.round(total / gap));
+        for (var j = 0; j <= n; j++) {
+          var pt = tracer.getPointAtLength((total * j) / n);
+          fn(l.x + pt.x, PAD + pt.y, j);
+        }
+      });
+    }
+    function strokeAll(width, c) {
+      ctx.lineWidth = width; ctx.strokeStyle = c; ctx.lineCap = ctx.lineJoin = "round";
+      letters.forEach(function (l) {
+        ctx.save(); ctx.translate(l.x, PAD); ctx.stroke(new Path2D(l.d)); ctx.restore();
+      });
+    }
+
+    // Soft drop shadow under a solid core keeps the word readable.
+    ctx.shadowColor = "rgba(30,25,50,.3)"; ctx.shadowBlur = 5 * K; ctx.shadowOffsetY = 3 * K;
+    strokeAll(18, spec.core);
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = ctx.shadowOffsetY = 0;
+
+    var c = spec.colors;
+    if (spec.style === "wreath") {
+      along(1.1, function (x, y) {
+        for (var k = 0; k < 4; k++) leaf(x + between(-11, 11), y + between(-11, 11), between(3, 5.4), any(["#1f4a2b", "#2c6238", "#3b7a45", "#5b9455", "#86ab6a"]));
+      });
+      along(5, function (x, y) { dot(x + between(-10, 10), y + between(-10, 10), 1.7, "#ffe9a3"); });
+      along(24, function (x, y) {
+        var bx = x + between(-5, 5), by = y + between(-5, 5);
+        ball(bx - 4, by + 5, 2.6, "#c4141f"); ball(bx + 5, by + 4, 2.6, "#e0202c"); ball(bx, by - 5, 2.4, "#e0202c");
+      });
+      along(47, function (x, y, j) { ball(x + between(-4, 4), y + between(-4, 4), 6, c[j % c.length]); });
+    } else if (spec.style === "flowers") {
+      along(3, function (x, y) { leaf(x + between(-13, 13), y + between(-13, 13), 4.6, any(["#3f7d3a", "#5d9a4a"])); });
+      along(9, function (x, y, j) {
+        var pair = spec.bands ? c[y - PAD < 36 ? 0 : y - PAD < 70 ? 1 : 2] : c[j % c.length];
+        bloom(x + between(-2, 2), y + between(-2, 2), 10.5, pair);
+      });
+    } else if (spec.style === "powder") {
+      along(1.4, function (x, y) {
+        // Hue drifts across the word; the odd grain flies wide.
+        var hue = c[Math.floor((x / W) * c.length + between(-0.6, 0.6) + c.length) % c.length], wide = rand() < 0.12 ? 26 : 12;
+        ctx.globalAlpha = between(0.45, 0.95);
+        dot(x + between(-wide, wide), y + between(-wide, wide), between(1, wide > 12 ? 2.4 : 6), hue);
+        ctx.globalAlpha = 1;
+      });
+    } else if (spec.style === "glitter") {
+      strokeAll(23, "#dba62f");
+      along(0.5, function (x, y) {
+        var t = rand() * 6.283, d = Math.sqrt(rand()) * 12;
+        for (var k = 0; k < 3; k++) dot(x + Math.cos(t + k * 2.1) * d, y + Math.sin(t + k * 2.1) * d, between(0.6, 1.5), any(["#fff6cf", "#f7d774", "#c98d1b", "#e9b93f", "#ffffff"]));
+      });
+      along(44, function (x, y, j) { ball(x + between(-5, 5), y + between(-5, 5), 5, c[j % c.length]); });
+    } else {
+      strokeAll(24, spec.core);
+      along(8, function (x, y, j) {
+        ball(x, y, 6.6, c[j % c.length]);
+      });
+      along(4, function (x, y) { var t = rand() * 6.283; dot(x + Math.cos(t) * 10, y + Math.sin(t) * 10, 1.5, "#ffe08a"); });
+    }
+
+    var lights = "";
+    along(34, function (x, y, j) {
+      lights += '<path class="vcgf-bulb" style="animation-delay:' + (j % 5) * 0.35 + 's" transform="translate(' + (x + between(-8, 8)).toFixed(1) + " " + (y + between(-8, 8)).toFixed(1) + ')" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" fill="#fff"/>';
+    });
+    canvas.style.cssText = "display:block;width:100%";
+    slot.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">' + lights +
+      (centre ? '<g transform="translate(' + centre + ')">' + CENTREPIECES[spec.centre]() + "</g>" : "") + "</svg>";
+    slot.insertBefore(canvas, slot.firstChild);
+    slot.style.cssText = "position:relative;margin:0 auto 14px;width:min(100%," + Math.round(W * 0.8) + "px)";
+    slot.setAttribute("role", "img");
+    slot.setAttribute("aria-label", word + " — " + spec.greeting);
+    slot.title = spec.greeting;
+  }
+
+  function doodleSlots() {
+    return Array.prototype.slice.call(document.querySelectorAll("[data-festive-doodle]"));
+  }
+  function clearDoodle(slot) {
+    slot.innerHTML = "";
+    ["style", "role", "aria-label", "title"].forEach(function (a) { slot.removeAttribute(a); });
+  }
+
   /* ---------- Mount / unmount ---------- */
   var layer = null, stop = null;
 
@@ -369,6 +568,7 @@
     stop();
     layer.remove();
     layer = stop = null;
+    doodleSlots().forEach(clearDoodle);
     document.documentElement.removeAttribute("data-festival");
   }
 
@@ -395,6 +595,7 @@
       (theme.lights ? garland(theme.lights, theme.garland) : "");
     document.body.appendChild(layer);
     document.documentElement.setAttribute("data-festival", id);
+    doodleSlots().forEach(function (slot) { drawDoodle(slot, theme); });
     stop = animate(layer.querySelector("canvas"), theme.particles);
   }
 

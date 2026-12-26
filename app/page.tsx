@@ -74,6 +74,8 @@ export default function Home() {
         </div>
 
         <div className="relative mx-auto max-w-3xl">
+          {/* Filled by public/festive.js during a festival, empty otherwise */}
+          <div data-festive-doodle="VCG" />
           <span className="inline-flex items-center gap-2 rounded-full border border-[#e9ebf2] bg-white/80 px-4 py-1.5 text-xs font-semibold text-[#5a6176] backdrop-blur">
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[#f5923e]" />
             Emploi · Vitae — Agentic AI for Hiring
