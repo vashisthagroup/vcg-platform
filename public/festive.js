@@ -3,9 +3,10 @@
  *
  * The theme is picked from the visitor's local date and removes itself when the
  * festival is over. Preview any theme with ?festival=<id>, or hide with ?festival=off
- * ids: christmas, newyear, republic, holi, eid, independence, diwali
+ * ids: christmas, newyear, republic, holi, eid, independence, raksha,
+ *      ganesh, navratri, diwali
  *
- * Holi, Eid and Diwali move every year: extend MOVING before 2031.
+ * Festivals in MOVING change date every year: add new years before 2031.
  * Eid depends on moon sighting, so its window covers a day either side.
  */
 (function () {
@@ -24,6 +25,11 @@
   var MOVING = {
     holi: { before: 2, after: 1, days: { 2027: 322, 2028: 311, 2029: 301, 2030: 320 } },
     eid: { before: 1, after: 1, days: { 2027: 310, 2028: 227, 2029: 215, 2030: 205 } },
+    raksha: { before: 1, after: 0, days: { 2027: 817, 2028: 805, 2029: 823, 2030: 813 } },
+    // Through Anant Chaturdashi (visarjan).
+    ganesh: { before: 1, after: 10, days: { 2027: 904, 2028: 823, 2029: 911, 2030: 901 } },
+    // Dated by Dussehra, so it covers all nine nights plus Dussehra itself.
+    navratri: { before: 9, after: 0, days: { 2027: 1009, 2028: 927, 2029: 1016, 2030: 1006 } },
     diwali: { before: 4, after: 2, days: { 2027: 1029, 2028: 1017, 2029: 1105, 2030: 1026 } },
   };
 
@@ -75,6 +81,44 @@
     }).join("");
   }
 
+  function flower(x, y, r, c1, c2) {
+    return '<g transform="translate(' + x + " " + y + ')">' + repeat(10, function (i) {
+      return '<circle r="' + r * 0.36 + '" cx="' + (Math.cos(i * 0.6283) * r * 0.7).toFixed(1) + '" cy="' + (Math.sin(i * 0.6283) * r * 0.7).toFixed(1) + '" fill="' + c1 + '"/>';
+    }) + '<circle r="' + r * 0.66 + '" fill="' + c2 + '"/><circle r="' + r * 0.32 + '" fill="' + c1 + '"/></g>';
+  }
+  function modak(x, y, k) {
+    return '<g transform="translate(' + x + " " + y + ") scale(" + k + ')"><path d="M0-74C8-52 46-38 46-8 46 12 24 16 0 16S-46 12-46-8C-46-38-8-52 0-74Z" fill="#fff3d9" stroke="#dba75c" stroke-width="2.5"/>' +
+      '<path d="M0-70C-3-40-26-24-26 13M0-70C3-40 26-24 26 13M0-70V15" fill="none" stroke="#dba75c" stroke-width="2.5"/></g>';
+  }
+  function modakPlate(x) {
+    return modak(x - 62, 252, 0.8) + modak(x + 62, 252, 0.8) + modak(x, 252, 0.8) + modak(x - 31, 206, 0.8) + modak(x + 31, 206, 0.8) + modak(x, 160, 0.8) +
+      '<path d="M' + (x - 135) + " 260H" + (x + 135) + "Q" + (x + 100) + " 290 " + x + " 290T" + (x - 135) + ' 260Z" fill="#d99a35"/><path d="M' + (x - 135) + " 260H" + (x + 135) + '" stroke="#f3c768" stroke-width="6"/>';
+  }
+  function garbo(x, y, k, c) {
+    return '<g transform="translate(' + x + " " + y + ") scale(" + k + ')"><circle cy="-52" r="86" fill="#ffc857" opacity=".25"/>' +
+      '<path class="vcgf-flame" d="M0-152C13-134 11-118 0-113-11-118-13-134 0-152Z" fill="#f59a23"/><path d="M-30-104H30L22-92C64-78 66-14 30 10H-30C-66-14-64-78-22-92Z" fill="' + c + '"/><ellipse cy="-104" rx="32" ry="7" fill="#fff" opacity=".45"/>' +
+      '<path d="M-52-62 -39-72 -26-62 -13-72 0-62 13-72 26-62 39-72 52-62" fill="none" stroke="#fff" stroke-width="4"/><path d="M-46-8H46" stroke="#fff" stroke-width="4" stroke-dasharray="7 6"/>' +
+      [-34, 0, 34].map(function (q) { return '<path d="M' + q + '-50l10 14-10 14-10-14Z" fill="#ffd66b"/>'; }).join("") + "</g>";
+  }
+  function dandiya(x, y, k) {
+    function stick(a, c) {
+      return '<g transform="rotate(' + a + ')"><rect x="-7" y="-95" width="14" height="190" rx="7" fill="' + c + '"/>' + repeat(6, function (i) {
+        return '<path d="M-7 ' + (-70 + i * 26) + 'l14-9v9l-14 9Z" fill="#ffd66b"/>';
+      }) + '<path d="M0 95l-9 24M0 95v27M0 95l9 24" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/></g>';
+    }
+    return '<g transform="translate(' + x + " " + y + ") scale(" + k + ')">' + stick(38, "#d6336c") + stick(-38, "#2f8f6b") + "</g>";
+  }
+  function rakhi(x, y, r, c1, c2) {
+    return '<g transform="translate(' + x + " " + y + ')">' + repeat(16, function (i) {
+      return '<ellipse rx="' + r * 0.17 + '" ry="' + r * 0.36 + '" transform="rotate(' + i * 22.5 + ") translate(0 " + -r * 0.72 + ')" fill="' + (i % 2 ? c1 : c2) + '"/>';
+    }) + '<circle r="' + r * 0.56 + '" fill="#f3c768"/><circle r="' + r * 0.42 + '" fill="' + c1 + '"/>' + repeat(8, function (i) {
+      return '<circle r="' + r * 0.07 + '" transform="rotate(' + i * 45 + ") translate(0 " + -r * 0.31 + ')" fill="#fff"/>';
+    }) + '<circle r="' + r * 0.16 + '" fill="#fff6d8"/></g>';
+  }
+  function thread(y, c) {
+    return '<path d="M0 ' + y + "Q180 " + (y - 50) + " 360 " + y + "T720 " + y + "T1080 " + y + "T1440 " + y + '" fill="none" stroke="' + c + '" stroke-width="5" stroke-dasharray="14 5"/>';
+  }
+
   var THEMES = {
     christmas: {
       wash: "linear-gradient(180deg,#dcebfa 0%,#eef5fc 45%,#f8fbfe 100%)",
@@ -124,6 +168,40 @@
           });
       },
     },
+    ganesh: {
+      wash: "linear-gradient(180deg,#ffe0bd 0%,#fff0da 45%,#fffaf0 100%)",
+      lights: ["#f28c28", "#f9b826", "#d9483b"],
+      garland: "flowers",
+      particles: "petals",
+      scene: function () {
+        return '<path d="M0 282H1440V300H0Z" fill="#f2c48a" opacity=".6"/>' + modakPlate(185) + modakPlate(1255) +
+          repeat(9, function (i) { return flower(400 + i * 80, 280, i % 2 ? 17 : 23, i % 2 ? "#f9b826" : "#f28c28", i % 2 ? "#f28c28" : "#f9b826"); });
+      },
+    },
+    navratri: {
+      wash: "linear-gradient(180deg,#fbdcea 0%,#fdeef0 45%,#fff9ec 100%)",
+      lights: ["#d6336c", "#f59a23", "#2f8f6b", "#6a4fc4", "#f2c230", "#2f7fd1"],
+      garland: "flags",
+      particles: "festive",
+      scene: function () {
+        return garbo(110, 280, 1.15, "#c8434f") + garbo(1330, 280, 1.15, "#c8434f") + dandiya(285, 205, 0.8) + dandiya(1155, 205, 0.8) +
+          repeat(48, function (i) {
+            var c = ["#d6336c", "#f59a23", "#2f8f6b", "#6a4fc4"][i % 4];
+            return '<path d="M' + i * 30 + ' 300l15-24 15 24Z" fill="' + c + '" opacity=".55"/><circle cx="' + (i * 30 + 15) + '" cy="291" r="3.5" fill="#fff"/>';
+          });
+      },
+    },
+    raksha: {
+      wash: "linear-gradient(180deg,#fde2e6 0%,#fff0ec 45%,#fffaf1 100%)",
+      lights: ["#e2557a", "#f3b93c", "#f08a5d"],
+      garland: "flowers",
+      particles: "petals",
+      scene: function () {
+        return thread(262, "#d9483b") + thread(272, "#f0b14a") +
+          rakhi(180, 226, 62, "#d6336c", "#f59a23") + rakhi(1260, 226, 62, "#d6336c", "#f59a23") +
+          rakhi(540, 262, 30, "#2f8f6b", "#f2c230") + rakhi(900, 262, 30, "#6a4fc4", "#f08a5d") + rakhi(360, 266, 22, "#f08a5d", "#e2557a") + rakhi(1080, 266, 22, "#f08a5d", "#e2557a");
+      },
+    },
     eid: {
       wash: "linear-gradient(180deg,#d5efe8 0%,#eaf7f2 45%,#fdfaf0 100%)",
       lights: ["#e0b040", "#2f9e85", "#e0b040", "#5db7a2"],
@@ -145,11 +223,16 @@
   };
   THEMES.independence = THEMES.republic;
 
-  function garland(colors) {
+  // style: undefined (string lights), "flowers" (marigold strings) or "flags" (bunting)
+  function garland(colors, style) {
     var w = 120, n = 24;
     return '<svg class="vcgf-top" width="' + w * n + '" height="60" viewBox="0 0 ' + w * n + ' 60">' + repeat(n, function (i) {
       return '<path d="M' + i * w + " 0Q" + (i * w + w / 2) + " 52 " + (i + 1) * w + ' 0" fill="none" stroke="#7b8696" stroke-width="1.5"/>' +
-        [0.22, 0.5, 0.78].map(function (t, j) {
+        (style ? [0.1, 0.26, 0.42, 0.58, 0.74, 0.9] : []).map(function (t, j) {
+          var x = (i + t) * w, y = 104 * t * (1 - t), c = colors[(i * 6 + j) % colors.length];
+          return style === "flags" ? '<path d="M' + (x - 8) + " " + y + "h16l-8 19Z\" fill=\"" + c + '"/>' : flower(x, y + 2, 9, c, colors[(j + 1) % colors.length]);
+        }).join("") +
+        (style ? [] : [0.22, 0.5, 0.78]).map(function (t, j) {
           var c = colors[(i * 3 + j) % colors.length];
           return '<g class="vcgf-bulb" style="animation-delay:' + ((i + j) % 4) * 0.45 + 's"><circle cx="' + (i + t) * w + '" cy="' + (104 * t * (1 - t) + 8) + '" r="6" fill="' + c + '"' +
             (c === "#ffffff" ? ' stroke="#c4cad6"' : "") + "/></g>";
@@ -180,6 +263,8 @@
     powder: ["#f2559a", "#f9b826", "#3fbf77", "#4b8df0", "#9a5be0"],
     stars: ["#e0b040", "#cfa23a"],
     tricolour: ["#ff9933", "#138808", "#7f9ccc"],
+    petals: ["#f28c28", "#f9b826", "#e2557a"],
+    festive: ["#d6336c", "#f59a23", "#2f8f6b", "#6a4fc4", "#2f7fd1"],
     fireworks: ["#f0a020", "#8a6fe0", "#ef6a5a", "#4f7fe8", "#2fa87c"],
   };
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -233,7 +318,7 @@
             var q = i % 2 ? p.r * 0.35 : p.r, t = (i * Math.PI) / 4;
             ctx.lineTo(p.x + Math.cos(t) * q, p.y + Math.sin(t) * q);
           }
-        } else if (kind === "tricolour") {
+        } else if (kind === "tricolour" || kind === "petals" || kind === "festive") {
           ctx.ellipse(p.x, p.y, p.r * 1.6, p.r * (0.35 + 0.65 * Math.abs(Math.cos(p.a))), p.a, 0, 6.283);
         } else {
           ctx.arc(p.x, p.y, p.r, 0, 6.283);
@@ -307,7 +392,7 @@
     layer.innerHTML =
       '<svg class="vcgf-scene" viewBox="0 0 1440 300" preserveAspectRatio="xMinYMax slice">' + theme.scene() + "</svg><canvas></canvas>" +
       (theme.moon ? '<svg class="vcgf-moon" viewBox="0 0 100 100"><path d="M64 6A46 46 0 1 0 94 66 38 38 0 1 1 64 6Z" fill="#e8bf55"/></svg>' : "") +
-      (theme.lights ? garland(theme.lights) : "");
+      (theme.lights ? garland(theme.lights, theme.garland) : "");
     document.body.appendChild(layer);
     document.documentElement.setAttribute("data-festival", id);
     stop = animate(layer.querySelector("canvas"), theme.particles);
