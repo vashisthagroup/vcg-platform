@@ -939,6 +939,12 @@ if (JOBS.length) {
     bQ = searchEl.value = q0.trim().slice(0, 80);
     requestAnimationFrame(() => document.getElementById('also-hiring').scrollIntoView({ behavior: 'instant' }));
   }
+  // Arriving from a homepage field card: /emploi?field=Sales
+  const field0 = [...catsEl.querySelectorAll('.bcat')].find(b => b.dataset.c === new URLSearchParams(location.search).get('field'));
+  if (field0) {
+    field0.click();
+    requestAnimationFrame(() => document.getElementById('also-hiring').scrollIntoView({ behavior: 'instant' }));
+  }
   renderBoard();
 }
 

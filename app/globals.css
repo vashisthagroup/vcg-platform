@@ -230,7 +230,18 @@ body {
   -webkit-mask-image: radial-gradient(70% 70% at 50% 40%, #000 30%, transparent 80%);
   animation: gridShift 7s linear infinite;
 }
+/* Homepage motion: hero lines rise on load, sections rise as they scroll into view */
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.1) translateY(-6px); } }
+.rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.art-drift { animation: drift 6s ease-in-out infinite alternate; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .rise, .art-drift { animation: none; }
   .anim-a, .anim-b, .anim-c, .hero-grid, .pulse-dot { animation: none; }
 }
 

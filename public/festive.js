@@ -262,6 +262,7 @@
     "html[data-festival] .hero{padding-top:44px}" +
     // Let the scene show through surfaces that are normally solid white.
     "html[data-festival] .festive-surface{background:rgba(255,255,255,.66)}" +
+    "html[data-festival] .festive-panel{background:rgba(255,255,255,.8);border-radius:28px;padding:32px 0 28px}" +
     "html[data-festival] .flag-bg::after{background:radial-gradient(60% 55% at 50% 42%,rgba(255,255,255,.7),rgba(255,255,255,.3) 55%,transparent)}";
 
   /* ---------- Particles ---------- */
@@ -372,9 +373,6 @@
   /* ---------- Doodle: the brand name built out of festive material ---------- */
   // Centre-line strokes for each letter: baseline y=100, cap height 0. [path, width]
   var GLYPHS = {
-    V: ["M0 0L38 100L76 0", 76],
-    C: ["M88 17.5A50 50 0 1 0 88 82.5", 88],
-    G: ["M88 17.5A50 50 0 1 0 90 80V54H60", 90],
     E: ["M62 0H0V100H62M0 50H52", 62],
     m: ["M0 100V42M0 64Q2 42 22 42T44 64V100M44 64Q46 42 66 42T88 64V100", 88],
     p: ["M0 42V138M0 71A29 29 0 1 1 58 71A29 29 0 1 1 0 71", 58],
@@ -382,7 +380,7 @@
     o: ["M0 71A29 29 0 1 1 58 71A29 29 0 1 1 0 71", 58],
     i: ["M0 42V100M-3 10A3 3 0 1 1 3 10A3 3 0 1 1-3 10", 0],
   };
-  var CENTRES = { C: [50, 50], o: [29, 71] }; // letters that carry the centrepiece
+  var CENTRES = { o: [29, 71] }; // letters that carry the centrepiece
 
   function star(r, c) {
     return '<path fill="' + c + '" d="M' + repeat(10, function (i) {
@@ -427,14 +425,20 @@
   function drawDoodle(slot, theme) {
     var word = slot.getAttribute("data-festive-doodle"), spec = theme.doodle;
     var PAD = 30, GAP = 40, pen = PAD, letters = [], centre = null;
-    for (var i = 0; i < word.length; i++) {
+    // "logo" puts the VCG mark inside a wreath; any other value is spelled out.
+    var isLogo = word === "logo", R = 68, mid = PAD + R;
+    if (isLogo) {
+      letters.push({ x: PAD, d: "M0 " + R + "A" + R + " " + R + " 0 1 1 " + R * 2 + " " + R + "A" + R + " " + R + " 0 1 1 0 " + R });
+      centre = [mid, PAD + R * 2 - 4];
+    } else for (var i = 0; i < word.length; i++) {
       var g = GLYPHS[word[i]];
       if (!g) return;
       letters.push({ x: pen, d: g[0] });
       if (CENTRES[word[i]]) centre = [pen + CENTRES[word[i]][0], PAD + CENTRES[word[i]][1]];
       pen += g[1] + GAP;
     }
-    var W = pen - GAP + PAD, H = (word.indexOf("p") < 0 ? 100 : 138) + PAD * 2, K = 3;
+    var W = isLogo ? mid * 2 : pen - GAP + PAD, H = isLogo ? mid * 2 : (word.indexOf("p") < 0 ? 100 : 138) + PAD * 2, K = 3;
+    var band = isLogo ? (R * 2) / 3 : 35;
     var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
     if (!ctx) return;
     canvas.width = W * K; canvas.height = H * K;
@@ -502,7 +506,7 @@
     } else if (spec.style === "flowers") {
       along(3, function (x, y) { leaf(x + between(-13, 13), y + between(-13, 13), 4.6, any(["#3f7d3a", "#5d9a4a"])); });
       along(9, function (x, y, j) {
-        var pair = spec.bands ? c[y - PAD < 36 ? 0 : y - PAD < 70 ? 1 : 2] : c[j % c.length];
+        var pair = spec.bands ? c[y - PAD < band ? 0 : y - PAD < band * 2 ? 1 : 2] : c[j % c.length];
         bloom(x + between(-2, 2), y + between(-2, 2), 10.5, pair);
       });
     } else if (spec.style === "powder") {
@@ -533,12 +537,13 @@
       lights += '<path class="vcgf-twinkle" style="animation-delay:' + (j % 5) * 0.35 + 's" transform="translate(' + (x + between(-8, 8)).toFixed(1) + " " + (y + between(-8, 8)).toFixed(1) + ')" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" fill="#fff"/>';
     });
     canvas.style.cssText = "display:block;width:100%";
-    slot.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">' + lights +
-      (centre ? '<g transform="translate(' + centre + ')">' + CENTREPIECES[spec.centre]() + "</g>" : "") + "</svg>";
+    slot.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">' +
+      (isLogo ? '<circle cx="' + mid + '" cy="' + mid + '" r="' + (R - 9) + '" fill="#fff"/><svg x="' + (mid - 43) + '" y="' + (mid - 47) + '" width="86" height="86" viewBox="0 0 100 100"><clipPath id="vcgf-logo"><circle cx="50" cy="50" r="49.5"/></clipPath><image href="/logo.png" width="100" height="100" clip-path="url(#vcgf-logo)"/></svg>' : "") + lights +
+      (centre ? '<g transform="translate(' + centre + (isLogo ? ") scale(.74" : "") + ')">' + CENTREPIECES[spec.centre]() + "</g>" : "") + "</svg>";
     slot.insertBefore(canvas, slot.firstChild);
-    slot.style.cssText = "position:relative;margin:0 auto 14px;width:min(100%," + Math.round(W * 0.8) + "px)";
+    slot.style.cssText = "position:relative;margin:0 auto 14px;width:min(100%," + Math.round(W * (isLogo ? 0.98 : 0.8)) + "px)";
     slot.setAttribute("role", "img");
-    slot.setAttribute("aria-label", word + " — " + spec.greeting);
+    slot.setAttribute("aria-label", (isLogo ? "VCG" : word) + " — " + spec.greeting);
     slot.title = spec.greeting;
   }
 
